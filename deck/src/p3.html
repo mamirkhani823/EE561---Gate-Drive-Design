@@ -1,0 +1,99 @@
+<!-- ============================================================ PART 3: DESIGN FLOW & COMPONENTS -->
+<section class="slide" data-min="1.5" data-title="Design flow, step by step" data-section="③ Design & components" id="s-flow" data-steps="9">
+  <div class="sh"><div><div class="kicker">Design diagram</div><h2>Gate-drive design flow, step by step</h2></div><div><span class="tag app">▶ App follows this flow</span><span class="cite">[8], [1]</span></div></div>
+  <div class="body" style="grid-template-columns:1.5fr 1fr">
+    <svg class="flowchart" viewBox="0 0 900 690" style="width:100%;height:690px" id="flowSvg">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+    </svg>
+    <div class="card" id="flowInfo" style="display:flex;flex-direction:column;justify-content:center"><p class="lead">Click through: each block lights up with what to compute and what to read from the datasheet.</p></div>
+  </div>
+  <aside class="notes"><p>1.5 min. Nine clicks. Ben Ghorbal &amp; Naouar [8] formalise a similar systematic flow for MOSFET drivers. The loop-back arrows matter: layout and DPT results feed back into R<sub>G</sub>.</p></aside>
+</section>
+
+<section class="slide" data-min="2" data-title="Worked example" data-section="③ Design & components" id="s-example" data-steps="6">
+  <div class="sh"><div><div class="kicker">Worked example</div><h2>400 V SiC half-bridge, 100 kHz: the numbers</h2></div><div class="cite">[4], [5], [7]</div></div>
+  <div class="body cols2">
+    <div class="card small">
+      <p><b>Given:</b> 650 V / 60 mΩ SiC MOSFET class: Q<sub>G</sub> ≈ 45 nC (−4/+18 V), Q<sub>GD</sub> ≈ 12 nC, C<sub>iss</sub> ≈ 1.5 nF, R<sub>G,I</sub> ≈ 5 Ω, V<sub>TH</sub> = 2.5 V (1.8 V hot), V<sub>pl</sub> ≈ 7 V. Target dv/dt ≈ 50 V/ns, L<sub>G</sub> ≈ 15 nH.</p>
+      <ol>
+        <li class="step" data-s="1"><b>Rails:</b> +18 / −4 V → ΔV = 22 V (vendor-recommended window).</li>
+        <li class="step" data-s="2"><b>Gate power:</b> 45 nC × 22 V × 100 kHz = <span class="hl">0.10 W</span>/switch; + I<sub>Q</sub> ≈ 0.06 W → bias ≥ 0.2 W/channel → 1–2 W isolated module.</li>
+        <li class="step" data-s="3"><b>R<sub>G,on</sub>:</b> t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = 12 nC/8 ns = 1.5 A → R<sub>tot</sub> = (18−7)/1.5 = 7.3 Ω → R<sub>ext</sub> ≈ 7.3 − 5 − 0.7 ≈ <span class="hl">1.6 → 2.2 Ω</span>.</li>
+        <li class="step" data-s="4"><b>Damping:</b> 2√(15 nH/1.5 nF) = 6.3 Ω &lt; 7.9 Ω → ζ ≈ 1.25 ✓.</li>
+        <li class="step" data-s="5"><b>Crosstalk:</b> V<sub>DS</sub>·C<sub>GD,avg</sub>/C<sub>iss</sub> ≈ 400 × 30 pF / 1.5 nF = 8 V ≫ V<sub>TH</sub> − V<sub>off</sub> = 5.8 V → <span class="hl">needs −4 V and Miller clamp</span>, then verify by DPT.</li>
+        <li class="step" data-s="6"><b>Driver:</b> I<sub>pk</sub> = 22/7.9 ≈ 2.8 A source, 22/6 ≈ 3.7 A sink; CMTI ≥ 100 V/ns; V<sub>DD</sub>−V<sub>EE</sub> ≥ 22 V; working 400 V → reinforced isolated dual or 2× single with clamp.</li>
+      </ol>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card step" data-s="6"><h3>Candidates (from the app)</h3>
+        <table class="small"><tr><th>Part</th><th>Why</th><th>≈ €</th></tr>
+          <tr><td>UCC21520</td><td>dual 4/6 A, 5.7 kV<sub>rms</sub>, 100 V/ns, cheap; no clamp → use −4 V</td><td>2.8</td></tr>
+          <tr><td>UCC5350MC ×2</td><td>5 A, Miller clamp, 100 V/ns</td><td>2×2.0</td></tr>
+          <tr><td>1ED3124MU12H ×2</td><td>14 A, clamp, 200 V/ns</td><td>2×2.8</td></tr>
+          <tr><td>UCC21750 ×2</td><td>10 A, DESAT, clamp, soft-off (motor drive)</td><td>2×4.5</td></tr></table>
+        <p class="tiny">Indicative 1-pc prices, Nov 2026; check the distributor before ordering.</p></div>
+      <div class="card step" data-s="6"><p class="small"><b>Choice:</b> two UCC5350MC + isolated +18/−4 V module per channel: clamp + negative rail, all margins &gt; 2. The app reproduces this and lets you re-weight price vs. robustness.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>2 min. Device numbers are typical for this class; the app’s device library has real part numbers to plug in. The crosstalk estimate is deliberately pessimistic (average C<sub>GD</sub>); the DPT decides.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="Component selection guide" data-section="③ Design & components" id="s-comp">
+  <div class="sh"><div><div class="kicker">Component selection guide</div><h2>The parts around the driver</h2></div><div class="cite">[1], [2], [9], [5]</div></div>
+  <div class="body">
+    <table class="small">
+      <tr><th style="width:17%">Component</th><th style="width:43%">How to size it</th><th>What to buy</th></tr>
+      <tr><td><b>R<sub>G,on</sub>, R<sub>G,off</sub></b></td><td>from dv/dt and damping (previous slides); power = share of Q<sub>G</sub>ΔV f; <b>pulse</b> rating matters more than average</td><td>thick-film anti-surge 0805/1206 (e.g. CRCW-HP, ERJ-P), 2–3 in parallel to spread heat and lower ESL</td></tr>
+      <tr><td><b>Steering diode</b></td><td>only if the driver has one output: R<sub>off</sub> path through a Schottky</td><td>40 V Schottky, SOD-323</td></tr>
+      <tr><td><b>V<sub>DD</sub>/V<sub>EE</sub> bypass</b></td><td>C ≥ Q<sub>G</sub>/ΔV<sub>ripple</sub> (45 nC / 0.2 V ≈ 0.22 µF) → use ≥ 10× [2]; on <b>each</b> rail to the Kelvin source</td><td>1 µF + 100 nF X7R, 50 V, at the pins</td></tr>
+      <tr><td><b>Gate–source R<sub>GS</sub></b></td><td>keeps the gate off with the driver unpowered</td><td>10–47 kΩ at the device pins</td></tr>
+      <tr><td><b>Gate clamp</b></td><td>protect V<sub>GS,max</sub> from L<sub>G</sub> ringing / Miller feedback</td><td>bidirectional TVS or back-to-back Zeners ≤ 80 % of V<sub>GS,max</sub>; with a modern driver IC often unnecessary and can even add oscillation — keep it for pulse-transformer drives and GaN [19], [5]</td></tr>
+      <tr><td><b>C<sub>boot</sub>, D<sub>boot</sub>, R<sub>boot</sub></b></td><td>bootstrap-slide formula; D<sub>boot</sub> V<sub>RRM</sub> ≥ V<sub>bus</sub>, fast recovery; R<sub>boot</sub> 1–10 Ω for inrush</td><td>X7R ≥ 25 V; ES1J/STTH1R06 or SiC Schottky for 600 V</td></tr>
+      <tr><td><b>DESAT network</b></td><td>blanking: t<sub>blk</sub> = C<sub>blk</sub>·V<sub>DESAT</sub>/I<sub>chg</sub>; series R limits the diode current</td><td>HV fast diode(s) (≥ V<sub>bus</sub>, low C<sub>j</sub>), C0G C<sub>blk</sub> 22–220 pF</td></tr>
+      <tr><td><b>Isolated bias</b></td><td>P ≥ 2 × (Q<sub>G</sub>ΔV f + I<sub>Q</sub>ΔV); <b>C<sub>iso</sub> &lt; 10 pF</b>; isolation ≥ driver</td><td>DC/DC module (Murata MGJ, RECOM) or SN6505 + transformer</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>1.5 min. Highlight two things people forget: pulse rating of R<sub>G</sub> (a 0402 cracks) and the bypass capacitor on the negative rail.</p></aside>
+</section>
+
+<!-- ============================================================ PART 4: PROTECTION -->
+<section class="slide" data-min="1" data-title="Protection map" data-section="④ Protection" id="s-prot">
+  <div class="sh"><div><div class="kicker">Protections in gate drivers</div><h2>What can go wrong, and which feature catches it</h2></div><div class="cite">[4], [5], [6], [14]</div></div>
+  <div class="body cols3">
+    <div class="card"><h3>Supply faults</h3><ul class="small"><li><b>UVLO</b> (both sides): never drive in the linear region.</li><li><b>Power-good / RDY</b> pin to the controller.</li><li>Gate pull-down when unpowered (R<sub>GS</sub>, active pull-down inside).</li></ul></div>
+    <div class="card"><h3>Switching faults</h3><ul class="small"><li><b>Interlock / dead time</b>: no shoot-through from logic.</li><li><b>Active Miller clamp</b>: low-Z gate path when off.</li><li><b>Glitch filter</b> on inputs (CMTI events).</li><li>Gate clamp TVS.</li></ul></div>
+    <div class="card"><h3>Load / device faults</h3><ul class="small"><li><b>DESAT</b> or shunt <b>OCP</b>: short circuit in µs.</li><li><b>Soft / two-level turn-off</b>: avoid L·di/dt overvoltage.</li><li><b>Active clamping</b> (TVS C→G).</li><li><b>Over-temperature</b>: NTC / diode sense.</li><li><b>FLT</b> latch + isolated report.</li></ul></div>
+  </div>
+  <aside class="notes"><p>1 min. Map, not detail. DESAT is next. Mention the protection response is useless if the fault line is not read by the controller firmware — a classic in debugging.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="DESAT and soft turn-off" data-section="④ Protection" id="s-desat">
+  <div class="sh"><div><div class="kicker">★ Short-circuit protection</div><h2>DESAT detection: race against the withstand time</h2></div><div class="cite">[4], [7], [6]</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="dsPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="btnrow" id="dsDev"><button class="btn on" data-d="IGBT">IGBT (t<sub>sc</sub> ≈ 10 µs)</button><button class="btn" data-d="SiC">SiC (t<sub>sc</sub> ≈ 2–3 µs)</button></div>
+        <div class="ctrl" id="dsCtl" style="margin-top:10px"></div>
+        <div class="readout" id="dsRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
+      <div class="card small"><b>Design:</b> t<sub>detect</sub> = t<sub>blank,int</sub> + C<sub>blk</sub>(V<sub>DESAT</sub>−V<sub>CE,on</sub>)/I<sub>chg</sub> + t<sub>filter</sub>. For SiC, blanking can be as short as ~200 ns [7]; SiC also desaturates “softly” (no sharp knee), so a lower DESAT threshold or a shunt/Rogowski sensor is often preferred [4].</div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Switch to SiC with the IGBT settings: detection takes too long → FAIL. Shrink C<sub>blk</sub> and the internal blanking until it passes. Soft turn-off limits the L·di/dt spike at a current 3–10× nominal.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="Intelligent gate drivers" data-section="④ Protection" id="s-smart">
+  <div class="sh"><div><div class="kicker">Intelligent / active gate drivers</div><h2>Shape the edge instead of picking one R<sub>G</sub></h2></div><div class="cite">[11], [10]</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="agdPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="readout" id="agdRead" style="grid-template-columns:repeat(3,1fr)"></div>
+        <p class="tiny" style="margin-top:6px">Live model: weak drive (R<sub>G</sub> = 30 Ω) during current rise, strong (2 Ω) once the plateau starts — a 2-stage AGD in its simplest form.</p></div>
+      <div class="card small"><h3>In products today</h3><ul>
+        <li><b>TI UCC5880-Q1:</b> drive strength changed in real time over SPI (traction inverters).</li>
+        <li><b>Infineon X3 digital (1ED38xx):</b> I²C-programmable DESAT, soft-off, two-level turn-off.</li>
+        <li><b>PI SCALE-iDriver:</b> advanced active clamping, short-circuit handling.</li></ul>
+        <h3 style="margin-top:8px">In research</h3><ul><li>Multi-level / closed-loop slew control for SiC [11]; crosstalk suppression with auxiliary gate circuits [10]; condition monitoring of V<sub>TH</sub> and R<sub>DS(on)</sub>.</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage drive: lower overshoot than 2 Ω with loss much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
+</section>

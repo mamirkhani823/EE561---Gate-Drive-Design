@@ -1,0 +1,227 @@
+<!-- ============================================================ PART 5: DEBUGGING -->
+<section class="slide" data-min="1.5" data-title="Measure first" data-section="⑤ Debugging" id="s-probe">
+  <div class="sh"><div><div class="kicker">Debugging · step 0</div><h2>Is the ringing real, or is it your probe?</h2></div><div><span class="tag lab">▶ Lab</span><span class="cite">[5], [4]</span></div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="prPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="ctrl" id="prCtl"></div><div class="readout" id="prRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div>
+        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π√(L<sub>lead</sub>C<sub>probe</sub>)), ≈ 1 nH/mm.</p></div>
+      <div class="card small"><ul>
+        <li>Spring-tip ground or a probe-tip adapter soldered at the device: <b>&lt; 5 mm loop</b>.</li>
+        <li>High-side v<sub>GS</sub>: <b>optically isolated probe</b> (IsoVu-class); a differential probe’s CMRR collapses at 100 V/ns.</li>
+        <li>Bandwidth ≥ 3–5 × 0.35/t<sub>r</sub>; deskew voltage and current probes before computing E<sub>on</sub>.</li>
+        <li>Never float the scope ground — use isolated channels.</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Black = true die voltage from the model; red = what a 10 pF probe with the chosen lead shows. 150 mm “alligator” lead: 50–100 MHz fake ringing on a clean gate. Half of “gate oscillation” reports I have seen in labs were this.</p></aside>
+</section>
+
+<section class="slide" data-min="4" data-title="Debug clinic" data-section="⑤ Debugging" id="s-clinic">
+  <div class="sh"><div><div class="kicker">★ Debug clinic · gate-drive disoperation</div><h2>Six scope captures. What is wrong, and how do you fix it?</h2></div><div class="tiny">click a case · <b>Reveal</b> · <b>Apply fix</b></div></div>
+  <div class="body" style="grid-template-columns:270px 1fr 420px">
+    <div style="display:flex;flex-direction:column;gap:8px" id="clinicList"></div>
+    <div class="scope plotbox" id="clinicPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card"><h3 id="clinicTitle">Case</h3><p class="small" id="clinicSymptom"></p>
+        <div class="btnrow"><button class="btn" id="clinicReveal">Reveal cause</button><button class="btn" id="clinicFix">Apply fix</button></div></div>
+      <div class="card answer" id="clinicAnswer"><p class="small" id="clinicCause"></p><p class="small" id="clinicFixText"></p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>4 min — the centrepiece. For each case ask the class first (30 s), then reveal. All traces except the bootstrap and CMTI cases are produced by the same switching model with one parasitic changed. Ilker Hoca will likely add war stories here: leave room.</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Debugging checklist" data-section="⑤ Debugging" id="s-dbg">
+  <div class="sh"><div><div class="kicker">Debugging method</div><h2>A checklist that finds most gate faults</h2></div><div class="cite">[1], [4], [5]</div></div>
+  <div class="body cols3">
+    <div class="card"><h3>1 · Static</h3><ol class="small">
+      <li>Bias rails at the <b>pins</b> (V<sub>DD</sub>, V<sub>EE</sub>, HB–HS), ripple at switching.</li>
+      <li>UVLO/RDY/FLT states; enable logic.</li>
+      <li>R<sub>G</sub> values, steering-diode polarity, R<sub>GS</sub> present.</li>
+      <li>Gate–source resistance of the device (shorted gate?).</li></ol></div>
+    <div class="card"><h3>2 · Low voltage, then DPT</h3><ol class="small" start="5">
+      <li>Gate waveforms with <b>no bus voltage</b> — clean edges?</li>
+      <li>Double-pulse test, bus at 10 % → 100 %.</li>
+      <li>Compare v<sub>GS</sub> plateau with V<sub>TH</sub> + √(I/K).</li>
+      <li>Look at the <b>OFF</b> device’s gate during the other edge.</li></ol></div>
+    <div class="card"><h3>3 · Under load</h3><ol class="small" start="9">
+      <li>Dead-time vs propagation-delay mismatch.</li>
+      <li>Temperature: V<sub>TH</sub> drops ≈ 5–7 mV/K [2].</li>
+      <li>Fault pin noise → false trips (CMTI, layout).</li>
+      <li>Thermal camera on R<sub>G</sub> and driver IC.</li>
+      <li><b>Dead-time test [22]:</b> outputs open, normal PWM, watch DC-link current — ≈ 5 % rated (C<sub>GC</sub>·dv/dt) is normal; larger pulses → lengthen dead time; repeat hot.</li>
+      <li><b>Nuisance DESAT trips</b> at light load are often common-mode noise, fixed by layout [24].</li></ol></div>
+  </div>
+  <aside class="notes"><p>1 min. “Change one thing at a time; compare with the model.” Step 7 is why we computed the plateau.</p></aside>
+</section>
+
+<!-- ============================================================ PART 6: LAYOUT -->
+<section class="slide" data-min="2" data-title="PCB layout" data-section="⑥ PCB layout" id="s-pcb" data-steps="4">
+  <div class="sh"><div><div class="kicker">PCB layout considerations</div><h2>Two loops to shrink, one node to keep away</h2></div><div class="cite">[5], [1], [9]</div></div>
+  <div class="body cols2">
+    <div class="card"><h3 style="color:var(--bad)">✗ Typical first layout</h3>
+      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbBad"></svg></div>
+    <div class="card"><h3 style="color:var(--ok)">✓ Recommended</h3>
+      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbGood"></svg></div>
+  </div>
+  <aside class="notes"><p>2 min. Click 1: gate loop (blue) — driver far away vs at the device with return on the adjacent layer. Click 2: power commutation loop (red) — decoupling cap across the half-bridge. Click 3: switch-node copper (orange) — minimise area under the driver, no ground pour under the HV side. Click 4: Kelvin source shared vs dedicated.</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Isolation, creepage, stack-up" data-section="⑥ PCB layout" id="s-iso">
+  <div class="sh"><div><div class="kicker">Layout for isolated drivers</div><h2>Creepage, stack-up and the isolation barrier</h2></div><div class="cite">[18], [5], [4]</div></div>
+  <div class="body cols2">
+    <div class="card"><h3>Rules</h3><ul class="small">
+      <li><b>No copper</b> under the isolator body on any layer; slot the board if creepage is short.</li>
+      <li>Creepage per IEC 60664-1 (working voltage, pollution degree, material group). Reinforced = 2 × basic.</li>
+      <li>Gate and Kelvin-source on <b>adjacent layers</b>, Kelvin layer as a shield between gate and power planes [5].</li>
+      <li>Driver output-side planes are referenced to the <b>source</b>, and are switch-node potential — keep them small: C<sub>par</sub> × dv/dt is injected current.</li>
+      <li>Bias transformer / module: isolation capacitance &lt; 10 pF.</li></ul></div>
+    <div class="card"><h3>Creepage estimate (PD2, material group III)</h3><table class="small" id="creepTbl"></table>
+      <p class="tiny">Approximate values from IEC 60664-1 Table F.5 (basic insulation); always check the end-product standard (e.g. IEC 61800-5-1, IEC 62368-1).</p></div>
+  </div>
+  <aside class="notes"><p>1 min. The table is what the app uses for its layout checklist.</p></aside>
+</section>
+
+<!-- ============================================================ PART 7: SiC & GaN & SUPPLY -->
+<section class="slide" data-min="1.5" data-title="SiC gate drive" data-section="⑦ SiC, GaN, supply" id="s-sic">
+  <div class="sh"><div><div class="kicker">Wide bandgap · SiC</div><h2>Gate-voltage windows: why SiC and GaN are different</h2></div><div class="cite">[4], [5], [7], [17], [21]</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="winPlot" style="height:690px"></div>
+    <div class="card small"><h3>SiC MOSFET checklist</h3><ul>
+      <li><b>High V<sub>on</sub></b> (+15…+20 V): low transconductance, R<sub>DS(on)</sub> still falling at 15 V; no flat plateau.</li>
+      <li><b>Negative off</b> (−3…−5 V): low V<sub>TH</sub> (≈ 1.8 V hot) + high dv/dt; but V<sub>GS,min</sub> is only −8…−10 V.</li>
+      <li><b>V<sub>TH</sub> drift</b> under bipolar gate stress: respect the vendor window.</li>
+      <li><b>High R<sub>G,I</sub></b> (2–10 Ω): Miller clamp less effective.</li>
+      <li><b>Short-circuit time 2–3 µs</b>: fast DESAT, soft-off.</li>
+      <li><b>CMTI ≥ 100 V/ns</b>, Kelvin source, low C<sub>iso</sub> bias.</li>
+      <li>UVLO ≥ 12–15 V on the output side [7].</li>
+      <li><b>C<sub>rss</sub>/C<sub>iss</sub></b> sets the spike (V<sub>DC</sub>·C<sub>rss</sub>/C<sub>iss</sub>); vendors span 0.0015–0.0039 [21]. Measured in a 2 kW LLC: 2.49 V spike at 0 V off vs 0.97 V at −3 V [21].</li></ul></div>
+  </div>
+  <aside class="notes"><p>1.5 min. Bars: absolute-maximum range (light), recommended on/off levels (dark), V<sub>TH</sub> range (red). Typical class values; always use the specific datasheet. Zhang et al. [7]: a simple Zener-split negative rail from a single isolated supply.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="GaN gate drive" data-section="⑦ SiC, GaN, supply" id="s-gan">
+  <div class="sh"><div><div class="kicker">Wide bandgap · GaN</div><h2>GaN HEMTs: a 1 V margin and a nanosecond loop</h2></div><div class="cite">[13], [17]</div></div>
+  <div class="body cols2">
+    <div class="card small"><h3>What changes</h3><ul>
+      <li>E-mode GaN: V<sub>GS,max</sub> ≈ <b>+7 V</b> (abs.), recommended <b>+5…+6 V</b>; V<sub>TH</sub> ≈ 1.1–1.7 V [17].</li>
+      <li>Q<sub>G</sub> of a few nC → edges of 1–5 ns, dv/dt 100–200 V/ns: <b>L<sub>G</sub> &lt; 2 nH</b>.</li>
+      <li>No body diode, no Q<sub>rr</sub>; but reverse conduction drop = V<sub>TH</sub> + |V<sub>off</sub>| → a negative rail <b>costs</b> dead-time loss.</li>
+      <li>Ringing of 1 V above +6 V can overstress the gate → regulated driver supply, damped loop.</li>
+      <li>GIT (Infineon CoolGaN): current-driven gate, RC network (R<sub>ss</sub>, C, R<sub>tr</sub>) [17].</li>
+      <li>Cascode GaN: driven like a Si MOSFET (±20 V).</li></ul></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card small"><h3>Dedicated drivers</h3><table>
+        <tr><td>TI LMG1210, LM5113</td><td>half-bridge, 5 V regulated, 200–300 V/ns</td></tr>
+        <tr><td>onsemi NCP51820</td><td>650 V HB, split outputs, 200 V/ns</td></tr>
+        <tr><td>Infineon 1EDF5673K</td><td>isolated, differential output for GIT</td></tr>
+        <tr><td>Si8271/Si823H</td><td>isolated, 200 V/ns, low UVLO</td></tr>
+        <tr><td>TI LMG342x, Navitas</td><td><b>driver integrated</b> with the GaN FET</td></tr></table></div>
+      <div class="card small"><b>Trend:</b> integration removes the gate loop entirely; the remaining design task is the power loop and the isolated signal/supply.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. The voltage-window chart on the previous slide already shows GaN’s narrow window. Lidow et al. [13] chapter on driving GaN.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="Isolated gate-drive supply" data-section="⑦ SiC, GaN, supply" id="s-supply">
+  <div class="sh"><div><div class="kicker">Power supply for isolated gate drive</div><h2>Feeding the floating side</h2></div><div class="cite">[4], [7], [5]</div></div>
+  <div class="body cols2">
+    <div class="card small"><table>
+      <tr><th>Option</th><th>+</th><th>−</th></tr>
+      <tr><td><b>Bootstrap</b></td><td>2 parts, cheap</td><td>duty limit, not galvanic, start-up</td></tr>
+      <tr><td><b>Isolated DC/DC module</b> (MGJ, R-series)</td><td>bipolar rails, certified, C<sub>iso</sub> 3–10 pF</td><td>cost, size</td></tr>
+      <tr><td><b>Open-loop push-pull</b> (SN6505 + xfmr)</td><td>cheap per channel, any ratio</td><td>unregulated, needs LDO/Zener</td></tr>
+      <tr><td><b>Flyback, multi-output</b></td><td>one supply for 6 drivers</td><td>shared C<sub>iso</sub>, crosstalk between phases</td></tr>
+      <tr><td><b>Integrated bias</b> (UCC14240-Q1)</td><td>tiny, regulated ±</td><td>~1–2 W, efficiency</td></tr>
+    </table>
+      <p style="margin-top:10px"><b>Negative rail from one supply</b> [7]: Zener + resistor split a single 22 V into +18/−4 V referenced to the Kelvin source.</p></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>Size it</h3><div class="ctrl" id="supCtl"></div><div class="readout" id="supRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
+      <div class="card small"><b>Why C<sub>iso</sub> matters:</b> i<sub>CM</sub> = C<sub>iso</sub>·dv/dt. 10 pF × 100 V/ns = <b>1 A</b> of common-mode current into the controller ground at every edge.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Calculator: power per channel incl. 2× margin, common-mode current through the barrier capacitance.</p></aside>
+</section>
+
+<!-- ============================================================ PART 8: TOOLS & WRAP-UP -->
+<section class="slide" data-min="0.5" data-title="Thermal analysis" data-section="⑧ Tools" id="s-thermal">
+  <div class="sh"><div><div class="kicker">Thermal analysis</div><h2>Where does Q<sub>G</sub>ΔVf burn? A 2-D board model</h2></div><div class="tiny">finite-difference copper + FR-4, live</div></div>
+  <div class="body c64">
+    <div class="card" style="display:flex;flex-direction:column;gap:6px"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><div class="tiny" id="thLegend"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="ctrl" id="thCtl"></div><div class="readout" id="thRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
+      <div class="card small">Power split: P<sub>drv</sub> = P<sub>G</sub>·R<sub>OH/OL</sub>/R<sub>tot</sub>, P<sub>R</sub> = P<sub>G</sub>·R<sub>ext</sub>/R<sub>tot</sub>. Full 3-D: ANSYS Icepak / Mechanical with the ECAD import (copper maps per layer); this 2-D model is the sanity check.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>30 s. At 500 kHz a 100 nC SiC module gate gives 1 W per switch — the driver IC in SOIC-8 is then the hot spot. Show f<sub>sw</sub> slider.</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Simulation and experiment" data-section="⑧ Tools" id="s-simexp">
+  <div class="sh"><div><div class="kicker">Simulation files &amp; lab</div><h2>Reproduce everything: LTspice decks and a double-pulse test</h2></div><div><span class="tag spice">▶ LTspice</span><span class="tag lab">▶ Lab</span></div></div>
+  <div class="body cols2">
+    <div class="card small"><h3>simulations/ltspice/</h3><table>
+      <tr><td><code>01_dpt_miller.cir</code></td><td>double pulse, Miller plateau, E<sub>on</sub>/E<sub>off</sub> with .meas</td></tr>
+      <tr><td><code>02_parasitics_sweep.cir</code></td><td>.step over R<sub>G</sub>, L<sub>G</sub>, L<sub>S</sub></td></tr>
+      <tr><td><code>03_crosstalk_miller_clamp.cir</code></td><td>half-bridge crosstalk, clamp on/off, V<sub>off</sub></td></tr>
+      <tr><td><code>04_bootstrap.cir</code></td><td>bootstrap charge/droop, UVLO at low f<sub>sw</sub></td></tr>
+      <tr><td><code>05_sic_negative_bias.cir</code></td><td>SiC leg, +18/−4 V Zener-split supply [7]</td></tr>
+      <tr><td><code>06_desat.cir</code></td><td>short-circuit + DESAT blanking + soft turn-off</td></tr></table>
+      <p class="tiny">Device models are generic VDMOS cards with C<sub>GD</sub>(V) — swap in vendor models for your part.</p></div>
+    <div class="card small"><h3>Double-pulse test (lab plan)</h3><ol>
+      <li>Half-bridge eval board, L = 100–500 µH air-core, bus 50 → 400 V.</li>
+      <li>Pulse 1 builds I<sub>L</sub> = V·t<sub>1</sub>/L; pulse 2 measures turn-off at t<sub>1</sub> and turn-on at t<sub>1</sub>+t<sub>off</sub>.</li>
+      <li>Repeat for R<sub>G</sub> = 2, 5, 10, 22 Ω and V<sub>off</sub> = 0/−4 V; compare with the R<sub>G</sub> sweep on the motivation slide.</li>
+      <li>Capture the low-side v<sub>GS</sub> during high-side turn-on (crosstalk).</li></ol>
+      <div class="card tight" style="margin-top:10px;border-style:dashed" id="labSlot"><b>Measured waveforms:</b> drop photos into <code>lab-demo/</code> — this box shows <code>lab-demo/dpt_capture.png</code> if present.</div></div>
+  </div>
+  <aside class="notes"><p>1 min. Open 01_dpt_miller.cir live in LTspice if the projector PC has it (bonus). If lab results exist, show them here.</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Gate Driver Design Studio" data-section="⑧ Tools" id="s-app">
+  <div class="sh"><div><div class="kicker">Design tool</div><h2>Gate Driver Design Studio: the flow as an app</h2></div><div><span class="tag app">▶ App</span></div></div>
+  <div class="body cols2">
+    <div class="card small"><ol>
+      <li><b>Converter:</b> topology (buck … 3-phase inverter, LLC, DAB, totem-pole PFC), V<sub>bus</sub>, P, f<sub>sw</sub>.</li>
+      <li><b>Switch:</b> Si / SJ / IGBT / SiC / GaN from a library or custom datasheet values.</li>
+      <li><b>Requirements → hard filter</b> (isolation, voltage, channels, CMTI, features).</li>
+      <li><b>Weighted optimisation</b>: price · performance · efficiency · size · robustness, with a Pareto view.</li>
+      <li><b>Outputs:</b> R<sub>G</sub>, C<sub>boot</sub>, bias supply, schematic, BOM (CSV), layout checklist, thermal estimate.</li></ol>
+      <p style="margin-top:12px">Open <code>app/index.html</code> — offline, single file.</p></div>
+    <div class="card" style="display:flex;align-items:center;justify-content:center"><a href="../app/index.html" target="_blank" style="font-size:30px;font-weight:700">Open the app →</a></div>
+  </div>
+  <aside class="notes"><p>1 min. Live demo: pick “3-phase inverter, 800 V, SiC, 50 kHz” and show how the ranking changes when the robustness weight goes up.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="Commercial products (optional)" data-section="⑧ Tools" id="s-products">
+  <div class="sh"><div><div class="kicker">Optional · commercial examples</div><h2>Evaluation hardware worth knowing</h2></div></div>
+  <div class="body cols3">
+    <div class="card small"><h3>Driver EVMs</h3><ul><li>TI UCC21520EVM, UCC21750 EVM</li><li>Infineon EVAL-1ED3124MX12H</li><li>ADI EVAL-ADuM4135</li></ul></div>
+    <div class="card small"><h3>Plug-and-play</h3><ul><li>Power Integrations SCALE-2 (2SP0115T for 1700 V modules)</li><li>Wolfspeed CGD12HB00D-class SiC module drivers</li></ul></div>
+    <div class="card small"><h3>DPT kits</h3><ul><li>Wolfspeed KIT-CRD-3DD12P (TO-247 SiC)</li><li>TI LMG342x half-bridge EVMs</li><li>Infineon EVAL boards with Kelvin-source TO-247-4</li></ul></div>
+  </div>
+  <aside class="notes"><p>Optional. Syllabus asks for commercial examples; point to these if time remains.</p></aside>
+</section>
+
+<section class="slide" data-min="0.5" data-title="Summary" data-section="Wrap-up" id="s-sum">
+  <div class="sh"><div><div class="kicker">Take-aways</div><h2>Seven sentences to remember</h2></div></div>
+  <div class="body"><ol style="gap:14px">
+    <li>Switching loss is made in the current-rise and <b>Miller plateau</b> intervals; I<sub>G</sub> = (V<sub>on</sub>−V<sub>pl</sub>)/R<sub>G</sub> sets dv/dt.</li>
+    <li>P<sub>G</sub> = Q<sub>G</sub>ΔV f<sub>sw</sub> — R<sub>G</sub> only decides where it burns.</li>
+    <li>L<sub>G</sub> rings, L<sub>S</sub> slows, C<sub>GD</sub>·dv/dt turns the other switch on: Kelvin source, short loops, negative bias, Miller clamp.</li>
+    <li>Choose the driver type from voltage, dv/dt and safety; then size R<sub>G</sub>, bias and bootstrap with numbers.</li>
+    <li>Protection must beat the device: SiC gives you 2–3 µs.</li>
+    <li>Debug the measurement first, then change one thing at a time against a model.</li>
+    <li>SiC needs a wide asymmetric window; GaN a narrow, clean one.</li></ol></div>
+  <aside class="notes"><p>30 s.</p></aside>
+</section>
+
+<section class="slide" data-min="0.5" data-title="Quiz and questions" data-section="Wrap-up" id="s-end">
+  <div class="sh"><div><div class="kicker">Thank you</div><h2>Questions · then a 4-question quiz</h2></div></div>
+  <div class="body cols2">
+    <div class="card"><h3>Materials</h3><ul class="small">
+      <li>Deck, app, LTspice files, quiz &amp; exam questions: GitHub repository <code>EE561-GateDrive</code></li>
+      <li><code>quiz/</code>: quiz (closed book, cheat sheet allowed), answer key, 3 potential final-exam questions</li>
+      <li><code>references/references.md</code>: full list with links</li></ul></div>
+    <div class="card" style="display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:var(--accent)">Q &amp; A</div>
+  </div>
+  <aside class="notes"><p>Hand out the quiz sheet. 10 minutes.</p></aside>
+</section>

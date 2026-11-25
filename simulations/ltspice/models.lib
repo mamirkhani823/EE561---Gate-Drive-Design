@@ -1,0 +1,16 @@
+* models.lib -- generic device models for the EE561 gate-drive examples (M. Amirkhani, METU, Fall 2026)
+* LTspice VDMOS cards with voltage-dependent C_GD (Cgdmax/Cgdmin/A). Values are generic, chosen to resemble
+* the device classes used in the lecture; replace with vendor models for a real design.
+
+* 600 V-class Si MOSFET, ~40 mOhm, Vth 3.5 V (matches the deck's GDSim default: K = 4 A/V^2 -> Kp = 8)
+.model SI600 VDMOS(Vto=3.5 Kp=8 Rg=1.5 Rd=25m Rs=5m Cgdmax=300p Cgdmin=8p A=0.25 Cgs=2n
++ Cjo=1n Vj=2 M=0.5 Is=1e-11 N=1.1 Rb=10m Tt=60n Vds=600 Ron=40m Qg=40n mfg=EE561_generic)
+
+* 900/1200 V-class SiC MOSFET, ~60 mOhm, Vth 2.5 V, high internal Rg, soft body diode (high Vf)
+.model SIC1200 VDMOS(Vto=2.5 Kp=3 Rg=5 Rd=45m Rs=10m Cgdmax=200p Cgdmin=5p A=0.3 Cgs=1.5n
++ Cjo=900p Vj=2.5 M=0.5 Is=1e-12 N=3 Rb=50m Tt=5n Vds=1200 Ron=60m Qg=45n mfg=EE561_generic)
+
+* Gate-steering Schottky, fast HV diode, 4.3 V Zener
+.model DSCH D(Is=1e-6 Rs=0.2 N=1.05 Cjo=15p Bv=40)
+.model DHV D(Is=1e-12 Rs=0.5 N=1.5 Cjo=8p Tt=20n Bv=1200)
+.model DZ43 D(Is=1e-12 Rs=2 N=1 Bv=4.3 Ibv=5m Cjo=50p)

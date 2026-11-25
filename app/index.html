@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Driver Design Studio — EE561 METU</title>
+<style>
+:root{--bg:#f3f4f7;--paper:#fff;--ink:#141821;--muted:#5f6878;--line:#dde1e8;--soft:#eef1f6;--side:#141a26;--side2:#1d2534;--sideInk:#dfe5f0;
+--accent:#c8102e;--accent2:#1f4e9c;--ok:#18864b;--warn:#c27400;--bad:#c8102e;--c1:#1f4e9c;--c2:#c8102e;--c3:#18864b;--c4:#c27400;--c5:#7a3fb0;--c6:#0f8a95;
+--font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:"Cascadia Code",Consolas,"Liberation Mono",monospace}
+html[data-theme=dark]{--bg:#0e1117;--paper:#161b24;--ink:#e7eaf0;--muted:#97a1b3;--line:#283040;--soft:#1d2430;--c1:#6ea0ff;--c2:#ff5d6c;--c3:#45c37f;--c4:#f0ad3c;--accent2:#6ea0ff}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--side);color:#fff;position:sticky;top:0;z-index:10}
+header .logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#c8102e,#ff6a3d);display:grid;place-items:center;font-weight:900}
+header h1{font-size:18px;margin:0;font-weight:700}header .sub{font-size:12px;color:#9fb0c8}
+header .sp{flex:1}header button{background:#273249;color:#fff;border:1px solid #33415c;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}header button:hover{border-color:#c8102e}
+.wrap{display:grid;grid-template-columns:370px 1fr;min-height:calc(100vh - 54px)}
+aside{background:var(--side2);color:var(--sideInk);padding:14px 16px 40px;overflow:auto;height:calc(100vh - 54px);position:sticky;top:54px}
+aside h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ff8a8a;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+aside h2 .n{background:#c8102e;color:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:11px}
+.f{display:grid;grid-template-columns:1fr 130px;gap:6px 10px;align-items:center;margin:4px 0}
+.f label{font-size:13px;color:#c5cfdf}.f small{color:#8796ad;font-size:11px;grid-column:1/-1;margin-top:-4px}
+aside input,aside select{width:100%;background:#0f1520;color:#fff;border:1px solid #33415c;border-radius:7px;padding:6px 8px;font:inherit}
+aside input[type=range]{padding:0;accent-color:#ff4d5e}
+aside .chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}aside .chk input{width:auto}
+.wt{display:grid;grid-template-columns:96px 1fr 30px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+main{padding:16px 20px 60px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.kpi .v{font-size:19px;font-weight:700;margin-top:2px;font-family:var(--mono)}.kpi .s{font-size:12px;color:var(--muted)}
+.alerts{margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.al{border-radius:9px;padding:8px 12px;font-size:13px;border:1px solid}.al.w{background:#fff6e5;border-color:#f0c36a;color:#704500}.al.e{background:#ffecee;border-color:#f3a1ab;color:#7d0015}.al.i{background:#eaf2ff;border-color:#a9c4f5;color:#123d84}
+html[data-theme=dark] .al.w{background:#2a2113;color:#f3c879}html[data-theme=dark] .al.e{background:#2b1418;color:#ff9aa6}html[data-theme=dark] .al.i{background:#132036;color:#9cc0ff}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:12px;flex-wrap:wrap}
+.tab{padding:9px 14px;border:none;background:none;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.panel{display:none;padding-top:14px}.panel.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--accent2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;position:sticky;top:0}
+tr.sel td{background:rgba(200,16,46,.07)}tr.rank{cursor:pointer}tr.rank:hover td{background:var(--soft)}tr.excl td{color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:60px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);margin:1px}
+.pill.y{background:#e3f5ea;color:#0f6b38}.pill.n{background:#fde8ea;color:#93081f}
+html[data-theme=dark] .pill.y{background:#163222;color:#7fe0a6}html[data-theme=dark] .pill.n{background:#3a1a1f;color:#ff9aa6}
+.mono{font-family:var(--mono)}.muted{color:var(--muted)}.right{text-align:right}
+.plot{height:300px;position:relative}
+svg.plot{width:100%;height:100%}svg.plot .axis{stroke:var(--muted);stroke-width:1}svg.plot .grid{stroke:var(--line)}svg.plot text{fill:var(--muted);font-size:11px;font-family:var(--font)}svg.plot .lbl{font-size:12px;font-weight:700}
+svg.sch{width:100%;height:auto}svg.sch text{font-family:var(--font);font-size:13px;fill:var(--ink)}svg.sch .w{stroke:var(--ink);stroke-width:1.8;fill:none}svg.sch .v{font-weight:700;fill:var(--accent2)}svg.sch .box{fill:var(--soft);stroke:var(--ink);stroke-width:1.6}
+.chk2 li{margin:4px 0}ul{padding-left:20px;margin:6px 0}
+.btn{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}.btn:hover{border-color:var(--accent)}
+canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
+.foot{font-size:12px;color:var(--muted);margin-top:20px}
+@media print{header button,aside,.tabs{display:none}.wrap{display:block}.panel{display:block!important;page-break-inside:avoid}main{padding:0}body{background:#fff}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">G</div><div><h1>Gate Driver Design Studio</h1><div class="sub">EE561 · METU · topology-aware gate-drive design, part selection &amp; optimisation</div></div><div class="sp"></div>
+<button id="bTheme">◐ Theme</button><button id="bCsv">⬇ BOM (CSV)</button><button id="bPrint">🖶 Report</button><button id="bReset">↺ Reset</button></header>
+<div class="wrap">
+<aside>
+  <h2><span class="n">1</span>Converter</h2>
+  <div class="f"><label>Topology</label><select id="topo"></select></div>
+  <div class="f"><label>DC bus / blocking voltage (V)</label><input id="Vbus" type="number" value="400"></div>
+  <div class="f"><label>Output power (W)</label><input id="P" type="number" value="3000"></div>
+  <div class="f"><label>Switching frequency (kHz)</label><input id="fsw" type="number" value="100"></div>
+  <div class="f"><label>Switch peak current (A)</label><input id="Ipk" type="number" placeholder="auto"><small id="IpkHint"></small></div>
+  <div class="f"><label>Ambient (°C)</label><input id="Ta" type="number" value="50"></div>
+  <div class="f"><label>Safety isolation to controller</label><select id="isoReq"><option value="auto">auto</option><option value="func">functional only</option><option value="basic">basic</option><option value="reinf">reinforced</option></select></div>
+  <div class="f"><label>Driver architecture</label><select id="arch"><option value="auto">auto (recommended)</option><option value="LS">low-side, non-isolated</option><option value="HB">bootstrap half-bridge</option><option value="ISO">isolated</option></select></div>
+
+  <h2><span class="n">2</span>Power switch</h2>
+  <div class="f"><label>Technology</label><select id="tech"></select></div>
+  <div class="f"><label>Device</label><select id="dev"></select></div>
+  <div class="f"><label>Q<sub>G</sub> (nC) at swing</label><input id="Qg" type="number" step="any"></div>
+  <div class="f"><label>Q<sub>GD</sub> (nC)</label><input id="Qgd" type="number" step="any"></div>
+  <div class="f"><label>C<sub>iss</sub> (pF)</label><input id="Ciss" type="number" step="any"></div>
+  <div class="f"><label>C<sub>rss</sub> @ V<sub>bus</sub> (pF)</label><input id="Crss" type="number" step="any"></div>
+  <div class="f"><label>C<sub>oss</sub> @ V<sub>bus</sub> (pF)</label><input id="Coss" type="number" step="any"></div>
+  <div class="f"><label>R<sub>G,int</sub> (Ω)</label><input id="Rgi" type="number" step="any"></div>
+  <div class="f"><label>V<sub>TH</sub> typ / min hot (V)</label><input id="Vth" type="text"></div>
+  <div class="f"><label>Miller plateau V<sub>pl</sub> (V)</label><input id="Vpl" type="number" step="any"></div>
+  <div class="f"><label>V<sub>GS</sub> abs max + / − (V)</label><input id="Vgsmax" type="text"></div>
+  <div class="f"><label>Kelvin source pin</label><select id="kelvin"><option value="1">yes</option><option value="0">no</option></select></div>
+
+  <h2><span class="n">3</span>Gate drive targets</h2>
+  <div class="f"><label>V<sub>on</sub> / V<sub>off</sub> (V)</label><input id="Vonoff" type="text"></div>
+  <div class="f"><label>Target dv/dt (V/ns)</label><input id="dvdt" type="number" step="any"></div>
+  <div class="f"><label>Gate-loop layout</label><select id="layout"><option value="5">excellent (≈ 5 nH)</option><option value="10" selected>good (≈ 10 nH)</option><option value="20">average (≈ 20 nH)</option><option value="40">poor (≈ 40 nH)</option></select></div>
+
+  <h2><span class="n">4</span>Required features</h2>
+  <div class="f"><label>Short-circuit (DESAT/OCP)</label><select id="rDesat"><option value="auto">auto</option><option value="yes">required</option><option value="no">not needed</option></select></div>
+  <div class="f"><label>Active Miller clamp</label><select id="rClamp"><option value="auto">auto</option><option value="yes">required</option><option value="no">not needed</option></select></div>
+  <label class="chk"><input type="checkbox" id="rSoft">soft / two-level turn-off</label>
+  <label class="chk"><input type="checkbox" id="rFault">fault output to controller</label>
+  <label class="chk"><input type="checkbox" id="rAec">automotive (AEC-Q100)</label>
+
+  <h2><span class="n">5</span>Optimisation weights</h2>
+  <div id="weights"></div>
+  <div class="foot" style="color:#8796ad">Libraries: 60 drivers, 15 switches, 8 bias supplies — typical datasheet values and indicative prices; verify before use.</div>
+</aside>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="alerts" id="alerts"></div>
+  <div class="tabs" id="tabs"></div>
+  <section class="panel" data-tab="Overview"><div class="g2"><div class="card"><h3>Design summary</h3><div id="summary"></div></div><div class="card"><h3>Pareto: system cost vs technical score</h3><div class="plot" id="pareto" style="height:330px"></div><div class="muted">● candidate · ● Pareto-optimal · ★ selected (click a row in “Driver ranking” to change)</div></div></div></section>
+  <section class="panel" data-tab="Driver ranking"><div class="card"><h3>Candidates ranked by weighted score</h3><div style="max-height:620px;overflow:auto"><table id="rank"></table></div><p class="muted">Excluded parts are listed at the bottom with the reason. Prices: indicative 1-pc EUR; links search Mouser TR.</p></div></section>
+  <section class="panel" data-tab="Schematic"><div class="card"><h3>Recommended gate-drive circuit (one switch position)</h3><div id="sch"></div></div></section>
+  <section class="panel" data-tab="Calculations"><div class="g2"><div class="card"><h3>Gate resistors &amp; drive</h3><div id="calcRg"></div></div><div class="card"><h3>Bias supply / bootstrap</h3><div id="calcBias"></div></div><div class="card"><h3>dv/dt-induced turn-on check</h3><div id="calcXt"></div></div><div class="card"><h3>Protection settings</h3><div id="calcProt"></div></div></div></section>
+  <section class="panel" data-tab="Waveforms"><div class="card"><h3>Simulated double-pulse waveforms with the selected design</h3><div class="g2"><div class="plot" id="wOn" style="height:380px"></div><div class="plot" id="wOff" style="height:380px"></div></div><div id="wRead" class="muted"></div></div></section>
+  <section class="panel" data-tab="PCB layout"><div class="g2"><div class="card"><h3>Layout checklist for this design</h3><div id="pcbList"></div></div><div class="card"><h3>Placement &amp; stack-up</h3><div id="pcbSvg"></div><div id="pcbStack"></div></div></div></section>
+  <section class="panel" data-tab="Thermal"><div class="g2"><div class="card"><h3>Gate-drive power budget</h3><div id="thTbl"></div></div><div class="card"><h3>2-D board temperature rise (driver + R<sub>G</sub>)</h3><canvas class="heat" id="thMap"></canvas><div class="muted" id="thNote"></div></div></div></section>
+  <section class="panel" data-tab="BOM"><div class="card"><h3>Bill of materials</h3><div id="bom"></div></div></section>
+  <div class="foot">Gate Driver Design Studio · M. Amirkhani, EE561 METU, Fall 2026 · Engineering estimates only — validate with datasheets, simulation and a double-pulse test. Physics model shared with the lecture deck (GDSim).</div>
+</main>
+</div>
+<script>
+/* ---- gdsim.js ---- */
+/* gdsim.js — gate-drive physics models used by the deck and the design app.
+ * EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026.
+ *
+ * Model 1  switchSim(p): clamped-inductive switching of a low-side MOSFET with a
+ *          free-wheeling diode (the double-pulse-test cell). States:
+ *            vgs (internal, across die), vds (die), ig (gate loop), iD (power loop), vX (diode node)
+ *          Nonlinear Cgd(vdg) and Cds(vds), square-law channel with linear region,
+ *          gate-loop inductance Lg, common-source inductance Ls, power-loop inductance Ld,
+ *          optional diode reverse-recovery peak Irr. RK4, fixed step.
+ * Model 2  crosstalkSim(p): the OFF device of a phase leg under an imposed dv/dt
+ *          (Cdv/dt-induced turn-on), with optional active Miller clamp and negative bias.
+ * Model 3  desatTimeline(p): short-circuit event, blanking, DESAT detection, soft turn-off.
+ * Helpers  gateLoopDamping, bootstrap, driverPower, isoSupply.
+ */
+(function (root) {
+  'use strict';
+
+  const DEF = {
+    Vbus: 400, IL: 10,
+    Von: 12, Voff: 0,
+    RdrvOn: 2.0, RdrvOff: 1.0, RgOn: 10, RgOff: 5, Rgi: 1.5,
+    Lg: 10e-9, Ls: 2e-9, Ld: 15e-9, Rloop: 1.0,   // Rloop: lumped ESR/skin/eddy damping of the power loop
+    Cgs: 2.0e-9, CgdHi: 300e-12, CgdLo: 8e-12, Vk: 15,
+    Cds0: 1.0e-9, Vj: 2.0,
+    Vth: 3.5, K: 4.0,            // I = K (vgs-Vth)^2 in saturation
+    Cj: 60e-12, Vf: 1.0, Irr: 0,  // diode
+    tOn: 20e-9, tOff: 420e-9, tEnd: 800e-9, dt: 10e-12,
+    decim: 20
+  };
+
+  function Cgd(p, vdg) { const x = Math.max(vdg, 0); return p.CgdLo + (p.CgdHi - p.CgdLo) / Math.pow(1 + x / p.Vk, 2); }
+  function Cds(p, vds) { return p.Cds0 / Math.sqrt(1 + Math.max(vds, 0) / p.Vj); }
+  function ich(p, vgs, vds) {
+    const vov = vgs - p.Vth; if (vov <= 0) return 0;
+    if (vds >= vov) return p.K * vov * vov;
+    if (vds <= 0) return 2 * p.K * vov * vds;              // symmetric linear region (3rd quadrant small)
+    return p.K * (2 * vov * vds - vds * vds);
+  }
+
+  function switchSim(user) {
+    const p = Object.assign({}, DEF, user || {});
+    // state: [vgs, vds, ig, iD, vX]
+    let s = [p.Voff, p.Vbus + p.Vf, 0, 0, p.Vbus + p.Vf];
+    let dOn = true;  // diode conducting
+    const out = { t: [], vgs: [], vgsExt: [], vds: [], id: [], ig: [], vdrv: [], p: [], Eon: 0, Eoff: 0, p_: p };
+    const n = Math.round(p.tEnd / p.dt);
+    let lastD = [0,0,0,0,0];
+    function drv(t) { return (t >= p.tOn && t < p.tOff) ? p.Von : p.Voff; }
+    function rg(t, x) {
+      const on = (t >= p.tOn && t < p.tOff);
+      if (p.rgFn) { const r = p.rgFn(t, x, p, on); if (r != null) return r + (on ? p.RdrvOn : p.RdrvOff) + p.Rgi; }
+      return on ? (p.RdrvOn + p.RgOn + p.Rgi) : (p.RdrvOff + p.RgOff + p.Rgi);
+    }
+    function deriv(t, x, diodeOn) {
+      const [vgs, vds, ig, iD, vX] = x;
+      const cgd = Cgd(p, vds - vgs), cds = Cds(p, vds);
+      const ic = ich(p, vgs, vds);
+      // gate & drain node KCL -> dvgs, dvds
+      //   ig       = (Cgs+Cgd) dvgs - Cgd dvds
+      //   iD - ic  = -Cgd dvgs + (Cds+Cgd) dvds
+      const a11 = p.Cgs + cgd, a12 = -cgd, a21 = -cgd, a22 = cds + cgd;
+      const det = a11 * a22 - a12 * a21;
+      const b1 = ig, b2 = iD - ic;
+      const dvgs = (b1 * a22 - a12 * b2) / det;
+      const dvds = (a11 * b2 - a21 * b1) / det;
+      // loops -> dig, diD
+      //   (Lg+Ls) dig + Ls diD = Vdrv - ig Rg - vgs
+      //   Ls dig + (Ld+Ls) diD = vX - vds
+      const c11 = p.Lg + p.Ls, c12 = p.Ls, c21 = p.Ls, c22 = p.Ld + p.Ls;
+      const detc = c11 * c22 - c12 * c21;
+      const e1 = drv(t) - ig * rg(t, x) - vgs, e2 = vX - vds - iD * p.Rloop;
+      const dig = (e1 * c22 - c12 * e2) / detc;
+      const diD = (c11 * e2 - c21 * e1) / detc;
+      const dvX = diodeOn ? 0 : (p.IL - iD) / p.Cj;
+      return [dvgs, dvds, dig, diD, dvX];
+    }
+    const h = p.dt;
+    for (let k = 0; k <= n; k++) {
+      const t = k * h;
+      if (k % p.decim === 0) {
+        const vgsExt = s[0] + s[2] * p.Rgi + 0; // pin voltage ≈ die + drop across Rg,int
+        out.t.push(t); out.vgs.push(s[0]); out.vgsExt.push(vgsExt); out.vds.push(s[1]);
+        out.id.push(s[3]); out.ig.push(s[2]); out.vdrv.push(drv(t)); out.p.push(s[1] * s[3]);
+      }
+      const pw = s[1] * s[3];
+      if (t >= p.tOn && t < p.tOff) out.Eon += pw * h; else if (t >= p.tOff) out.Eoff += pw * h;
+      const k1 = deriv(t, s, dOn);
+      const s2 = s.map((v, i) => v + 0.5 * h * k1[i]);
+      const k2 = deriv(t + 0.5 * h, s2, dOn);
+      const s3 = s.map((v, i) => v + 0.5 * h * k2[i]);
+      const k3 = deriv(t + 0.5 * h, s3, dOn);
+      const s4 = s.map((v, i) => v + h * k3[i]);
+      const k4 = deriv(t + h, s4, dOn);
+      s = s.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+      // diode state machine
+      if (dOn) {
+        s[4] = p.Vbus + p.Vf;
+        const iF = p.IL - s[3];
+        if (iF < -p.Irr) dOn = false;           // snap-off after reverse-recovery peak
+      } else {
+        if (s[4] > p.Vbus + p.Vf) { dOn = true; s[4] = p.Vbus + p.Vf; }
+      }
+    }
+    // Metrics
+    out.Eon *= 1; out.Eoff *= 1;
+    const vplIdx = out.vgs.findIndex((v, i) => out.t[i] > p.tOn && out.vds[i] < p.Vbus * 0.5);
+    out.Vpl = vplIdx > 0 ? out.vgs[vplIdx] : NaN;
+    out.Vpl_theory = p.Vth + Math.sqrt(p.IL / p.K);
+    out.vdsPeak = Math.max(...out.vds);
+    out.idPeak = Math.max(...out.id);
+    out.vgsMax = Math.max(...out.vgs); out.vgsMin = Math.min(...out.vgs);
+    // dv/dt (10-90 %) at turn-on and turn-off
+    out.dvdtOn = slew(out.t, out.vds, p.tOn, p.tOff, p.Vbus, true);
+    out.dvdtOff = slew(out.t, out.vds, p.tOff, p.tEnd, p.Vbus, false);
+    return out;
+  }
+
+  function slew(t, v, t0, t1, V, falling) {
+    let a = -1, b = -1;
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] < t0 || t[i] > t1) continue;
+      if (falling) { if (a < 0 && v[i] < 0.9 * V) a = i; if (a >= 0 && b < 0 && v[i] < 0.1 * V) { b = i; break; } }
+      else { if (a < 0 && v[i] > 0.1 * V) a = i; if (a >= 0 && b < 0 && v[i] > 0.9 * V) { b = i; break; } }
+    }
+    if (a < 0 || b < 0 || b === a) return NaN;
+    return 0.8 * V / (t[b] - t[a]);
+  }
+
+  /* Model 2: Cdv/dt-induced turn-on of the complementary (OFF) switch. */
+  const DEFX = { Vbus: 400, dvdt: 50e9, Voff: 0, Roff: 5, Rgi: 1.5, Lg: 10e-9,
+                 Cgs: 2.0e-9, CgdHi: 300e-12, CgdLo: 8e-12, Vk: 15, Vth: 3.5, K: 4.0,
+                 clamp: false, clampV: 2.0, clampR: 0.5, Cext: 0, tEnd: 60e-9, dt: 2e-12, decim: 10 };
+  function crosstalkSim(user) {
+    const p = Object.assign({}, DEFX, user || {});
+    const tr = p.Vbus / p.dvdt, t0 = 5e-9;
+    let vgs = p.Voff, ig = 0, vpin = p.Voff;
+    const out = { t: [], vgs: [], vds: [], ish: [], p_: p, Qsh: 0 };
+    const n = Math.round(p.tEnd / p.dt);
+    let clampOn = false;
+    // current-driven mode (p.Cds0 given): the switch node is charged by a current, so dv/dt is slow at low
+    // voltage (large Coss) and faster at high voltage; p.dvdt is then the dv/dt reached at V_bus/2.
+    const cur = !!p.Cds0;
+    const Ctot = v => 2 * (p.Cds0 / Math.sqrt(1 + v / (p.Vj || 2)) + p.CgdLo + (p.CgdHi - p.CgdLo) / Math.pow(1 + v / p.Vk, 2));
+    const Inode = cur ? p.dvdt * Ctot(p.Vbus / 2) : 0;
+    let vdsC = 0;
+    for (let k = 0; k <= n; k++) {
+      const t = k * p.dt;
+      let vds, dv;
+      if (cur) { dv = (t >= t0 && vdsC < p.Vbus) ? Math.min(2.5 * p.dvdt, Inode / Ctot(vdsC)) : 0; vdsC = Math.min(p.Vbus, vdsC + dv * p.dt); vds = vdsC; }
+      else { vds = t < t0 ? 0 : (t < t0 + tr ? (t - t0) * p.dvdt : p.Vbus); dv = (t >= t0 && t < t0 + tr) ? p.dvdt : 0; }
+      const cgd = p.CgdLo + (p.CgdHi - p.CgdLo) / Math.pow(1 + Math.max(vds - vgs, 0) / p.Vk, 2);
+      // clamp engages when pin voltage below clampV (relative to Voff=source) before the event
+      if (p.clamp) clampOn = true;
+      const R = clampOn ? (p.clampR + p.Rgi) : (p.Roff + p.Rgi);
+      // Gate node: ig_in (from driver) + Cgd dv(vds-vgs) = (Cgs+Cext) dvgs
+      //  Lg dig = Voff - ig R - vgs  (ig flows from driver into gate)
+      const dig = (p.Voff - ig * R - vgs) / p.Lg;
+      const dvgs = (ig + cgd * dv) / (p.Cgs + p.Cext + cgd);
+      ig += dig * p.dt; vgs += dvgs * p.dt;
+      const vov = vgs - p.Vth; const ish = vov > 0 ? p.K * vov * vov : 0;
+      out.Qsh += ish * p.dt;
+      if (k % p.decim === 0) { out.t.push(t); out.vgs.push(vgs); out.vds.push(vds); out.ish.push(ish); }
+    }
+    out.peak = Math.max(...out.vgs);
+    out.ishPeak = Math.max(...out.ish);
+    out.Esh = out.Qsh * p.Vbus;
+    // simple analytic bound (slup170 / slyy169): ΔVgs ≈ R·Cgd·dv/dt, capped by Cgd/(Cgd+Cgs)·Vbus
+    const cgdAvg = p.CgdLo + (p.CgdHi - p.CgdLo) * p.Vk / p.Vbus * (1 - 1 / (1 + p.Vbus / p.Vk));
+    out.dVrc = (p.Roff + p.Rgi) * cgdAvg * p.dvdt;
+    out.dVcap = cgdAvg / (cgdAvg + p.Cgs + p.Cext) * p.Vbus;
+    return out;
+  }
+
+  /* Model 3: DESAT timeline (analytic). */
+  function desatTimeline(q) {
+    const p = Object.assign({ Vbus: 600, Lsc: 300e-9, Inom: 100, Isat: 400, tblank: 1.0e-6,
+      Ichg: 500e-6, Cblk: 100e-12, Vdesat: 9, Vce0: 1.8, tFilter: 200e-9, softR: 50, tsoftoff: 1.5e-6, device: 'IGBT', tsc: 10e-6 }, q || {});
+    const t = [], i = [], v = [], vdes = [];
+    const dt = 5e-9, T = 12e-6;
+    const tsc0 = 1e-6;
+    // detection: DESAT pin follows Vce once current exceeds Isat; capacitor charges at Ichg after blanking
+    // internal blanking, then the blanking capacitor charges from (Vce0+Vf) to the DESAT threshold
+    const tChg = p.Cblk * Math.max(0, p.Vdesat - (p.Vce0 + 0.7)) / p.Ichg;
+    const tDetect = tsc0 + p.tblank + tChg + p.tFilter;
+    let tOffEnd = tDetect + p.tsoftoff;
+    let Ipk = 0;
+    for (let x = 0; x <= T; x += dt) {
+      let cur, vce, vd;
+      if (x < tsc0) { cur = p.Inom; vce = p.Vce0; vd = p.Vce0 + 0.7; }
+      else if (x < tDetect) {
+        const r = p.Inom + p.Vbus / p.Lsc * (x - tsc0);
+        cur = Math.min(r, p.Isat);
+        vce = r < p.Isat ? p.Vce0 + (r / p.Isat) * 5 : p.Vbus * 0.95;
+        const tb = x - tsc0;
+        vd = Math.min(p.Vdesat * 1.2, tb < p.tblank ? (p.Vce0 + 0.7) : (p.Vce0 + 0.7 + p.Ichg / p.Cblk * (tb - p.tblank)));
+      } else if (x < tOffEnd) {
+        const f = (x - tDetect) / p.tsoftoff;
+        cur = p.Isat * (1 - f); vce = p.Vbus * (0.95 + 0.08 * Math.sin(Math.PI * f)); vd = p.Vdesat * 1.2;
+      } else { cur = 0; vce = p.Vbus; vd = p.Vdesat * 1.2; }
+      Ipk = Math.max(Ipk, cur);
+      t.push(x); i.push(cur); v.push(vce); vdes.push(vd);
+    }
+    const Esc = p.Vbus * p.Isat * (tDetect - tsc0);
+    return { t, i, v, vdes, tDetect, tsc0, tOffEnd, ok: (tDetect - tsc0 + p.tsoftoff * 0.5) < p.tsc, Ipk, Esc, p };
+  }
+
+  /* Helpers */
+  function gateLoopDamping({ Lg, Ciss, Rtot }) {
+    const Rcrit = 2 * Math.sqrt(Lg / Ciss);
+    const zeta = Rtot / Rcrit;
+    const f0 = 1 / (2 * Math.PI * Math.sqrt(Lg * Ciss));
+    const os = zeta < 1 ? Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta * zeta)) : 0;
+    return { Rcrit, zeta, f0, overshoot: os };
+  }
+  function driverPower({ Qg, Von, Voff, fsw, Rdrv, Rext, Rgi, Iq = 0, Vdd }) {
+    const dV = Von - Voff;
+    const Ptot = Qg * dV * fsw;                  // total gate-drive power per switch
+    const share = Rdrv / (Rdrv + Rext + Rgi);
+    return { Ptot, Pdriver: Ptot * share + Iq * (Vdd || dV), Pext: Ptot * Rext / (Rdrv + Rext + Rgi), Pint: Ptot * Rgi / (Rdrv + Rext + Rgi) };
+  }
+  function bootstrap({ Qg, Iqbs = 100e-6, Ileak = 10e-6, Dmax = 0.9, fsw, Vdd = 12, Vf = 0.7, Vuvlo = 8, Qls = 5e-9, margin = 1.0 }) {
+    const ton = Dmax / fsw;
+    const Qtot = Qg + Qls + (Iqbs + Ileak) * ton;
+    const dV = Math.max(0.1, Vdd - Vf - Vuvlo - margin);
+    const Cmin = Qtot / dV;
+    return { Qtot, dV, Cmin, Crec: niceE6(Math.max(3 * Cmin, 10 * Qg / Vdd)), ton };
+  }
+  function niceE6(x) {
+    const e = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10];
+    const d = Math.pow(10, Math.floor(Math.log10(x)));
+    for (const m of e) if (m * d >= x * 0.999) return m * d;
+    return 10 * d;
+  }
+  function eng(x, unit = '', digits = 3) {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0 ' + unit;
+    const pre = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f']];
+    const a = Math.abs(x);
+    for (const [m, s] of pre) if (a >= m * 0.9995) return (x / m).toPrecision(digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + ' ' + s + unit;
+    return x.toExponential(2) + ' ' + unit;
+  }
+
+  const api = { DEF, DEFX, switchSim, crosstalkSim, desatTimeline, gateLoopDamping, driverPower, bootstrap, niceE6, eng, Cgd, Cds };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GDSim = api;
+})(this);
+
+</script>
+<script>
+/* ---- kit.js ---- */
+/* kit.js — tiny SVG plotting + helpers used by the slides and the app. */
+(function (root) {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || v; }
+  function niceTicks(a, b, n = 5) {
+    const span = b - a; if (!(span > 0)) return [a];
+    const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    const f = step0 / mag; const st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+    const out = []; for (let v = Math.ceil(a / st) * st; v <= b + st * 1e-6; v += st) out.push(+v.toPrecision(10)); return out;
+  }
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function fmtTick(v) { const a = Math.abs(v); if (a === 0) return '0'; if (a >= 1000 || a < 0.01) return v.toPrecision(2).replace(/e\+?/, 'e'); return (+v.toPrecision(3)).toString(); }
+
+  function sub(s) {
+    s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan baseline-shift="sub" font-size="75%">$1</tspan>');
+  }
+  function hsub(s) { return String(s).replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
+  function setT(t, s) { if (String(s).indexOf('_') < 0) t.textContent = s; else t.innerHTML = sub(s); }
+  function plot(container, o) {
+    const r = container.getBoundingClientRect();
+    const Wd = o.width || Math.max(300, (container.clientWidth || r.width || 600)), Ht = o.height || Math.max(180, (container.clientHeight || r.height || 300));
+    container.innerHTML = '';
+    const svg = el('svg', { class: 'plot', viewBox: `0 0 ${Wd} ${Ht}`, preserveAspectRatio: 'none' }, container);
+    const m = Object.assign({ l: 62, r: o.y2 ? 62 : 18, t: o.title ? 30 : 14, b: 46 }, o.margin || {});
+    const pw = Wd - m.l - m.r, ph = Ht - m.t - m.b;
+    const X = o.x, Y = o.y, Y2 = o.y2;
+    const sx = v => m.l + (v - X.min) / (X.max - X.min) * pw;
+    const syF = A => v => m.t + ph - (Math.max(A.min - (A.max - A.min), Math.min(A.max + (A.max - A.min), v)) - A.min) / (A.max - A.min) * ph;
+    const sy = syF(Y), sy2 = Y2 ? syF(Y2) : null;
+    // grid & ticks
+    (X.ticks || niceTicks(X.min, X.max, X.n || 6)).forEach(v => { el('line', { class: 'grid', x1: sx(v), x2: sx(v), y1: m.t, y2: m.t + ph }, svg); const t = el('text', { x: sx(v), y: m.t + ph + 20, 'text-anchor': 'middle' }, svg); t.textContent = X.fmt ? X.fmt(v) : fmtTick(v); });
+    (Y.ticks || niceTicks(Y.min, Y.max, Y.n || 5)).forEach(v => { el('line', { class: 'grid', x1: m.l, x2: m.l + pw, y1: sy(v), y2: sy(v) }, svg); const t = el('text', { x: m.l - 8, y: sy(v) + 5, 'text-anchor': 'end' }, svg); t.textContent = fmtTick(v); });
+    if (Y2) (Y2.ticks || niceTicks(Y2.min, Y2.max, Y2.n || 5)).forEach(v => { const t = el('text', { x: m.l + pw + 8, y: sy2(v) + 5, 'text-anchor': 'start' }, svg); t.textContent = fmtTick(v); });
+    el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'none', class: 'axis' }, svg);
+    if (X.label) { const t = el('text', { x: m.l + pw / 2, y: Ht - 6, 'text-anchor': 'middle', class: 'lbl' }, svg); setT(t, X.label); }
+    if (Y.label) { const t = el('text', { x: 16, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'lbl', transform: `rotate(-90 16 ${m.t + ph / 2})`, fill: Y.color ? css(Y.color) : '' }, svg); setT(t, Y.label); if (Y.color) t.style.fill = css(Y.color); }
+    if (Y2 && Y2.label) { const x = Wd - 12; const t = el('text', { x, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'lbl', transform: `rotate(90 ${x} ${m.t + ph / 2})` }, svg); setT(t, Y2.label); if (Y2.color) t.style.fill = css(Y2.color); }
+    if (o.title) { const t = el('text', { x: m.l, y: 20, class: 'lbl' }, svg); setT(t, o.title); }
+    // spans
+    (o.spans || []).forEach(s => { const rr = el('rect', { x: sx(s.x0), y: m.t, width: Math.max(0, sx(s.x1) - sx(s.x0)), height: ph, fill: css(s.color || '--soft'), opacity: s.opacity || 0.55 }, svg); if (s.label) { const t = el('text', { x: (sx(s.x0) + sx(s.x1)) / 2, y: m.t + ph - 8, 'text-anchor': 'middle', class: 'lbl' }, svg); setT(t, s.label); } });
+    (o.hlines || []).forEach(h => { const yy = (h.axis === 'y2' ? sy2 : sy)(h.y); el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: css(h.color || '--muted'), 'stroke-dasharray': '6 5', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: m.l + pw - 4, y: yy - 6, 'text-anchor': 'end' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
+    (o.vlines || []).forEach(h => { const xx = sx(h.x); el('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: css(h.color || '--muted'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: xx + 4, y: m.t + 14 + (h.dy || 0) }, svg); setT(t, h.label); } });
+    // clip
+    const cid = 'c' + Math.random().toString(36).slice(2);
+    const cp = el('clipPath', { id: cid }, el('defs', {}, svg)); el('rect', { x: m.l, y: m.t, width: pw, height: ph }, cp);
+    const g = el('g', { 'clip-path': `url(#${cid})` }, svg);
+    (o.series || []).forEach(s => {
+      const yy = s.axis === 'y2' ? sy2 : sy; let d = '';
+      const n = s.x.length, stride = Math.max(1, Math.floor(n / 1500));
+      for (let i = 0; i < n; i += stride) { if (!isFinite(s.y[i])) continue; d += (d ? 'L' : 'M') + sx(s.x[i]).toFixed(1) + ' ' + yy(s.y[i]).toFixed(1); }
+      const p = el('path', { d, fill: 'none', stroke: css(s.color || '--c1'), 'stroke-width': s.width || 2.4, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }, g);
+      if (s.animate) { const L = p.getTotalLength ? p.getTotalLength() : 3000; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.transition = `stroke-dashoffset ${s.animate}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0)); }
+    });
+    (o.points || []).forEach(pt => { const yy = pt.axis === 'y2' ? sy2 : sy; el('circle', { cx: sx(pt.x), cy: yy(pt.y), r: pt.r || 5, fill: css(pt.color || '--accent') }, svg); if (pt.text) { const t = el('text', { x: sx(pt.x) + (pt.dx || 8), y: yy(pt.y) + (pt.dy || -8), class: 'lbl' }, svg); setT(t, pt.text); t.style.fill = css(pt.color || '--ink'); } });
+    if (o.legend !== false) {
+      let lx = m.l + 10, ly = m.t + 18;
+      (o.series || []).filter(s => s.label).forEach(s => { el('line', { x1: lx, x2: lx + 22, y1: ly - 5, y2: ly - 5, stroke: css(s.color || '--c1'), 'stroke-width': 3, 'stroke-dasharray': s.dash || '' }, svg); const t = el('text', { x: lx + 28, y: ly, class: 'lbl' }, svg); setT(t, s.label); t.style.fill = css(s.color || '--c1'); lx += 36 + s.label.length * 8.6; });
+    }
+    return { svg, sx, sy, sy2, m, pw, ph };
+  }
+
+  // bind a set of range inputs: spec = [{id,label,min,max,step,val,fmt,unit}] -> renders into .ctrl container
+  function controls(container, spec, onchange) {
+    container.innerHTML = '';
+    const vals = {};
+    spec.forEach(s => {
+      vals[s.id] = s.val;
+      const lab = document.createElement('label'); lab.innerHTML = hsub(s.label); container.appendChild(lab);
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = s.min; inp.max = s.max; inp.step = s.step; inp.value = s.val; container.appendChild(inp);
+      const out = document.createElement('output'); container.appendChild(out);
+      const upd = () => { vals[s.id] = +inp.value; out.textContent = (s.fmt ? s.fmt(+inp.value) : inp.value) + (s.unit ? ' ' + s.unit : ''); };
+      upd(); inp.addEventListener('input', () => { upd(); onchange(vals); });
+      s._inp = inp; s._upd = upd;
+    });
+    return { vals, set(id, v) { const s = spec.find(q => q.id === id); s._inp.value = v; s._upd(); } };
+  }
+  root.Kit = { hsub, sub, setT, plot, niceTicks, controls, css, el };
+})(this);
+
+</script>
+<script>
+/* ---- db.js ---- */
+/* db.js — component libraries for Gate Driver Design Studio.
+ * Values are typical figures from public datasheets, rounded; prices are indicative 1-piece EUR list prices
+ * (Mouser TR, Nov 2026, several from the Mouser gate-driver listing). ALWAYS verify against the current
+ * datasheet and distributor before committing a design. Add parts by appending rows.
+ *
+ * Driver row: [part, maker, cat, ch, iso, VisoKVrms, Vwork, VddMax, VddMin, Isrc, Isnk, tpd_ns, CMTI_Vns, feats, pkg, area_mm2, thetaJA, price_EUR, aec, uvloOut_V]
+ *  cat: LS low-side · HB bootstrap half-bridge (HVIC/SOI) · HS high-side · ISO1 isolated single · ISO2 isolated dual
+ *       GLS GaN low-side · GHB GaN half-bridge · 3PH three-phase HVIC
+ *  iso: none · func · basic · reinf      Vwork: HVIC offset voltage or isolation working voltage (V DC)
+ *  feats: D DESAT · O shunt OCP · C active Miller clamp · S soft turn-off · T two-level turn-off · F fault output
+ *         P split outputs · N bipolar output supply · B integrated bootstrap diode · I interlock/dead time
+ *         A digital config (SPI/I2C) · X differential/true-differential input · G GaN-optimised · R ready/power-good
+ */
+window.DRIVERS = [
+  // ---------- low-side, non-isolated
+  ['UCC27517A', 'TI', 'LS', 1, 'none', 0, 0, 18, 4.5, 4, 4, 13, 0, '', 'SOT-23-5', 9, 220, 0.85, 0, 4],
+  ['UCC27511A', 'TI', 'LS', 1, 'none', 0, 0, 18, 4.5, 4, 8, 13, 0, 'P', 'SOT-23-6', 9, 200, 0.95, 1, 4],
+  ['UCC27624', 'TI', 'LS', 2, 'none', 0, 0, 26, 4.5, 5, 5, 17, 0, '', 'SOIC-8', 30, 120, 1.40, 1, 4],
+  ['1EDN8511B', 'Infineon', 'LS', 1, 'none', 0, 0, 20, 4.5, 4, 8, 19, 0, 'P', 'SOT-23-6', 9, 200, 0.80, 0, 8],
+  ['1EDN7550B', 'Infineon', 'LS', 1, 'none', 0, 0, 20, 4.5, 4, 8, 45, 0, 'PXG', 'SOT-23-6', 9, 200, 0.90, 0, 4],
+  ['2EDN7524F', 'Infineon', 'LS', 2, 'none', 0, 0, 20, 4.5, 5, 5, 19, 0, '', 'DSO-8', 30, 120, 1.10, 0, 4],
+  ['MCP1416', 'Microchip', 'LS', 1, 'none', 0, 0, 18, 4.5, 1.5, 1.5, 46, 0, '', 'SOT-23-5', 9, 220, 0.51, 0, 0],
+  ['IX4427N', 'IXYS', 'LS', 2, 'none', 0, 0, 30, 4.5, 1.5, 1.5, 40, 0, '', 'SOIC-8', 30, 120, 1.22, 0, 0],
+  ['IXDN609SI', 'IXYS', 'LS', 1, 'none', 0, 0, 35, 4.5, 9, 9, 40, 0, '', 'SOIC-8', 30, 110, 2.50, 0, 0],
+  ['NCV81071A', 'onsemi', 'LS', 2, 'none', 0, 0, 20, 4.5, 5, 5, 20, 0, '', 'MSOP-8', 15, 160, 1.62, 1, 4],
+  ['NCP51705', 'onsemi', 'LS', 1, 'none', 0, 0, 28, 10, 6, 6, 25, 0, 'DNFU', 'QFN-24', 16, 50, 3.55, 0, 13],
+  ['UCC27611', 'TI', 'GLS', 1, 'none', 0, 0, 18, 4, 4, 6, 14, 0, 'PG', 'WSON-6', 4, 70, 1.30, 0, 4],
+  ['LMG1020', 'TI', 'GLS', 1, 'none', 0, 0, 5.4, 4.75, 7, 5, 2.5, 0, 'PG', 'WCSP-6', 1, 100, 1.80, 0, 4],
+  // ---------- bootstrap half-bridge HVIC / SOI
+  ['IRS2005S', 'Infineon', 'HB', 2, 'none', 0, 200, 20, 10, 0.29, 0.6, 160, 50, 'I', 'SOIC-8', 30, 120, 0.84, 0, 8.9],
+  ['UCC27211A', 'TI', 'HB', 2, 'none', 0, 120, 17, 8, 4, 4, 18, 50, 'B', 'SOIC-8', 30, 100, 1.60, 1, 7],
+  ['IR2110S', 'Infineon', 'HB', 2, 'none', 0, 500, 20, 10, 2, 2, 120, 50, '', 'SOIC-16W', 105, 90, 3.50, 0, 8.6],
+  ['IR2184S', 'Infineon', 'HB', 2, 'none', 0, 600, 20, 10, 1.9, 2.3, 680, 50, 'I', 'SOIC-8', 30, 120, 2.60, 0, 8.9],
+  ['AUIRS21811S', 'Infineon', 'HB', 2, 'none', 0, 600, 20, 10, 1.9, 2.3, 160, 50, '', 'SOIC-8', 30, 120, 2.56, 1, 8.6],
+  ['UCC27712', 'TI', 'HB', 2, 'none', 0, 620, 20, 10, 1.8, 2.8, 100, 50, 'I', 'SOIC-8', 30, 115, 1.30, 1, 8.5],
+  ['2ED2304S06F', 'Infineon', 'HB', 2, 'none', 0, 650, 20, 10, 0.36, 0.7, 300, 50, 'BI', 'DSO-8', 30, 120, 0.90, 0, 8.6],
+  ['L6491D', 'ST', 'HB', 2, 'none', 0, 600, 20, 10, 4, 4, 75, 50, 'IOF', 'SOIC-14', 52, 100, 1.92, 0, 9],
+  ['L6385ED', 'ST', 'HB', 2, 'none', 0, 600, 17, 10, 0.4, 0.65, 110, 50, '', 'SOIC-8', 30, 120, 2.70, 0, 9.5],
+  ['LM5113', 'TI', 'GHB', 2, 'none', 0, 100, 5.5, 4.5, 1.2, 5, 28, 50, 'PGB', 'WSON-10', 16, 60, 3.50, 0, 3.8],
+  ['LMG1210', 'TI', 'GHB', 2, 'none', 0, 200, 5.5, 4.5, 1.5, 3, 10, 300, 'PGBI', 'WQFN-19', 12, 60, 4.50, 0, 4],
+  ['NCP51820', 'onsemi', 'GHB', 2, 'none', 0, 650, 5.5, 4.5, 1, 2, 25, 200, 'PG', 'QFN-15', 16, 60, 2.90, 0, 4],
+  ['IRS21364S', 'Infineon', '3PH', 6, 'none', 0, 600, 20, 10, 0.165, 0.375, 530, 50, 'IOF', 'DSO-28', 190, 70, 2.11, 0, 8.9],
+  ['6ED2231S12T', 'Infineon', '3PH', 6, 'none', 0, 1200, 20, 13, 0.35, 0.65, 400, 50, 'BIOF', 'DSO-24', 150, 70, 8.84, 0, 11],
+  // ---------- isolated single-channel
+  ['UCC5350MC', 'TI', 'ISO1', 1, 'reinf', 5.0, 1060, 33, 13.2, 5, 5, 65, 100, 'CN', 'SOIC-8W', 60, 120, 2.00, 1, 12],
+  ['UCC5350SB', 'TI', 'ISO1', 1, 'basic', 3.0, 700, 33, 13.2, 5, 5, 65, 100, 'PN', 'SOIC-8', 30, 120, 1.80, 1, 12],
+  ['UCC5390SC', 'TI', 'ISO1', 1, 'reinf', 5.0, 1060, 33, 13.2, 10, 10, 70, 100, 'PN', 'SOIC-8W', 60, 120, 2.20, 1, 12],
+  ['UCC21710-Q1', 'TI', 'ISO1', 1, 'reinf', 5.7, 1500, 33, 13, 10, 10, 90, 150, 'OCSFNR', 'SOIC-16W', 105, 75, 4.50, 1, 12],
+  ['UCC21750', 'TI', 'ISO1', 1, 'reinf', 5.7, 1500, 33, 13, 10, 10, 90, 150, 'DCSFNR', 'SOIC-16W', 105, 75, 4.50, 1, 12],
+  ['UCC21732', 'TI', 'ISO1', 1, 'reinf', 5.7, 1500, 33, 13, 10, 10, 90, 150, 'OCTFNR', 'SOIC-16W', 105, 75, 4.40, 1, 12],
+  ['UCC5880-Q1', 'TI', 'ISO1', 1, 'reinf', 5.7, 1500, 33, 13, 20, 20, 150, 100, 'DOCSTFNRA', 'SSOP-32', 110, 60, 12.0, 1, 12],
+  ['ISO5852S', 'TI', 'ISO1', 1, 'reinf', 5.7, 1500, 30, 15, 2.5, 5, 76, 100, 'DCSFNR', 'SOIC-16W', 105, 80, 4.20, 0, 12],
+  ['1EDC20I12AH', 'Infineon', 'ISO1', 1, 'func', 0, 1200, 35, 13, 2, 2, 300, 100, 'PN', 'DSO-8W', 60, 120, 2.00, 0, 12],
+  ['1EDC20I12MH', 'Infineon', 'ISO1', 1, 'func', 0, 1200, 35, 13, 2, 2, 300, 100, 'CN', 'DSO-8W', 60, 120, 2.10, 0, 12],
+  ['1ED3124MU12H', 'Infineon', 'ISO1', 1, 'basic', 5.7, 1200, 35, 12, 14, 14, 90, 200, 'CN', 'DSO-8W', 60, 120, 2.80, 0, 12],
+  ['1ED3491MU12M', 'Infineon', 'ISO1', 1, 'reinf', 5.7, 1500, 35, 12, 9, 9, 120, 200, 'DCSTFNA', 'DSO-16W', 105, 80, 5.50, 0, 12],
+  ['1ED020I12-F2', 'Infineon', 'ISO1', 1, 'func', 0, 1200, 28, 12, 2, 2, 170, 100, 'DCFNR', 'DSO-16W', 105, 90, 4.50, 0, 12],
+  ['ADuM4135', 'ADI', 'ISO1', 1, 'reinf', 5.0, 1100, 35, 12, 4, 4, 55, 100, 'DCFNR', 'SOIC-16W', 105, 70, 8.00, 1, 11],
+  ['ADuM4120', 'ADI', 'ISO1', 1, 'reinf', 5.0, 1100, 35, 4.5, 2.3, 2.3, 79, 150, 'N', 'SOIC-6W', 60, 120, 2.60, 1, 4.5],
+  ['ADuM4146', 'ADI', 'ISO1', 1, 'reinf', 5.0, 1100, 35, 15, 11, 11, 55, 150, 'DCSFNR', 'SOIC-16W', 105, 70, 9.00, 1, 15],
+  ['Si8271', 'Skyworks', 'ISO1', 1, 'basic', 2.5, 560, 30, 4.2, 4, 4, 60, 200, 'PG', 'SOIC-8', 30, 120, 2.40, 0, 4],
+  ['Si8281', 'Skyworks', 'ISO1', 1, 'reinf', 5.0, 1200, 30, 9, 4, 4, 50, 125, 'DCSFNR', 'SOIC-16W', 105, 80, 5.00, 1, 9],
+  ['NCD57090A', 'onsemi', 'ISO1', 1, 'reinf', 5.0, 1200, 30, 12, 6.5, 6.5, 60, 100, 'PN', 'SOIC-8W', 60, 120, 2.33, 1, 12],
+  ['NCD57001', 'onsemi', 'ISO1', 1, 'reinf', 5.0, 1200, 30, 12, 4, 6, 70, 100, 'DCFNR', 'SOIC-16W', 105, 80, 4.80, 0, 12],
+  ['STGAP2SiCS', 'ST', 'ISO1', 1, 'basic', 6.0, 1200, 26, 15, 4, 4, 75, 100, 'CN', 'SO-8W', 60, 120, 2.60, 0, 15.5],
+  ['STGAP1BS', 'ST', 'ISO1', 1, 'basic', 4.0, 1500, 36, 12, 5, 5, 100, 50, 'DCSTFNA', 'SO-24W', 160, 70, 7.00, 1, 12],
+  ['SID1182K', 'Power Integrations', 'ISO1', 1, 'reinf', 5.0, 1200, 25, 15, 8, 8, 260, 75, 'DSFN', 'eSOP-R16B', 130, 70, 6.50, 0, 15],
+  ['ACPL-332J', 'Broadcom', 'ISO1', 1, 'reinf', 3.75, 1140, 30, 15, 2.5, 2.5, 250, 25, 'DCSFN', 'SO-16', 105, 90, 6.00, 0, 12],
+  ['ACPL-W346', 'Broadcom', 'ISO1', 1, 'reinf', 5.0, 1140, 30, 15, 2.5, 2.5, 120, 100, 'N', 'SSO-6', 40, 150, 4.00, 0, 12],
+  ['TLP5214', 'Toshiba', 'ISO1', 1, 'reinf', 5.0, 1140, 30, 15, 4, 4, 150, 25, 'DCSFN', 'SO-16L', 105, 90, 3.50, 0, 12],
+  ['BM61S41RFV-C', 'Rohm', 'ISO1', 1, 'basic', 3.75, 1200, 24, 4.5, 4, 4, 65, 100, 'CN', 'SSOP-B10W', 35, 140, 2.50, 1, 4.5],
+  // ---------- isolated dual-channel
+  ['UCC21520', 'TI', 'ISO2', 2, 'reinf', 5.7, 1500, 25, 9.2, 4, 6, 19, 100, 'IN', 'SOIC-16W', 105, 70, 2.80, 1, 8],
+  ['UCC21540', 'TI', 'ISO2', 2, 'reinf', 5.0, 1200, 25, 9.2, 4, 6, 33, 125, 'IN', 'SOIC-14W', 95, 70, 2.40, 1, 8],
+  ['UCC21530', 'TI', 'ISO2', 2, 'reinf', 5.7, 1500, 25, 13.5, 4, 6, 19, 100, 'IN', 'SOIC-14W', 95, 70, 2.90, 1, 12.5],
+  ['UCC21222', 'TI', 'ISO2', 2, 'basic', 3.0, 990, 18, 5.5, 4, 6, 28, 125, 'IN', 'SOIC-16', 60, 90, 1.90, 1, 5],
+  ['2EDF7275F', 'Infineon', 'ISO2', 2, 'func', 1.5, 510, 20, 4.5, 4, 8, 37, 150, 'PIG', 'DSO-16', 60, 90, 1.90, 0, 4],
+  ['2EDS8265H', 'Infineon', 'ISO2', 2, 'reinf', 5.7, 1420, 20, 4.5, 1, 2, 37, 150, 'PI', 'DSO-16W', 105, 80, 2.30, 0, 4],
+  ['1EDF5673K', 'Infineon', 'ISO1', 1, 'func', 1.5, 510, 20, 4.5, 1.5, 1.5, 37, 150, 'PNG', 'LGA-13', 25, 90, 2.50, 0, 4],
+  ['ADuM4221', 'ADI', 'ISO2', 2, 'reinf', 5.7, 1500, 35, 7.5, 4, 4, 62, 150, 'IN', 'SOIC-16W', 105, 70, 4.50, 1, 7.5],
+  ['Si823H', 'Skyworks', 'ISO2', 2, 'reinf', 5.0, 1200, 30, 4.5, 4, 4, 30, 125, 'IG', 'SOIC-16W', 105, 80, 2.60, 1, 4],
+  ['NCP51561', 'onsemi', 'ISO2', 2, 'reinf', 5.0, 1500, 30, 9, 4.5, 9, 36, 200, 'IN', 'SOIC-16W', 105, 70, 3.20, 1, 8],
+  ['STGAP2HD', 'ST', 'ISO2', 2, 'func', 1.7, 1200, 26, 4.5, 4, 4, 80, 100, 'ICN', 'SO-36W', 180, 60, 3.80, 0, 4],
+];
+
+/* Switch library: typical values. tech: si-lv · si-sj · igbt · igbt-mod · sic · sic-mod · gan · gan-casc · gan-git
+ * Qg is for the recommended swing (Von→Voff). Ciss at the datasheet point; Crss and Coss as estimated AT the bus voltage
+ * (datasheet tables often quote 25 V — scale down with the C–V curves). tsc = short-circuit withstand (s), 0 = not rated. */
+window.SWITCHES = [
+  { pn: 'BSC070N10NS5', mk: 'Infineon', tech: 'si-lv', V: 100, Qg: 40e-9, Qgd: 9e-9, Ciss: 3.0e-9, Crss: 20e-12, Coss: 500e-12, Rgi: 1.2, Vth: 3.0, VthMin: 2.2, Vpl: 4.7, Von: 10, Voff: 0, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 0, pkg: 'SuperSO8' },
+  { pn: 'CSD19536KCS', mk: 'TI', tech: 'si-lv', V: 100, Qg: 118e-9, Qgd: 17e-9, Ciss: 9.2e-9, Crss: 35e-12, Coss: 1.3e-9, Rgi: 1.4, Vth: 2.7, VthMin: 2.2, Vpl: 4.4, Von: 10, Voff: 0, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 0, pkg: 'TO-220' },
+  { pn: 'IRFP450', mk: 'Vishay', tech: 'si-sj', V: 500, Qg: 150e-9, Qgd: 80e-9, Ciss: 2.6e-9, Crss: 30e-12, Coss: 180e-12, Rgi: 1.6, Vth: 3.2, VthMin: 2.0, Vpl: 4.8, Von: 12, Voff: 0, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 0, pkg: 'TO-247 (slup170 example)' },
+  { pn: 'IPW60R070CFD7', mk: 'Infineon', tech: 'si-sj', V: 600, Qg: 67e-9, Qgd: 20e-9, Ciss: 2.9e-9, Crss: 6e-12, Coss: 55e-12, Rgi: 1.0, Vth: 4.0, VthMin: 3.5, Vpl: 5.5, Von: 12, Voff: 0, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 0, pkg: 'TO-247' },
+  { pn: 'IKW40N120T2', mk: 'Infineon', tech: 'igbt', V: 1200, Qg: 200e-9, Qgd: 95e-9, Ciss: 2.5e-9, Crss: 35e-12, Coss: 100e-12, Rgi: 0, Vth: 5.8, VthMin: 5.0, Vpl: 9.5, Von: 15, Voff: -8, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 10e-6, pkg: 'TO-247' },
+  { pn: 'FF450R12ME4', mk: 'Infineon', tech: 'igbt-mod', V: 1200, Qg: 3.4e-6, Qgd: 1.4e-6, Ciss: 28e-9, Crss: 0.3e-9, Coss: 1.2e-9, Rgi: 1.9, Vth: 5.8, VthMin: 5.2, Vpl: 9.5, Von: 15, Voff: -8, VgsMax: 20, VgsMin: -20, kelvin: 1, tsc: 10e-6, pkg: 'EconoDUAL 3' },
+  { pn: 'C3M0065090D', mk: 'Wolfspeed', tech: 'sic', V: 900, Qg: 30e-9, Qgd: 12e-9, Ciss: 660e-12, Crss: 3e-12, Coss: 60e-12, Rgi: 4.7, Vth: 2.1, VthMin: 1.8, Vpl: 6.5, Von: 15, Voff: -4, VgsMax: 19, VgsMin: -8, kelvin: 0, tsc: 2.5e-6, pkg: 'TO-247-3' },
+  { pn: 'C3M0032120K', mk: 'Wolfspeed', tech: 'sic', V: 1200, Qg: 118e-9, Qgd: 45e-9, Ciss: 3.35e-9, Crss: 6e-12, Coss: 150e-12, Rgi: 2.6, Vth: 2.5, VthMin: 1.8, Vpl: 7.0, Von: 15, Voff: -4, VgsMax: 19, VgsMin: -8, kelvin: 1, tsc: 2.5e-6, pkg: 'TO-247-4' },
+  { pn: 'IMZA120R040M1H', mk: 'Infineon', tech: 'sic', V: 1200, Qg: 39e-9, Qgd: 13e-9, Ciss: 1.6e-9, Crss: 8e-12, Coss: 70e-12, Rgi: 6.5, Vth: 4.5, VthMin: 3.5, Vpl: 9.0, Von: 18, Voff: -3, VgsMax: 23, VgsMin: -10, kelvin: 1, tsc: 2e-6, pkg: 'TO-247-4' },
+  { pn: 'SCT4036KR', mk: 'Rohm', tech: 'sic', V: 1200, Qg: 110e-9, Qgd: 40e-9, Ciss: 2.3e-9, Crss: 8e-12, Coss: 100e-12, Rgi: 3.0, Vth: 3.6, VthMin: 2.8, Vpl: 8.5, Von: 18, Voff: -4, VgsMax: 21, VgsMin: -4, kelvin: 1, tsc: 3e-6, pkg: 'TO-247-4L' },
+  { pn: 'NTH4L040N120M3S', mk: 'onsemi', tech: 'sic', V: 1200, Qg: 75e-9, Qgd: 25e-9, Ciss: 2.2e-9, Crss: 9e-12, Coss: 110e-12, Rgi: 3.5, Vth: 2.7, VthMin: 2.0, Vpl: 7.5, Von: 18, Voff: -3, VgsMax: 22, VgsMin: -8, kelvin: 1, tsc: 2.5e-6, pkg: 'TO-247-4' },
+  { pn: 'CAB011M12FM3', mk: 'Wolfspeed', tech: 'sic-mod', V: 1200, Qg: 400e-9, Qgd: 120e-9, Ciss: 13e-9, Crss: 40e-12, Coss: 550e-12, Rgi: 0.9, Vth: 2.5, VthMin: 1.8, Vpl: 7.0, Von: 15, Voff: -4, VgsMax: 19, VgsMin: -8, kelvin: 1, tsc: 2.5e-6, pkg: 'FM3 half-bridge' },
+  { pn: 'GS66508T', mk: 'Infineon (GaN Systems)', tech: 'gan', V: 650, Qg: 6.1e-9, Qgd: 1.8e-9, Ciss: 260e-12, Crss: 2e-12, Coss: 65e-12, Rgi: 1.1, Vth: 1.7, VthMin: 1.1, Vpl: 2.8, Von: 6, Voff: -3, VgsMax: 7, VgsMin: -10, kelvin: 1, tsc: 0, pkg: 'GaNPX' },
+  { pn: 'EPC2045', mk: 'EPC', tech: 'gan', V: 100, Qg: 5.2e-9, Qgd: 0.8e-9, Ciss: 570e-12, Crss: 3e-12, Coss: 300e-12, Rgi: 0.6, Vth: 1.4, VthMin: 0.8, Vpl: 2.3, Von: 5, Voff: 0, VgsMax: 6, VgsMin: -4, kelvin: 0, tsc: 0, pkg: 'LGA' },
+  { pn: 'TP65H050WS', mk: 'Transphorm (Renesas)', tech: 'gan-casc', V: 650, Qg: 16e-9, Qgd: 5e-9, Ciss: 1.0e-9, Crss: 4e-12, Coss: 130e-12, Rgi: 1.5, Vth: 4.0, VthMin: 3.3, Vpl: 5.5, Von: 12, Voff: 0, VgsMax: 20, VgsMin: -20, kelvin: 0, tsc: 0, pkg: 'TO-247' },
+];
+
+window.TECH = {
+  'si-lv':   { name: 'Si MOSFET (≤ 200 V)', Von: 10, Voff: 0, dvdt: 10, desat: 0, note: 'Logic/standard-level gate, fast and forgiving.' },
+  'si-sj':   { name: 'Si HV / superjunction MOSFET', Von: 12, Voff: 0, dvdt: 30, desat: 0, note: 'Very nonlinear C_oss/C_rss; watch dv/dt at light load.' },
+  'igbt':    { name: 'IGBT (discrete)', Von: 15, Voff: -8, dvdt: 8, desat: 1, note: '+15/−8 V typical; DESAT with ~10 µs withstand.' },
+  'igbt-mod':{ name: 'IGBT module', Von: 15, Voff: -8, dvdt: 6, desat: 1, note: 'Large Q_G (µC): booster stage, active clamping.' },
+  'sic':     { name: 'SiC MOSFET (discrete)', Von: 18, Voff: -4, dvdt: 50, desat: 1, note: 'High V_on, negative off, fast DESAT, CMTI ≥ 100 V/ns.' },
+  'sic-mod': { name: 'SiC MOSFET module', Von: 15, Voff: -4, dvdt: 30, desat: 1, note: 'Kelvin source, large Q_G, low-C_iso bias, 2–3 µs SC.' },
+  'gan':     { name: 'GaN e-mode HEMT', Von: 6, Voff: 0, dvdt: 100, desat: 0, note: 'V_GS,max ≈ 7 V: regulated supply, L_G < 2 nH.' },
+  'gan-casc':{ name: 'GaN cascode', Von: 12, Voff: 0, dvdt: 80, desat: 0, note: 'Driven like a Si MOSFET.' },
+};
+
+/* Topologies: n switches, positions, soft-switched?, Ipk factor k (Ipk ≈ k·P/Vbus), bootstrap-friendly, D max */
+window.TOPO = {
+  'buck':     { name: 'Synchronous buck', n: 2, hs: 1, ls: 1, soft: 0, k: 2.0, boot: 1, Dmax: 0.9, bridge: 1 },
+  'boost':    { name: 'Boost (sync or diode)', n: 1, hs: 0, ls: 1, soft: 0, k: 2.5, boot: 0, Dmax: 0.9, bridge: 0 },
+  'flyback':  { name: 'Flyback', n: 1, hs: 0, ls: 1, soft: 0, k: 4.0, boot: 0, Dmax: 0.6, bridge: 0 },
+  'forward':  { name: 'Two-switch forward', n: 2, hs: 1, ls: 1, soft: 0, k: 2.5, boot: 1, Dmax: 0.5, bridge: 0 },
+  'tppfc':    { name: 'Totem-pole PFC', n: 4, hs: 2, ls: 2, soft: 0, k: 3.0, boot: 0, Dmax: 0.98, bridge: 1 },
+  'hb':       { name: 'Half-bridge (hard-switched)', n: 2, hs: 1, ls: 1, soft: 0, k: 2.2, boot: 1, Dmax: 0.5, bridge: 1 },
+  'fb':       { name: 'Full-bridge / H-bridge', n: 4, hs: 2, ls: 2, soft: 0, k: 1.6, boot: 1, Dmax: 0.5, bridge: 1 },
+  'psfb':     { name: 'Phase-shifted full-bridge', n: 4, hs: 2, ls: 2, soft: 1, k: 1.4, boot: 1, Dmax: 0.5, bridge: 1 },
+  'llc':      { name: 'LLC resonant (half-bridge)', n: 2, hs: 1, ls: 1, soft: 1, k: 2.0, boot: 1, Dmax: 0.5, bridge: 1 },
+  'dab':      { name: 'Dual active bridge', n: 8, hs: 4, ls: 4, soft: 1, k: 1.5, boot: 0, Dmax: 0.5, bridge: 1 },
+  'inv3':     { name: '3-phase 2-level inverter', n: 6, hs: 3, ls: 3, soft: 0, k: 1.6, boot: 1, Dmax: 0.98, bridge: 1 },
+  'npc':      { name: '3-level NPC / T-type (per phase ×3)', n: 12, hs: 6, ls: 6, soft: 0, k: 1.6, boot: 0, Dmax: 0.98, bridge: 1 },
+  'vienna':   { name: 'Vienna rectifier', n: 6, hs: 0, ls: 6, soft: 0, k: 1.8, boot: 0, Dmax: 0.98, bridge: 0 },
+};
+
+/* Isolated bias supplies: [part, maker, P_W, rails, Ciso_pF, Viso_kV, price, area_mm2, note] */
+window.BIAS = [
+  ['MGJ2D121505SC', 'Murata', 2, '+15/−5 V', 3, 5.2, 9.5, 230, 'SiC (+15/−5) / IGBT'],
+  ['MGJ2D122005SC', 'Murata', 2, '+20/−5 V', 3, 5.2, 9.5, 230, 'SiC +20/−5'],
+  ['MGJ2D121509SC', 'Murata', 2, '+15/−9 V', 3, 5.2, 9.5, 230, 'IGBT'],
+  ['MGJ6 series', 'Murata', 6, '+15/−9, +20/−5 V', 15, 5.2, 28, 900, 'modules, large Q_G'],
+  ['R12P22005D', 'RECOM', 2, '+20/−5 V', 10, 6.4, 6.8, 230, 'SiC'],
+  ['R12P21509D', 'RECOM', 2, '+15/−9 V', 10, 6.4, 6.8, 230, 'IGBT'],
+  ['UCC14240-Q1', 'TI', 1.5, 'adjustable ±', 3.5, 5.0, 6.0, 110, 'integrated transformer, regulated'],
+  ['SN6505B + transformer', 'TI + Würth', 1.0, 'any (ratio)', 10, 5.0, 3.5, 250, 'open-loop push-pull, add LDO/Zener'],
+];
+
+</script>
+<script>
+/* ---- app.js ---- */
+/* app.js — Gate Driver Design Studio logic. Depends on GDSim (gdsim.js), Kit (kit.js), db.js. */
+(function () {
+  'use strict';
+  const G = GDSim, K = Kit, E = G.eng, $ = id => document.getElementById(id);
+  const E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+  const e24 = x => { if (!(x > 0)) return 0; const d = Math.pow(10, Math.floor(Math.log10(x))); let best = E24[0] * d; for (const m of E24.concat([10])) if (Math.abs(m * d - x) < Math.abs(best - x)) best = m * d; return +best.toPrecision(3); };
+  const H = s => K.hsub(s);
+  const DRV = DRIVERS.map(r => ({ pn: r[0], mk: r[1], cat: r[2], ch: r[3], iso: r[4], viso: r[5], vwork: r[6], vddMax: r[7], vddMin: r[8], isrc: r[9], isnk: r[10], tpd: r[11], cmti: r[12], f: r[13], pkg: r[14], area: r[15], tja: r[16], price: r[17], aec: !!r[18], uvlo: r[19] }));
+  const has = (d, c) => d.f.indexOf(c) >= 0;
+  const ISO_RANK = { none: 0, func: 1, basic: 2, reinf: 3 };
+
+  /* ------------------------------------------------------------ UI setup */
+  const WEIGHTS = [['price', 'Price', 3], ['perf', 'Performance', 3], ['eff', 'Efficiency', 2], ['size', 'Size', 1], ['robust', 'Robustness', 3]];
+  function setupUI() {
+    $('topo').innerHTML = Object.entries(TOPO).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
+    $('tech').innerHTML = Object.entries(TECH).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
+    $('weights').innerHTML = WEIGHTS.map(([k, n, v]) => `<div class="wt"><span>${n}</span><input type="range" min="0" max="5" step="1" value="${v}" id="w_${k}"><span class="mono" id="wv_${k}">${v}</span></div>`).join('');
+    $('topo').value = 'hb'; $('tech').value = 'sic';
+    fillDevices(); loadDevice();
+    document.querySelectorAll('aside input, aside select').forEach(e => e.addEventListener('input', ev => {
+      if (ev.target.id === 'tech') { fillDevices(); loadDevice(); }
+      else if (ev.target.id === 'dev') loadDevice();
+      WEIGHTS.forEach(([k]) => $('wv_' + k).textContent = $('w_' + k).value);
+      schedule();
+    }));
+    const tabs = Array.from(document.querySelectorAll('.panel')).map(p => p.dataset.tab);
+    $('tabs').innerHTML = tabs.map((t, i) => `<button class="tab ${i ? '' : 'on'}" data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('.panel')[0].classList.add('on');
+    $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.t)); render(true); };
+    $('bTheme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render(true); };
+    $('bPrint').onclick = () => { document.querySelectorAll('.panel').forEach(p => p.classList.add('on')); render(true); setTimeout(() => window.print(), 300); };
+    $('bReset').onclick = () => location.reload();
+    $('bCsv').onclick = exportCSV;
+  }
+  function fillDevices() {
+    const t = $('tech').value; const list = SWITCHES.filter(s => s.tech === t);
+    $('dev').innerHTML = list.map(s => `<option value="${s.pn}">${s.pn} · ${s.mk} · ${s.V} V</option>`).join('') + '<option value="custom">Custom (edit values below)</option>';
+  }
+  function loadDevice() {
+    const s = SWITCHES.find(x => x.pn === $('dev').value); const T = TECH[$('tech').value];
+    if (!s) { $('Vonoff').value = `${T.Von} / ${T.Voff}`; $('dvdt').value = T.dvdt; return; }
+    $('Qg').value = +(s.Qg * 1e9).toPrecision(4); $('Qgd').value = +(s.Qgd * 1e9).toPrecision(4); $('Ciss').value = +(s.Ciss * 1e12).toPrecision(4);
+    $('Crss').value = +(s.Crss * 1e12).toPrecision(3); $('Coss').value = +(s.Coss * 1e12).toPrecision(4); $('Rgi').value = s.Rgi;
+    $('Vth').value = `${s.Vth} / ${s.VthMin}`; $('Vpl').value = s.Vpl; $('Vgsmax').value = `${s.VgsMax} / ${s.VgsMin}`; $('kelvin').value = s.kelvin;
+    $('Vonoff').value = `${s.Von} / ${s.Voff}`; $('dvdt').value = T.dvdt;
+    if (+$('Vbus').value > s.V * 0.8) $('Vbus').title = 'above 80 % of the device rating';
+  }
+  const num = id => parseFloat($(id).value);
+  const pair = id => { const p = $(id).value.split('/').map(x => parseFloat(x)); return [p[0], isFinite(p[1]) ? p[1] : p[0]]; };
+
+  /* ------------------------------------------------------------ inputs → state */
+  function readState() {
+    const topo = TOPO[$('topo').value], tech = $('tech').value, T = TECH[tech];
+    const sw0 = SWITCHES.find(x => x.pn === $('dev').value) || {};
+    const [Von, Voff] = pair('Vonoff'); const [Vth, VthMin] = pair('Vth'); const [VgsMax, VgsMin] = pair('Vgsmax');
+    const sw = { pn: sw0.pn || 'Custom', mk: sw0.mk || '', tech, V: sw0.V || num('Vbus') * 1.5, Qg: num('Qg') * 1e-9, Qgd: num('Qgd') * 1e-9, Ciss: num('Ciss') * 1e-12, Crss: num('Crss') * 1e-12, Coss: num('Coss') * 1e-12,
+      Rgi: num('Rgi') || 0, Vth, VthMin, Vpl: num('Vpl'), VgsMax, VgsMin, kelvin: +$('kelvin').value, tsc: sw0.tsc || 0, pkg: sw0.pkg || '' , Von0: sw0.Von || Von, Voff0: sw0.Voff != null ? sw0.Voff : Voff };
+    const Vbus = num('Vbus'), P = num('P'), fsw = num('fsw') * 1e3;
+    const IpkAuto = topo.k * P / Vbus * (topo.n >= 6 ? 0.5 : 1);
+    const Ipk = num('Ipk') > 0 ? num('Ipk') : IpkAuto;
+    const w = {}; WEIGHTS.forEach(([k]) => w[k] = +$('w_' + k).value);
+    return { topoKey: $('topo').value, topo, tech, T, sw, Vbus, P, fsw, Ipk, IpkAuto, Ta: num('Ta'), isoReq: $('isoReq').value, arch: $('arch').value,
+      Von, Voff, dvdt: num('dvdt') * 1e9, Lg: num('layout') * 1e-9 + (tech.endsWith('mod') ? 10e-9 : 0), layoutQ: num('layout'),
+      req: { desat: $('rDesat').value, clamp: $('rClamp').value, soft: $('rSoft').checked, fault: $('rFault').checked, aec: $('rAec').checked }, w };
+  }
+
+  /* ------------------------------------------------------------ engineering */
+  function analyse(S) {
+    const sw = S.sw, d = { warn: [], info: [], err: [] };
+    const dV = S.Von - S.Voff, dV0 = (sw.Von0 - sw.Voff0) || dV;
+    d.Qg = sw.Qg * dV / dV0;                                         // rescale Q_G to the chosen swing
+    if (Math.abs(dV - dV0) > 0.5) d.info.push(`Q_G rescaled from the datasheet swing (${dV0} V) to ${dV} V: ${E(d.Qg, 'C')}.`);
+    d.Pg = d.Qg * dV * S.fsw;
+    d.tpl = S.Vbus / S.dvdt;
+    d.Ig = sw.Qgd / d.tpl;
+    d.RtotOn = (S.Von - sw.Vpl) / d.Ig; d.RtotOff = (sw.Vpl - S.Voff) / d.Ig;
+    d.Rcrit = 2 * Math.sqrt(S.Lg / sw.Ciss);
+    d.dampLimited = d.RtotOn < 0.8 * d.Rcrit;
+    if (d.dampLimited) { d.RtotOn = 0.8 * d.Rcrit; d.info.push(`Target dv/dt would need R_G,tot < 0.8·2√(L_G/C_iss); R_G raised to ${d.RtotOn.toFixed(1)} Ω for gate-loop damping — improve the layout to go faster.`); }
+    d.RtotOff = Math.max(d.RtotOff, 0.6 * d.Rcrit);
+    d.IreqSrc = dV / d.RtotOn; d.IreqSnk = dV / d.RtotOff;
+    // checks on voltages
+    if (S.Von > sw.VgsMax) d.err.push(`V_on = ${S.Von} V exceeds V_GS,max = ${sw.VgsMax} V.`);
+    if (S.Voff < sw.VgsMin) d.err.push(`V_off = ${S.Voff} V is below V_GS,min = ${sw.VgsMin} V.`);
+    if (S.Vbus > 0.8 * sw.V) d.warn.push(`V_bus is ${(100 * S.Vbus / sw.V).toFixed(0)} % of the ${sw.V} V rating; turn-off overshoot may exceed it (aim ≤ 65–80 %).`);
+    // architecture
+    const topo = S.topo; const wbg = /sic|gan/.test(S.tech);
+    let arch = S.arch;
+    const needSafety = S.isoReq === 'basic' || S.isoReq === 'reinf';
+    if (arch === 'auto') {
+      if (topo.hs === 0 && S.topoKey !== 'vienna' && !needSafety) arch = 'LS';
+      else if (topo.boot && S.Vbus <= 600 && S.dvdt <= 50e9 && !needSafety && !/mod/.test(S.tech) && (S.tech !== 'sic') && S.Voff >= 0 && !(S.tech === 'igbt')) arch = 'HB';
+      else arch = 'ISO';
+      if (S.tech === 'gan' && topo.hs > 0 && S.Vbus <= 650 && !needSafety && topo.boot) arch = 'HB';
+    }
+    d.arch = arch;
+    if (arch === 'HB' && S.Voff < 0) { d.info.push(`Bootstrap half-bridge driver: off-state is 0 V (V_off = ${S.Voff} V not possible without an isolated bipolar supply) — using 0 V.`); S.Voff = 0; }
+    if (arch === 'HB' && S.tech === 'gan' && S.Von > 5.2) { d.info.push('GaN half-bridge drivers (LMG1210, LM5113, NCP51820) regulate the gate to ≈ 5 V — using V_on = 5 V.'); S.Von = 5; }
+    d.archText = { LS: 'Low-side, non-isolated driver', HB: 'Bootstrap half-bridge driver (HVIC/SOI)', ISO: 'Isolated gate driver + isolated bias' }[arch];
+    if (S.topoKey === 'vienna' && arch !== 'ISO') d.warn.push('Vienna switches are referenced to the mid-point: isolated drivers are normally required.');
+    if (S.Von - S.Voff !== dV) { const dV2 = S.Von - S.Voff; d.Qg = sw.Qg * dV2 / dV0; d.Pg = d.Qg * dV2 * S.fsw; d.RtotOn = Math.max((S.Von - sw.Vpl) / d.Ig, 0.8 * d.Rcrit); d.RtotOff = Math.max((sw.Vpl - S.Voff) / d.Ig, 0.6 * d.Rcrit); d.IreqSrc = dV2 / d.RtotOn; d.IreqSnk = dV2 / d.RtotOff; }
+    if (S.Von > sw.VgsMax - 1.5 && S.tech === 'gan') d.warn.push('GaN: less than 1.5 V margin to V_GS,max — use a regulated driver supply and a well-damped gate loop.');
+    d.isoMin = S.isoReq === 'auto' ? (arch === 'ISO' ? (S.Vbus > 600 || wbg ? 'basic' : 'func') : 'none') : S.isoReq;
+    d.cmtiReq = 2 * S.dvdt / 1e9;
+    // protection needs
+    d.needDesat = S.req.desat === 'yes' || (S.req.desat === 'auto' && S.T.desat && topo.bridge && sw.tsc > 0);
+    // crosstalk
+    const m = Object.assign(fitModel(S, d)); m.CgdHi = Math.min(m.CgdHi, 0.5 * sw.Ciss);  // off-state C_GD (no accumulation layer): ≤ ½ C_iss
+    const xt = G.crosstalkSim(Object.assign({}, m, { dvdt: S.dvdt, Vbus: S.Vbus, Voff: S.Voff, Roff: Math.max(0, d.RtotOff - sw.Rgi - 1), Rgi: sw.Rgi, Lg: S.Lg, Vth: sw.VthMin, tEnd: Math.max(40e-9, 6 * d.tpl + 20e-9), dt: Math.min(2e-12, d.tpl / 2000) }));
+    const xtC = G.crosstalkSim(Object.assign({}, m, { dvdt: S.dvdt, Vbus: S.Vbus, Voff: S.Voff, clamp: true, Rgi: sw.Rgi, Lg: S.Lg, Vth: sw.VthMin, tEnd: Math.max(40e-9, 6 * d.tpl + 20e-9), dt: Math.min(2e-12, d.tpl / 2000) }));
+    d.xt = xt; d.xtC = xtC; d.xtMargin = sw.VthMin - xt.peak; d.xtMarginC = sw.VthMin - xtC.peak;
+    d.needClamp = S.req.clamp === 'yes' || (S.req.clamp === 'auto' && topo.bridge && d.xtMargin < 1.0);
+    if (topo.bridge && d.xtMargin < 1.0) {
+      const vAlt = Math.max(sw.VgsMin + 2, S.Voff - 2);
+      const xtA = vAlt < S.Voff ? G.crosstalkSim(Object.assign({}, m, { dvdt: S.dvdt, Vbus: S.Vbus, Voff: vAlt, clamp: true, Rgi: sw.Rgi, Lg: S.Lg, Vth: sw.VthMin, tEnd: Math.max(40e-9, 6 * d.tpl + 20e-9), dt: Math.min(2e-12, d.tpl / 2000) })) : null;
+      const alt = xtA ? ` With V_off = ${vAlt} V and a clamp: ${xtA.peak.toFixed(1)} V.` : '';
+      const severe = xtC.ishPeak > 0.2 * S.Ipk;
+      if (d.xtMarginC >= 1.0) d.warn.push(`dv/dt-induced turn-on: off-state v_GS peaks at ${xt.peak.toFixed(1)} V vs V_TH,min ${sw.VthMin} V. An active Miller clamp brings it to ${xtC.peak.toFixed(1)} V.`);
+      else if (topo.soft) d.info.push(`Soft-switched topology: the off-state v_GS may reach ≈ ${xtC.peak.toFixed(1)} V during the ZVS transition (V_TH,min ${sw.VthMin} V). The complementary switch is also off then, so this is not a shoot-through path — but keep R_G,off low and check the gate in the lab.`);
+      else (severe ? d.err : d.warn).push(`dv/dt-induced turn-on risk (off-state v_GS ≈ ${xtC.peak.toFixed(1)} V with clamp vs V_TH,min ${sw.VthMin} V at ${(S.dvdt / 1e9).toFixed(0)} V/ns; partial shoot-through ≈ ${xtC.ishPeak.toFixed(1)} A).${alt} Options: more negative V_off, lower dv/dt, Kelvin-source package; verify the OFF-device gate in a DPT.`);
+    }
+    if (arch === 'HB' && S.Voff < 0) d.warn.push('Bootstrap HVICs give a unipolar 0 V off-state; V_off < 0 needs an isolated bipolar supply.');
+    if (topo.soft) d.info.push(`${topo.name}: zero-voltage turn-on — turn-on loss and turn-on dv/dt stress are small; size R_G,on for damping, R_G,off for the ZVS transition.`);
+    return d;
+  }
+  function fitModel(S, d) {
+    const sw = S.sw, V = Math.max(10, S.Vbus), Vk = Math.max(2, Math.min(20, V / 30));
+    const lo = Math.max(sw.Crss, 0.5e-12);
+    const hi = lo + Math.max(0, sw.Qgd - lo * V) / (Vk * (1 - 1 / (1 + V / Vk)));
+    const Vj = 2;
+    return { Cgs: Math.max(sw.Ciss - lo, sw.Ciss * 0.5), CgdHi: Math.max(hi, lo * 1.01), CgdLo: lo, Vk, Cds0: Math.max(1e-12, sw.Coss - lo) * Math.sqrt(1 + V / Vj), Vj,
+      Vth: sw.Vth, K: S.Ipk / Math.pow(Math.max(0.3, sw.Vpl - sw.Vth), 2), Rgi: sw.Rgi, Cj: Math.max(sw.Coss, 5e-12) };
+  }
+
+  /* ------------------------------------------------------------ candidate filtering & scoring */
+  function evaluate(S, d) {
+    const sw = S.sw, dV = S.Von - S.Voff;
+    const cats = d.arch === 'LS' ? (S.tech === 'gan' ? ['GLS', 'LS'] : ['LS']) : d.arch === 'HB' ? (S.tech === 'gan' ? ['GHB'] : (S.topoKey === 'inv3' ? ['HB', '3PH'] : ['HB'])) : ['ISO1', 'ISO2'];
+    const out = [];
+    for (const dr of DRV) {
+      const why = [];
+      if (!cats.includes(dr.cat)) { continue; }
+      if (dr.cat === '3PH' && S.topoKey !== 'inv3') continue;
+      if (d.arch !== 'LS' && dr.vwork < S.Vbus) why.push(`${dr.cat.startsWith('ISO') ? 'working' : 'offset'} voltage ${dr.vwork} V < ${S.Vbus} V`);
+      if (ISO_RANK[dr.iso] < ISO_RANK[d.isoMin]) why.push(`isolation ${dr.iso} < ${d.isoMin}`);
+      if (dr.vddMax < dV) why.push(`output supply max ${dr.vddMax} V < swing ${dV} V`);
+      if (dr.uvlo > S.Von - 0.8 && !(S.Voff < 0 && dr.uvlo <= dV - 0.8)) why.push(`UVLO ${dr.uvlo} V too high for V_on`);
+      if (S.tech === 'gan' && dr.uvlo > 5) why.push('UVLO too high for a 5–6 V GaN gate');
+      if (dr.isrc < 0.6 * d.IreqSrc) why.push(`source ${dr.isrc} A ≪ ${d.IreqSrc.toFixed(1)} A needed`);
+      if (dr.isnk < 0.6 * d.IreqSnk) why.push(`sink ${dr.isnk} A ≪ ${d.IreqSnk.toFixed(1)} A needed`);
+      if (dr.cmti && dr.cmti < d.cmtiReq / 2 && d.arch !== 'LS') why.push(`CMTI ${dr.cmti} V/ns < ${(d.cmtiReq / 2).toFixed(0)} V/ns`);
+      if (d.needDesat && !(has(dr, 'D') || has(dr, 'O')) && S.req.desat === 'yes') why.push('no DESAT/OCP');
+      if (S.req.clamp === 'yes' && !has(dr, 'C')) why.push('no Miller clamp');
+      if (S.req.soft && !(has(dr, 'S') || has(dr, 'T'))) why.push('no soft turn-off');
+      if (S.req.fault && !has(dr, 'F')) why.push('no fault output');
+      if (S.req.aec && !dr.aec) why.push('not AEC-Q100');
+      if (d.arch === 'HB' && S.topo.Dmax > 0.95 && S.fsw < 5e3) why.push('bootstrap at ~100 % duty and low f_sw');
+      // cost & size per switch position
+      const icsPerSw = 1 / dr.ch;
+      const biasPerSw = d.arch === 'ISO' ? (S.topo.hs + (S.topo.ls > 0 ? 1 : 0)) / S.topo.n : 0;
+      const bias = pickBias(S, d);
+      const bootCost = d.arch === 'HB' ? 0.45 * (S.topo.hs / S.topo.n) : 0;
+      const extraNeg = (S.Voff < 0 && d.arch === 'ISO' && !has(dr, 'N')) ? 0.25 : 0;                        // Zener split parts
+      const clampDisc = (d.needClamp && !has(dr, 'C')) ? (S.Voff < 0 ? 0 : 0.3) : 0;                          // discrete clamp MOSFET
+      const cost = dr.price * icsPerSw + (bias ? bias.price * biasPerSw : 0) + bootCost + extraNeg + clampDisc + 0.15;
+      const area = dr.area * icsPerSw + (bias ? bias.area * biasPerSw : 0) + (d.arch === 'HB' ? 12 : 0) + 8;
+      // performance
+      const Rdrv = dV / Math.max(dr.isrc, 0.05), RdrvOff = dV / Math.max(dr.isnk, 0.05);
+      const mS = Math.min(1, dr.isrc / d.IreqSrc), mK = Math.min(1, dr.isnk / d.IreqSnk);
+      const cmS = d.arch === 'LS' ? 1 : Math.min(1, (dr.cmti || 50) / d.cmtiReq);
+      const perf = 0.55 * (0.5 * mS + 0.5 * mK) + 0.2 / (1 + dr.tpd / 60) * 1.0 + 0.25 * cmS;
+      // efficiency: estimated device switching loss with this driver (driver-limited plateau current)
+      const IgOn = Math.min(d.Ig, dr.isrc * 0.6), IgOff = Math.min(d.Ig, dr.isnk * 0.6);
+      const tOn = sw.Qgd / IgOn, tOff = sw.Qgd / IgOff;
+      const Esw = 0.5 * S.Vbus * S.Ipk * ((S.topo.soft ? 0 : tOn) + tOff) * 1.3;
+      const Psw = Esw * S.fsw * S.topo.n;
+      // robustness
+      let rb = 0;
+      if (d.needDesat || S.T.desat) rb += (has(dr, 'D') ? 0.25 : has(dr, 'O') ? 0.18 : 0); else rb += 0.15;
+      rb += has(dr, 'C') ? 0.15 : (S.Voff < 0 ? 0.1 : 0);
+      rb += (has(dr, 'S') || has(dr, 'T')) ? 0.08 : 0;
+      rb += has(dr, 'F') ? 0.08 : 0;
+      rb += d.arch === 'LS' ? 0.1 : Math.min(0.1, 0.1 * (dr.vwork / S.Vbus - 1) / 0.5);
+      rb += d.arch === 'LS' ? 0.14 : 0.14 * Math.min(1, (dr.cmti || 50) / d.cmtiReq);
+      const uvloIdeal = S.tech === 'gan' ? 4 : (/sic|igbt/.test(S.tech) ? 0.72 * S.Von : 0.6 * S.Von);
+      rb += 0.12 * Math.max(0, 1 - Math.abs(dr.uvlo - uvloIdeal) / uvloIdeal);
+      rb += dr.aec ? 0.04 : 0; rb += ISO_RANK[dr.iso] >= 3 ? 0.04 : 0;
+      out.push({ dr, why, cost, area, perf, Psw, rb: Math.min(1, rb), Rdrv, RdrvOff, bias });
+    }
+    const ok = out.filter(o => !o.why.length);
+    if (ok.length) {
+      const cMin = Math.min(...ok.map(o => o.cost)), aMin = Math.min(...ok.map(o => o.area)), pMin = Math.min(...ok.map(o => o.Psw));
+      const pMax = Math.max(...ok.map(o => o.perf)), rMax = Math.max(...ok.map(o => o.rb));
+      const W = S.w, sumW = Math.max(1e-9, W.price + W.perf + W.eff + W.size + W.robust);
+      ok.forEach(o => { o.s = { price: cMin / o.cost, perf: o.perf / pMax, eff: pMin / o.Psw, size: aMin / o.area, robust: o.rb / rMax };
+        o.score = (W.price * o.s.price + W.perf * o.s.perf + W.eff * o.s.eff + W.size * o.s.size + W.robust * o.s.robust) / sumW;
+        o.tech = (o.s.perf + o.s.eff + o.s.robust) / 3; });
+      ok.sort((a, b) => b.score - a.score);
+      ok.forEach(o => o.pareto = !ok.some(q => q !== o && q.cost <= o.cost && q.tech >= o.tech && (q.cost < o.cost || q.tech > o.tech)));
+    }
+    return { ok, bad: out.filter(o => o.why.length) };
+  }
+  function pickBias(S, d) {
+    if (d.arch !== 'ISO') return null;
+    const need = 2 * (d.Pg + 0.004 * (S.Von - S.Voff));
+    const neg = S.Voff < 0;
+    const fits = BIAS.map(b => ({ pn: b[0], mk: b[1], P: b[2], rails: b[3], ciso: b[4], viso: b[5], price: b[6], area: b[7], note: b[8] })).filter(b => b.P >= need)
+      .filter(b => { if (!neg) return /SN6505|UCC14240/.test(b.pn) || true; if (/sic/.test(S.tech)) return /−5|−4|−3|adjust|any/.test(b.rails) && !/−9/.test(b.rails); if (/igbt/.test(S.tech)) return /−9|−5|adjust|any/.test(b.rails); return true; });
+    fits.sort((a, b) => a.price - b.price);
+    return fits[0] || { pn: 'custom flyback / larger module', mk: '—', P: need, rails: `${S.Von}/${S.Voff} V`, ciso: 20, viso: 5, price: 30, area: 1200, note: 'no library part covers this power' };
+  }
+
+  /* ------------------------------------------------------------ design of the chosen driver */
+  function design(S, d, c) {
+    const sw = S.sw, dr = c.dr, dV = S.Von - S.Voff;
+    const r = {};
+    const rMin = S.tech === 'gan' ? 0.5 : 1.0;   // keep a real resistor: tolerance of R_OH/R_G,int, damping, a place to tune
+    r.RgOn = e24(Math.max(rMin, d.RtotOn - sw.Rgi - c.Rdrv)); r.RgOff = e24(Math.max(rMin, d.RtotOff - sw.Rgi - c.RdrvOff));
+    r.split = has(dr, 'P') || has(dr, 'C') && /ISO/.test(dr.cat) && !has(dr, 'P') ? has(dr, 'P') : false;
+    r.steer = !has(dr, 'P');
+    r.IpkOn = dV / (r.RgOn + sw.Rgi + c.Rdrv); r.IpkOff = dV / (r.RgOff + sw.Rgi + c.RdrvOff);
+    const Rt = r.RgOn + sw.Rgi + c.Rdrv;
+    r.zeta = Rt / d.Rcrit;
+    const pd = G.driverPower({ Qg: d.Qg, Von: S.Von, Voff: S.Voff, fsw: S.fsw, Rdrv: (c.Rdrv + c.RdrvOff) / 2, Rext: (r.RgOn + r.RgOff) / 2, Rgi: sw.Rgi, Iq: 0.003, Vdd: dV });
+    r.pd = pd; r.Tj = S.Ta + dr.tja * pd.Pdriver * (dr.ch);
+    r.PRpulse = 0.5 * d.Qg * dV;
+    r.Rpkg = pd.Pext / 2 < 0.06 ? '0805 anti-surge' : pd.Pext / 2 < 0.12 ? '1206 anti-surge' : '2 × 1206 in parallel or 2512';
+    r.Cbyp = e24(Math.max(1e-6, 20 * d.Qg / 0.5));
+    if (d.arch === 'HB') { r.boot = G.bootstrap({ Qg: d.Qg, fsw: S.fsw, Dmax: S.topo.Dmax, Vdd: S.Von, Vuvlo: dr.uvlo || 8, Iqbs: 150e-6 }); r.Dboot = S.Vbus <= 100 ? 'BAT46W-class Schottky' : S.Vbus <= 200 ? 'ES1D (200 V, fast)' : S.Vbus <= 600 ? 'ES1J / STTH1R06 (600 V, fast)' : 'SiC Schottky 1200 V'; }
+    if (d.needDesat || has(dr, 'D')) {
+      const tsc = sw.tsc || 10e-6;
+      r.tblank = Math.min(3e-6, Math.max(0.2e-6, 0.3 * tsc));
+      r.Cblk = e24(500e-6 * r.tblank / 9) ; r.nDiode = Math.max(1, Math.ceil(1.5 * S.Vbus / 1000));
+    }
+    r.bias = c.bias; r.xt = d.xt;
+    return r;
+  }
+
+  /* ------------------------------------------------------------ simulation with the chosen values */
+  function simulate(S, d, r, c) {
+    const m = fitModel(S, d);
+    const tOnWin = 12 * (r.RgOn + S.sw.Rgi + c.Rdrv) * S.sw.Ciss + 4 * d.tpl + 60e-9;
+    const fr = 1 / (2 * Math.PI * Math.sqrt(S.layoutQ * 1.5e-9 * Math.max(S.sw.Coss, 10e-12)));
+    const tauOn = (m.Cds0 + m.CgdHi) / (2 * m.K * Math.max(1, S.Von - S.sw.Vth));   // on-state channel time constant (explicit-RK4 stiffness)
+    const dt = Math.max(0.5e-12, Math.min(100e-12, 1 / fr / 80, d.tpl / 300, 0.25 * tauOn));
+    const tOn = 10e-9, tOff = tOn + tOnWin, tEnd = tOff + tOnWin * 1.3;
+    const decim = Math.max(1, Math.round(tEnd / dt / 3000));
+    const p = Object.assign(m, { Vbus: S.Vbus, IL: S.Ipk, Von: S.Von, Voff: S.Voff, RdrvOn: c.Rdrv, RdrvOff: c.RdrvOff, RgOn: r.RgOn, RgOff: r.RgOff, Lg: S.Lg, Ls: S.sw.kelvin ? 0.3e-9 : (S.tech === 'gan' ? 0.5e-9 : 4e-9), Ld: S.layoutQ * 1.5e-9, tOn, tOff, tEnd, dt, decim, Rloop: 0.5 });
+    return G.switchSim(p);
+  }
+
+  /* ------------------------------------------------------------ rendering */
+  let pend = null, state = null, sel = 0;
+  function schedule() { clearTimeout(pend); pend = setTimeout(() => render(false), 120); }
+  function render(keepSel) {
+    const S = readState(); const d = analyse(S); const ev = evaluate(S, d);
+    if (!keepSel) sel = 0;
+    const c = ev.ok[Math.min(sel, ev.ok.length - 1)];
+    $('IpkHint').textContent = `auto estimate: ${S.IpkAuto.toFixed(1)} A (k = ${S.topo.k} · P/V_bus${S.topo.n >= 6 ? ' per phase' : ''})`;
+    state = { S, d, ev, c };
+    const r = c ? design(S, d, c) : null; state.r = r;
+    renderKPI(S, d, c, r); renderAlerts(d, ev);
+    renderSummary(S, d, c, r); renderPareto(ev, c); renderRank(ev, c);
+    if (c) { renderSchematic(S, d, c, r); renderCalc(S, d, c, r); renderPCB(S, d, c, r); renderThermal(S, d, c, r); renderBOM(S, d, c, r); }
+    const wPanel = document.querySelector('.panel[data-tab="Waveforms"]');
+    if (c && wPanel.classList.contains('on')) renderWave(S, d, c, r);
+  }
+  function kpi(k, v, s) { return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`; }
+  function renderKPI(S, d, c, r) {
+    $('kpis').innerHTML = kpi('Architecture', d.arch, d.archText) + kpi('Top driver', c ? c.dr.pn : '—', c ? `${c.dr.mk} · score ${(100 * c.score).toFixed(0)}` : 'no candidate')
+      + kpi('R<sub>G,on</sub> / R<sub>G,off</sub>', r ? `${r.RgOn} / ${r.RgOff} Ω` : '—', `R<sub>G,int</sub> ${S.sw.Rgi} Ω · ζ ${r ? r.zeta.toFixed(2) : '—'}`)
+      + kpi('Gate power / switch', E(d.Pg, 'W'), `${E(d.Qg, 'C')} × ${S.Von - S.Voff} V × ${E(S.fsw, 'Hz')}`)
+      + kpi('Bias / switch', d.arch === 'HB' && r ? E(r.boot.Crec, 'F') : (c && c.bias ? c.bias.pn : (d.arch === 'LS' ? 'V_DD rail' : '—')), d.arch === 'HB' ? 'bootstrap capacitor' : (c && c.bias ? `${c.bias.rails}, C_iso ${c.bias.ciso} pF` : ''))
+      + kpi('System driver cost', c ? '€ ' + (c.cost * S.topo.n).toFixed(1) : '—', `${S.topo.n} switches · est. P<sub>sw</sub> ${c ? E(c.Psw, 'W') : '—'}`);
+  }
+  function renderAlerts(d, ev) {
+    let h = d.err.map(x => `<div class="al e">⛔ ${H(x)}</div>`).join('') + d.warn.map(x => `<div class="al w">⚠ ${H(x)}</div>`).join('') + d.info.map(x => `<div class="al i">ℹ ${H(x)}</div>`).join('');
+    if (!ev.ok.length) h += `<div class="al e">⛔ No driver in the library meets all hard constraints. See “Driver ranking” for the reasons (e.g. add a booster stage for very large Q<sub>G</sub>, or relax a requirement).</div>`;
+    $('alerts').innerHTML = h;
+  }
+  function renderSummary(S, d, c, r) {
+    if (!c) { $('summary').innerHTML = '<p>No feasible driver.</p>'; return; }
+    const rows = [['Converter', `${S.topo.name}, ${S.Vbus} V, ${E(S.P, 'W')}, ${E(S.fsw, 'Hz')}, ${S.topo.n} switches`],
+      ['Switch', `${S.sw.pn} (${TECH[S.tech].name}), I<sub>pk</sub> ≈ ${S.Ipk.toFixed(1)} A`],
+      ['Gate rails', `${S.Von} V / ${S.Voff} V (window ${S.sw.VgsMin} … ${S.sw.VgsMax} V)`],
+      ['Driver', `<b>${c.dr.pn}</b> (${c.dr.mk}), ${c.dr.ch} ch, ${c.dr.isrc}/${c.dr.isnk} A, ${c.dr.tpd} ns, CMTI ${c.dr.cmti || '—'} V/ns, ${c.dr.iso} isolation`],
+      ['R<sub>G</sub>', `on ${r.RgOn} Ω, off ${r.RgOff} Ω${r.steer ? ' (diode-steered)' : ' (split outputs)'}; I<sub>pk</sub> ${r.IpkOn.toFixed(1)}/${r.IpkOff.toFixed(1)} A`],
+      ['Target edge', `${(S.dvdt / 1e9).toFixed(0)} V/ns → plateau ${E(d.tpl, 's')}, I<sub>G</sub> ≈ ${d.Ig.toFixed(2)} A`],
+      ['Supply', d.arch === 'HB' ? `bootstrap C<sub>boot</sub> = ${E(r.boot.Crec, 'F')} (min ${E(r.boot.Cmin, 'F')}), ${r.Dboot}` : d.arch === 'ISO' ? `${c.bias.pn} (${c.bias.mk}) ${c.bias.rails}, ${c.bias.P} W, C<sub>iso</sub> ${c.bias.ciso} pF` : `local V<sub>DD</sub> = ${S.Von} V`],
+      ['Protection', [d.needDesat ? (has(c.dr, 'D') ? 'DESAT ✓' : has(c.dr, 'O') ? 'shunt OCP ✓' : 'add external DESAT/OCP') : null, d.needClamp ? (has(c.dr, 'C') ? 'Miller clamp ✓' : (S.Voff < 0 ? 'negative bias instead of clamp' : 'add discrete clamp')) : null, has(c.dr, 'F') ? 'fault output ✓' : null].filter(Boolean).join(' · ') || 'UVLO only'],
+      ['Driver T<sub>j</sub>', `${r.Tj.toFixed(0)} °C at T<sub>a</sub> = ${S.Ta} °C (θ<sub>JA</sub> ≈ ${c.dr.tja} K/W)`]];
+    $('summary').innerHTML = `<table>${rows.map(([a, b]) => `<tr><th style="width:120px">${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+  }
+  function renderPareto(ev, c) {
+    const el = $('pareto'); if (!ev.ok.length) { el.innerHTML = ''; return; }
+    if (!el.clientWidth) return;
+    const xs = ev.ok.map(o => o.cost), ys = ev.ok.map(o => o.tech);
+    const pts = ev.ok.map(o => ({ x: o.cost, y: o.tech, color: o === c ? '--accent' : (o.pareto ? '--c3' : '--muted'), r: o === c ? 8 : (o.pareto ? 6 : 4), text: (o.pareto || o === c) ? (o === c ? '★ ' : '') + o.dr.pn : '' }));
+    const fr = ev.ok.filter(o => o.pareto).sort((a, b) => a.cost - b.cost);
+    K.plot(el, { x: { min: 0, max: Math.max(...xs) * 1.15, label: 'driver cost per switch incl. bias (€)' }, y: { min: Math.max(0, Math.min(...ys) - 0.1), max: 1.05, label: 'technical score' },
+      series: [{ x: fr.map(o => o.cost), y: fr.map(o => o.tech), color: '--c3', dash: '5 4', width: 1.5 }], points: pts, legend: false });
+  }
+  function pill(ok, t) { return `<span class="pill ${ok ? 'y' : ''}">${t}</span>`; }
+  function renderRank(ev, c) {
+    const bar = v => `<div class="bar"><i style="width:${(100 * v).toFixed(0)}%"></i></div>`;
+    let h = `<tr><th>#</th><th>Driver</th><th>Type</th><th class="right">Src/Snk A</th><th class="right">t<sub>pd</sub></th><th class="right">CMTI</th><th>Features</th><th class="right">€/sw</th><th>Price</th><th>Perf</th><th>Eff</th><th>Size</th><th>Robust</th><th>Score</th></tr>`;
+    ev.ok.forEach((o, i) => { const dr = o.dr;
+      h += `<tr class="rank ${o === c ? 'sel' : ''}" data-i="${i}"><td>${i + 1}${o.pareto ? ' <span title="Pareto-optimal" style="color:var(--c3)">◆</span>' : ''}</td><td><b>${dr.pn}</b><br><span class="muted">${dr.mk} · ${dr.pkg}</span> <a href="https://www.mouser.com.tr/c/?q=${encodeURIComponent(dr.pn)}" target="_blank" title="search Mouser">↗</a></td>
+      <td>${dr.cat}<br><span class="muted">${dr.iso}${dr.viso ? ' ' + dr.viso + ' kV' : ''}</span></td><td class="right mono">${dr.isrc}/${dr.isnk}</td><td class="right mono">${dr.tpd}</td><td class="right mono">${dr.cmti || '—'}</td>
+      <td>${pill(has(dr, 'D'), 'DESAT')}${pill(has(dr, 'O'), 'OCP')}${pill(has(dr, 'C'), 'clamp')}${pill(has(dr, 'S') || has(dr, 'T'), 'soft-off')}${pill(has(dr, 'F'), 'fault')}${pill(has(dr, 'N'), '±V')}${pill(dr.aec, 'AEC')}</td>
+      <td class="right mono">${o.cost.toFixed(2)}</td><td>${bar(o.s.price)}</td><td>${bar(o.s.perf)}</td><td>${bar(o.s.eff)}</td><td>${bar(o.s.size)}</td><td>${bar(o.s.robust)}</td><td class="mono"><b>${(100 * o.score).toFixed(0)}</b></td></tr>`; });
+    ev.bad.forEach(o => { h += `<tr class="excl"><td>✕</td><td>${o.dr.pn}<br><span class="muted">${o.dr.mk}</span></td><td>${o.dr.cat}</td><td colspan="11">${H(o.why.join('; '))}</td></tr>`; });
+    $('rank').innerHTML = h;
+    $('rank').querySelectorAll('tr.rank').forEach(tr => tr.onclick = () => { sel = +tr.dataset.i; render(true); });
+  }
+
+  /* ---------- schematic */
+  function renderSchematic(S, d, c, r) {
+    const dr = c.dr, iso = d.arch === 'ISO', hb = d.arch === 'HB';
+    const v = (x, y, t, a = 'start') => `<text x="${x}" y="${y}" class="v" text-anchor="${a}">${t}</text>`;
+    const t = (x, y, s, a = 'start', st = '') => `<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${s}</text>`;
+    const R = (x, y, w = 50) => `<rect x="${x}" y="${y - 8}" width="${w}" height="16" class="w" fill="var(--paper)"/>`;
+    const Cv = (x, y) => `<line class="w" x1="${x - 14}" y1="${y}" x2="${x + 14}" y2="${y}"/><line class="w" x1="${x - 14}" y1="${y + 8}" x2="${x + 14}" y2="${y + 8}"/>`;
+    const fet = (x, y, lbl) => `<path class="w" d="M${x} ${y - 40} V${y - 18} M${x - 20} ${y - 22} V${y + 22} M${x - 14} ${y - 26} V${y + 26} M${x - 14} ${y - 18} H${x} M${x - 14} ${y + 18} H${x} V${y + 40}"/><text x="${x + 10}" y="${y + 5}" style="font-weight:700">${lbl}</text>`;
+    let h = `<svg class="sch" viewBox="0 0 1100 520">`;
+    if (iso) {
+      h += `<rect x="20" y="150" width="130" height="90" rx="8" class="box"/>${t(85, 190, 'MCU / PWM', 'middle', 'font-weight:700')}${t(85, 212, '3.3/5 V', 'middle')}`;
+      h += `<rect x="230" y="110" width="250" height="250" rx="10" class="box"/>${t(355, 140, dr.pn, 'middle', 'font-weight:700;font-size:15px')}${t(355, 160, `${dr.mk} · ${dr.iso} ${dr.viso || ''} kV · CMTI ${dr.cmti} V/ns`, 'middle', 'font-size:11px')}`;
+      h += `<line x1="330" y1="170" x2="330" y2="360" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>${t(334, 352, 'isolation barrier', 'start', 'font-size:11px;fill:var(--accent)')}`;
+      h += `<path class="w" d="M150 195 H230"/>${t(236, 200, 'IN', 'start', 'font-size:11px')}${t(236, 250, 'VCC1, GND1', 'start', 'font-size:11px')}${t(236, 290, has(dr, 'F') ? 'FLT/RDY →' : '', 'start', 'font-size:11px')}`;
+      const pins = [['VDD', 150], [has(dr, 'P') ? 'OUTH' : 'OUT', 190], [has(dr, 'P') ? 'OUTL' : '', 230], [has(dr, 'C') ? 'CLAMP' : '', 265], [has(dr, 'D') ? 'DESAT' : (has(dr, 'O') ? 'OC' : ''), 300], [has(dr, 'N') ? 'VEE' : 'VSS', 335]];
+      pins.forEach(([n, y]) => { if (n) h += t(474, y + 4, n, 'end', 'font-size:11px') + `<path class="w" d="M480 ${y} H520"/>`; });
+      // bias supply
+      h += `<rect x="520" y="20" width="200" height="60" rx="8" class="box"/>${t(620, 45, c.bias ? c.bias.pn : 'isolated DC/DC', 'middle', 'font-weight:700')}${t(620, 65, c.bias ? c.bias.rails + ', ' + c.bias.P + ' W' : '', 'middle', 'font-size:11px')}`;
+      h += `<path class="w" d="M520 150 H560 V80"/>${t(566, 110, `+${S.Von} V`)}${Cv(600, 150)}<path class="w" d="M560 150 H600 M600 158 V175 H640"/>${v(616, 145, E(r.Cbyp, 'F'))}`;
+      if (S.Voff < 0) h += `<path class="w" d="M520 335 H660 V80"/>${t(666, 300, `${S.Voff} V`)}`;
+      // gate network
+      h += R(560, 190) + v(560, 178, `R<tspan baseline-shift="sub" font-size="9">G,on</tspan> ${r.RgOn} Ω`) + `<path class="w" d="M610 190 H760"/>`;
+      if (has(dr, 'P')) h += `<path class="w" d="M520 230 H560"/>` + R(560, 230) + v(560, 252, `R<tspan baseline-shift="sub" font-size="9">G,off</tspan> ${r.RgOff} Ω`) + `<path class="w" d="M610 230 H700 V190"/>`;
+      else h += `<path class="w" d="M540 190 V230 H560"/>` + R(560, 230) + `<path class="w" d="M610 230 H640"/><path d="M640 222 V238 L656 230 Z" class="w"/><line class="w" x1="656" y1="222" x2="656" y2="238"/><path class="w" d="M656 230 H700 V190"/>` + v(560, 262, `R<tspan baseline-shift="sub" font-size="9">G,off</tspan> ${r.RgOff} Ω + Schottky`);
+      if (has(dr, 'C')) h += `<path class="w" d="M520 265 H740 V190"/>${t(600, 280, 'clamp at the gate pin', 'start', 'font-size:11px')}`;
+      if (r.Cblk) h += `<path class="w" d="M520 300 H600"/>` + R(600, 300, 40) + v(600, 290, '1 kΩ') + `<path class="w" d="M640 300 H690"/><path d="M690 292 V308 L706 300 Z" class="w"/><line class="w" x1="706" y1="292" x2="706" y2="308"/><path class="w" d="M706 300 H900 V90"/>` + v(714, 318, `${r.nDiode}× HV fast diode`) + Cv(580, 310) + v(520, 345, `C<tspan baseline-shift="sub" font-size="9">blk</tspan> ${E(r.Cblk, 'F')} C0G`);
+      // device
+      h += fet(900, 190, S.sw.pn) + `<path class="w" d="M880 190 H760"/><path class="w" d="M900 150 V60"/>${t(906, 70, 'D (to load / V_bus)')}`;
+      h += `<path class="w" d="M900 230 V420 H520 V335"/>${t(906, 300, S.sw.kelvin ? 'Kelvin source' : 'source')}`;
+      h += R(800, 300, 16).replace('width="16" height="16"', 'width="16" height="40"') ;
+      h += `<path class="w" d="M808 190 V292 M808 332 V420"/>${v(820, 320, 'R_GS 10 kΩ')}`;
+      if (S.tech === 'gan' || S.Von > S.sw.VgsMax - 3) h += `${t(760, 460, 'add a bidirectional TVS / Zener gate clamp (G–KS) at the device', 'start', 'font-size:12px;fill:var(--warn)')}`;
+    } else {
+      // HB or LS
+      const hs = hb;
+      h += `<rect x="20" y="200" width="130" height="80" rx="8" class="box"/>${t(85, 236, 'PWM', 'middle', 'font-weight:700')}${t(85, 258, hs ? 'HI / LI' : 'IN', 'middle')}`;
+      h += `<rect x="260" y="120" width="220" height="260" rx="10" class="box"/>${t(370, 150, dr.pn, 'middle', 'font-weight:700;font-size:15px')}${t(370, 170, `${dr.mk} · ${dr.cat === 'GHB' ? 'GaN half-bridge' : (hs ? 'HVIC ' + dr.vwork + ' V' : 'low-side')}`, 'middle', 'font-size:11px')}`;
+      h += `<path class="w" d="M150 240 H260"/>`;
+      h += `<path class="w" d="M120 330 V420 H260"/>${t(100, 450, `V_DD = ${S.Von} V`)}` + Cv(200, 400) + v(214, 395, E(r.Cbyp, 'F'));
+      if (hs) {
+        h += t(474, 194, 'HB', 'end', 'font-size:11px') + t(474, 224, 'HO', 'end', 'font-size:11px') + t(474, 254, 'HS', 'end', 'font-size:11px') + t(474, 330, 'LO', 'end', 'font-size:11px');
+        h += `<path class="w" d="M480 190 H540 V200"/>` + Cv(540, 208) + `<path class="w" d="M540 216 V250 H480"/>` + v(556, 214, `C<tspan baseline-shift="sub" font-size="9">boot</tspan> ${E(r.boot.Crec, 'F')}`);
+        h += `<path class="w" d="M540 190 V100 H300 V120"/><path d="M400 92 V108 L384 100 Z" class="w"/><line class="w" x1="384" y1="92" x2="384" y2="108"/>${v(300, 90, r.Dboot)}`;
+        h += `<path class="w" d="M480 220 H600"/>` + R(600, 220) + v(600, 208, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 220 H880"/>`;
+        h += fet(900, 220, 'Q_H') + `<path class="w" d="M900 180 V60"/>${t(906, 70, `V_bus ${S.Vbus} V`)}<path class="w" d="M900 260 V280 H1000"/>${t(1006, 285, 'SW')}<path class="w" d="M540 250 V280 H900"/>`;
+        h += `<path class="w" d="M480 330 H600"/>` + R(600, 330) + v(600, 318, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 330 H880"/>` + fet(900, 330, 'Q_L') + `<path class="w" d="M900 290 V280 M900 370 V470 H260 V420"/>`;
+      } else {
+        h += t(474, 244, 'OUT', 'end', 'font-size:11px') + `<path class="w" d="M480 240 H600"/>` + R(600, 240) + v(600, 228, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 240 H880"/>` + fet(900, 240, S.sw.pn) + `<path class="w" d="M900 200 V80"/>${t(906, 90, 'to inductor / transformer')}<path class="w" d="M900 280 V470 H260 V420"/>`;
+      }
+      h += `${t(560, 500, 'Place V_DD bypass and the gate loop within a few mm of the device; separate R_G,on/R_G,off with a Schottky if the driver has a single output.', 'start', 'font-size:12px;fill:var(--muted)')}`;
+    }
+    h += `</svg>`;
+    $('sch').innerHTML = h.replace(/(V|R|I|C|Q)_(bus|DD|GS|H|L|G)/g, '$1<tspan baseline-shift="sub" font-size="9">$2</tspan>');
+  }
+
+  /* ---------- calculations */
+  function tbl(rows) { return `<table>${rows.map(r => `<tr><td>${H(r[0])}</td><td class="mono right">${r[1]}</td><td class="muted">${H(r[2] || '')}</td></tr>`).join('')}</table>`; }
+  function renderCalc(S, d, c, r) {
+    const sw = S.sw;
+    $('calcRg').innerHTML = tbl([['plateau time t_pl = V_bus/(dv/dt)', E(d.tpl, 's'), ''], ['plateau gate current I_G = Q_GD/t_pl', d.Ig.toFixed(2) + ' A', ''],
+      ['R_G,tot,on = (V_on − V_pl)/I_G', d.RtotOn.toFixed(2) + ' Ω', d.dampLimited ? 'raised for damping' : ''], ['R_G,tot,off = (V_pl − V_off)/I_G', d.RtotOff.toFixed(2) + ' Ω', ''],
+      ['driver R_OH / R_OL (≈ ΔV/I_pk)', c.Rdrv.toFixed(2) + ' / ' + c.RdrvOff.toFixed(2) + ' Ω', 'estimate'], ['R_G,int', sw.Rgi + ' Ω', ''],
+      ['<b>R_G,on,ext (E24)</b>', '<b>' + r.RgOn + ' Ω</b>', ''], ['<b>R_G,off,ext (E24)</b>', '<b>' + r.RgOff + ' Ω</b>', r.steer ? 'via Schottky steering diode' : 'split output'],
+      ['peak gate current on/off', r.IpkOn.toFixed(2) + ' / ' + r.IpkOff.toFixed(2) + ' A', `driver ${c.dr.isrc}/${c.dr.isnk} A`],
+      ['gate loop L_G', E(S.Lg, 'H'), 'from layout choice'], ['critical R = 2√(L_G/C_iss)', d.Rcrit.toFixed(2) + ' Ω', ''], ['damping ζ', r.zeta.toFixed(2), r.zeta < 0.5 ? '⚠ under-damped' : 'OK'],
+      ['R_G pulse energy per edge', E(r.PRpulse, 'J'), 'choose anti-surge'], ['R_G package', r.Rpkg, '']]);
+    const b = r.boot;
+    $('calcBias').innerHTML = d.arch === 'HB' ? tbl([['Q_G (at swing)', E(d.Qg, 'C'), ''], ['max on-time D_max/f_sw', E(b.ton, 's'), ''], ['total charge per cycle', E(b.Qtot, 'C'), 'Q_G + Q_LS + I·t_on'], ['allowed droop ΔV', b.dV.toFixed(2) + ' V', 'V_DD − V_F − UVLO − 1 V'], ['C_boot,min', E(b.Cmin, 'F'), ''], ['<b>C_boot (≥ 3× min, ≥ 10 C_G)</b>', '<b>' + E(b.Crec, 'F') + '</b>', 'X7R, ≥ 25 V'], ['bootstrap diode', r.Dboot, ''], ['R_boot', '2.2–10 Ω', 'limits first-charge current [SLUA887]'], ['V_DD bypass', E(Math.max(10 * b.Crec, 1e-6), 'F'), '≥ 10 × C_boot']])
+      : d.arch === 'ISO' ? tbl([['gate power Q_G·ΔV·f', E(d.Pg, 'W'), ''], ['quiescent (≈ 3–4 mA·ΔV)', E(0.004 * (S.Von - S.Voff), 'W'), ''], ['required per channel (×2)', E(2 * (d.Pg + 0.004 * (S.Von - S.Voff)), 'W'), ''], ['<b>selected supply</b>', '<b>' + c.bias.pn + '</b>', c.bias.mk + ', ' + c.bias.rails + ', ' + c.bias.P + ' W'], ['isolation capacitance', c.bias.ciso + ' pF', 'i_CM = ' + E(c.bias.ciso * 1e-12 * S.dvdt, 'A') + ' per edge'], ['supplies in the converter', String(S.topo.hs + (S.topo.ls > 0 ? 1 : 0)), 'one per high-side + one shared low-side'], ['negative rail', S.Voff < 0 ? (has(c.dr, 'N') ? 'driver VEE pin' : 'Zener split (+/−) on the output side') : 'not used', '']])
+      : tbl([['gate power Q_G·ΔV·f', E(d.Pg, 'W'), ''], ['V_DD bypass', E(r.Cbyp, 'F'), 'at the driver pins'], ['V_DD current', E(d.Pg / S.Von + 0.002, 'A'), 'average']]);
+    $('calcXt').innerHTML = tbl([['dv/dt imposed by the other switch', (S.dvdt / 1e9).toFixed(0) + ' V/ns', ''], ['V_TH,min (hot)', S.sw.VthMin + ' V', ''], ['off-state v_GS peak, R_G,off path', d.xt.peak.toFixed(2) + ' V', 'transient model'], ['…with an active Miller clamp', d.xtC.peak.toFixed(2) + ' V', ''], ['analytic RC bound R·C_GD·dv/dt', d.xt.dVrc.toFixed(2) + ' V', '[SLUP170]'], ['capacitive-divider bound', d.xt.dVcap.toFixed(2) + ' V', 'V_bus·C_GD/C_iss'], ['margin to V_TH', d.xtMargin.toFixed(2) + ' V', d.xtMargin < 1 ? '⚠ low' : 'OK']]);
+    const p = [['UVLO (driver output side)', c.dr.uvlo + ' V', `V_on = ${S.Von} V`], ['CMTI required (2 × dv/dt)', d.cmtiReq.toFixed(0) + ' V/ns', `driver: ${c.dr.cmti || '—'} V/ns`]];
+    if (r.Cblk) p.push(['short-circuit withstand', E(S.sw.tsc || 10e-6, 's'), ''], ['DESAT blanking target (0.3·t_sc)', E(r.tblank, 's'), ''], ['C_blank = I_chg·t/V_DESAT (500 µA, 9 V)', E(r.Cblk, 'F'), 'C0G'], ['DESAT diodes in series', r.nDiode + ' × 1 kV fast', 'low C_j'], ['R_DESAT', '1 kΩ', 'limits diode current']);
+    p.push(['Miller clamp', d.needClamp ? (has(c.dr, 'C') ? 'integrated' : (S.Voff < 0 ? 'negative rail instead' : 'add discrete PNP/MOSFET clamp')) : 'not required', ''], ['gate–source resistor', '10 kΩ', 'keeps gate off unpowered']);
+    $('calcProt').innerHTML = tbl(p);
+  }
+
+  /* ---------- waveforms */
+  function renderWave(S, d, c, r) {
+    const w = simulate(S, d, r, c); const p = w.p_;
+    const ns = t => t * 1e9;
+    const draw = (el, t0, t1, title) => {
+      const i0 = w.t.findIndex(t => t >= t0), i1 = w.t.findIndex(t => t >= t1);
+      const sl = k => w[k].slice(i0, i1 < 0 ? undefined : i1); const x = sl('t').map(ns);
+      K.plot(el, { title, x: { min: ns(t0), max: ns(t1), label: 'time (ns)' }, y: { min: Math.min(S.Voff - 2, -1), max: S.Von + 4, label: 'v_GS (V)', color: '--c1' }, y2: { min: -0.05 * S.Vbus, max: Math.max(S.Vbus * 1.3, Math.max(...sl('vds')) * 1.05), label: 'v_DS (V)', color: '--c2' },
+        series: [{ x, y: sl('vgs'), color: '--c1', label: 'v_GS' }, { x, y: sl('vds'), color: '--c2', axis: 'y2', label: 'v_DS' }, { x, y: sl('id').map(v => v * S.Vbus / (S.Ipk * 1.6)), color: '--c3', axis: 'y2', label: 'i_D (scaled)', width: 1.6 }],
+        hlines: [{ y: S.sw.VthMin, label: 'V_TH,min', color: '--c4' }, { y: S.sw.VgsMax, label: 'V_GS,max', color: '--bad' }] });
+    };
+    draw($('wOn'), p.tOn - 5e-9, p.tOff, 'Turn-on'); draw($('wOff'), p.tOff - 5e-9, p.tEnd, 'Turn-off');
+    $('wRead').innerHTML = `E<sub>on</sub> ${E(w.Eon, 'J')} · E<sub>off</sub> ${E(w.Eoff, 'J')} · P<sub>sw</sub> ≈ ${E((S.topo.soft ? 0 : w.Eon) * S.fsw * S.topo.n + w.Eoff * S.fsw * S.topo.n, 'W')} for ${S.topo.n} switches · v<sub>DS</sub> peak ${w.vdsPeak.toFixed(0)} V · dv/dt on/off ${(w.dvdtOn / 1e9).toFixed(0)}/${(w.dvdtOff / 1e9).toFixed(0)} V/ns · v<sub>GS</sub> ${w.vgsMin.toFixed(1)}…${w.vgsMax.toFixed(1)} V · model fitted from Q<sub>GD</sub>, C<sub>iss</sub>, C<sub>rss</sub>, C<sub>oss</sub>, V<sub>TH</sub>, V<sub>pl</sub>; power loop ≈ ${(S.layoutQ * 1.5).toFixed(0)} nH, ${S.sw.kelvin ? 'Kelvin source' : 'shared source ≈ 4 nH'}. Indicative — confirm with a DPT.`;
+  }
+
+  /* ---------- PCB */
+  const CREEP = [[50, 1.2], [100, 1.4], [160, 1.6], [200, 2.0], [250, 2.5], [320, 3.2], [400, 4.0], [500, 5.0], [630, 6.3], [800, 8.0], [1000, 10.0], [1250, 12.5], [1600, 16]];
+  function creep(V) { for (const [v, mm] of CREEP) if (V <= v) return mm; return V / 100; }
+  function renderPCB(S, d, c, r) {
+    const Vw = S.Vbus; const basic = creep(Vw), reinf = 2 * basic;
+    const need = d.isoMin === 'reinf' ? reinf : basic;
+    const pkgCreep = /W|16|14|24|32|36|R16/.test(c.dr.pkg) ? 8 : 4;
+    const L = [];
+    L.push(`<b>Gate loop:</b> driver output, R<sub>G</sub>, gate and ${S.sw.kelvin ? 'Kelvin-source' : 'source'} return as a pair on adjacent layers; target L<sub>G</sub> ≤ ${S.tech === 'gan' ? '2' : '10'} nH (now assumed ${E(S.Lg, 'H')}).`);
+    L.push(`<b>Power loop:</b> ceramic decoupling directly across the ${S.topo.bridge ? 'half-bridge' : 'switch + diode/transformer'}; return on the layer below (vertical loop) — target ≤ ${S.tech === 'gan' ? '1–2' : /sic/.test(S.tech) ? '5–10' : '15–20'} nH.`);
+    if (!S.sw.kelvin) L.push('<b>No Kelvin pin:</b> take the gate return from the source pin root, not from the power plane; consider a 4-pin package.');
+    L.push(`<b>Bypass:</b> ${E(r.Cbyp, 'F')} + 100 nF X7R on every driver rail${S.Voff < 0 ? ' including V<sub>EE</sub>' : ''}, ≤ 2 mm from the pins.`);
+    if (d.arch === 'ISO') { L.push(`<b>Isolation:</b> working voltage ${Vw} V → creepage ≥ <b>${need.toFixed(1)} mm</b> (${d.isoMin}, PD2, MG III; IEC 60664-1 estimate). Package ${c.dr.pkg} gives ≈ ${pkgCreep} mm${pkgCreep < need ? ' — <b style="color:var(--bad)">insufficient, use a wide-body/stretched package or slot the board</b>' : ''}.`);
+      L.push('<b>No copper under the isolator</b> on any layer; keep the output-side copper (switch-node potential) as small as possible: C<sub>par</sub>·dv/dt is injected into the barrier.'); L.push(`<b>Bias supply</b> next to the driver, C<sub>iso</sub> ${c.bias.ciso} pF; one supply per high-side switch.`); }
+    if (d.arch === 'HB') { L.push('<b>Bootstrap:</b> C<sub>boot</sub> across HB–HS at the pins, D<sub>boot</sub> and R<sub>boot</sub> close; HS trace to the switch-node at the source of Q<sub>H</sub>, not through the power path.'); L.push(`<b>Negative HS spikes:</b> keep HS undershoot within the datasheet (−V<sub>S</sub> SOA); add a small R between HS and the switch node if needed [AN-978]. Spacing for ${Vw} V: ≥ ${basic.toFixed(1)} mm (functional).`); }
+    if (r.Cblk) L.push('<b>DESAT:</b> blanking C at the DESAT pin referenced to the driver ground; HV diodes at the drain side; keep the DESAT trace away from the gate trace.');
+    if (S.tech === 'gan') L.push('<b>GaN:</b> driver within 3–5 mm, 0402 R<sub>G</sub>, gate/return on L1/L2 with ≤ 0.1 mm dielectric; no vias in the gate loop if possible.');
+    L.push('<b>Probing:</b> place a test point pair for v<sub>GS</sub> (spring-tip/MMCX) at the device for the DPT.');
+    $('pcbList').innerHTML = `<ol class="chk2">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
+    $('pcbStack').innerHTML = `<table><tr><th>Layer</th><th>Use (4-layer)</th></tr><tr><td>L1</td><td>devices, gate traces, driver outputs</td></tr><tr><td>L2</td><td>${S.sw.kelvin ? 'Kelvin-source' : 'source-referenced'} plane under the gate traces (flux cancellation, shield)</td></tr><tr><td>L3</td><td>power return (DC−) under the commutation loop</td></tr><tr><td>L4</td><td>DC+ / control-side ground (separated from L1–L3 output-side copper by the barrier)</td></tr></table>`;
+    $('pcbSvg').innerHTML = `<svg class="sch" viewBox="0 0 520 250"><rect x="5" y="5" width="510" height="240" rx="12" fill="#2f6b3a" opacity=".15"/>
+      <rect x="20" y="90" width="80" height="60" rx="6" class="box"/><text x="60" y="125" text-anchor="middle">MCU side</text>
+      <line x1="125" y1="15" x2="125" y2="235" stroke="var(--accent)" stroke-dasharray="6 5"/><text x="130" y="30" style="font-size:11px;fill:var(--accent)">${d.arch === 'ISO' ? 'barrier ≥ ' + need.toFixed(1) + ' mm' : ''}</text>
+      <rect x="140" y="95" width="70" height="50" rx="6" class="box"/><text x="175" y="125" text-anchor="middle" style="font-size:12px">${c.dr.pn.slice(0, 10)}</text>
+      <rect x="225" y="108" width="30" height="14" fill="#555"/><text x="240" y="100" text-anchor="middle" style="font-size:11px">R_G</text>
+      <rect x="290" y="80" width="80" height="80" rx="6" class="box"/><text x="330" y="125" text-anchor="middle">${S.sw.pkg.slice(0, 12) || 'switch'}</text>
+      <rect x="400" y="80" width="40" height="80" rx="4" class="box"/><text x="420" y="175" text-anchor="middle" style="font-size:11px">C_dc</text>
+      <path d="M210 115 H290 M210 130 H290" stroke="var(--c1)" stroke-width="4"/><text x="250" y="150" text-anchor="middle" style="font-size:11px;fill:var(--c1)">gate + return pair</text>
+      <path d="M370 95 H400 M370 145 H400" stroke="var(--c2)" stroke-width="5"/><text x="455" y="70" text-anchor="middle" style="font-size:11px;fill:var(--c2)">power loop</text>
+      <rect x="140" y="170" width="70" height="40" rx="6" class="box"/><text x="175" y="194" text-anchor="middle" style="font-size:11px">${d.arch === 'ISO' ? 'iso DC/DC' : d.arch === 'HB' ? 'C_boot/D_boot' : 'V_DD bypass'}</text></svg>`;
+  }
+
+  /* ---------- thermal */
+  function boardThermal(o) {
+    const NX = 80, NY = 50, dx = 1e-3; const Gs = 390 * 35e-6 * 2 * o.fill + 0.3 * 1.6e-3, Ga = 2 * o.h * dx * dx;
+    const P = new Float64Array(NX * NY), T = new Float64Array(NX * NY);
+    const add = (x0, y0, w, h, p) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) P[y * NX + x] += p / (w * h); };
+    add(30, 22, 6, 5, o.Pdrv); add(44, 24, 2, 1, o.Pr);
+    for (let it = 0; it < 900; it++) for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const i = y * NX + x; let s = 0, g = Ga; if (x) { s += T[i - 1]; g += Gs; } if (x < NX - 1) { s += T[i + 1]; g += Gs; } if (y) { s += T[i - NX]; g += Gs; } if (y < NY - 1) { s += T[i + NX]; g += Gs; } T[i] += 1.85 * ((Gs * s + P[i]) / g - T[i]); }
+    let mx = 0; for (const v of T) mx = Math.max(mx, v);
+    return { T, NX, NY, max: mx, drv: T[24 * NX + 33], rr: T[24 * NX + 44] };
+  }
+  function renderThermal(S, d, c, r) {
+    const pd = r.pd;
+    const PRext = pd.Pext;
+    $('thTbl').innerHTML = tbl([['total gate-drive power per switch', E(pd.Ptot, 'W'), 'Q_G·ΔV·f_sw'], ['dissipated in the driver IC (per channel)', E(pd.Pdriver, 'W'), 'incl. quiescent'], ['in external R_G (on+off)', E(PRext, 'W'), r.Rpkg], ['inside the switch (R_G,int)', E(pd.Pint, 'W'), 'adds to device loss'],
+      ['driver θ_JA (' + c.dr.pkg + ')', c.dr.tja + ' K/W', 'JEDEC board'], ['<b>driver T_j</b> (' + c.dr.ch + ' ch in package)', '<b>' + r.Tj.toFixed(0) + ' °C</b>', r.Tj > 125 ? '⚠ too hot: larger package, lower f_sw or move loss to R_G' : 'OK'],
+      ['gate-drive loss, whole converter', E(pd.Ptot * S.topo.n, 'W'), S.topo.n + ' switches']]);
+    const res = boardThermal({ Pdrv: pd.Pdriver * c.dr.ch, Pr: PRext, fill: 0.5, h: 12 });
+    const cv = $('thMap'); const ctx = cv.getContext('2d'); cv.width = res.NX; cv.height = res.NY; const img = ctx.createImageData(res.NX, res.NY);
+    for (let i = 0; i < res.T.length; i++) { const f = Math.min(1, res.T[i] / Math.max(1e-9, res.max)); img.data.set([255 * Math.min(1, 2 * f), 255 * (f < 0.5 ? 1.6 * f : 1.6 * (1 - f)), 255 * Math.max(0, 1 - 2 * f), 255], i * 4); }
+    ctx.putImageData(img, 0, 0);
+    $('thNote').innerHTML = `80 × 50 mm, 2 × 35 µm Cu at 50 % fill, still air (h = 12 W/m²K). Peak board rise +${res.max.toFixed(1)} K at T<sub>a</sub> = ${S.Ta} °C; driver footprint +${res.drv.toFixed(1)} K, R<sub>G</sub> +${res.rr.toFixed(1)} K. For a full 3-D model export the layout to ANSYS Icepak.`;
+  }
+
+  /* ---------- BOM */
+  function bomRows(S, d, c, r) {
+    const n = S.topo.n, rows = [];
+    const add = (ref, part, val, qtyPerSw, unit, note) => rows.push({ ref, part, val, qty: Math.ceil(qtyPerSw * n), unit, note });
+    add('U1', c.dr.pn + ' (' + c.dr.mk + ')', c.dr.pkg, 1 / c.dr.ch, c.dr.price, 'gate driver');
+    add('R1', 'Thick-film anti-surge', r.RgOn + ' Ω, ' + r.Rpkg, 1, 0.05, 'R_G,on');
+    add('R2', 'Thick-film anti-surge', r.RgOff + ' Ω, ' + r.Rpkg, 1, 0.05, 'R_G,off');
+    if (r.steer) add('D1', 'Schottky 40 V, SOD-323', 'BAT46/BAS40-class', 1, 0.08, 'R_G,off steering');
+    add('R3', 'Resistor 0603', '10 kΩ', 1, 0.01, 'gate–source pull-down');
+    add('C1', 'MLCC X7R 50 V', E(r.Cbyp, 'F'), 1 + (S.Voff < 0 ? 1 : 0), 0.06, 'V_DD/V_EE bypass');
+    add('C2', 'MLCC X7R 50 V', '100 nF', 1 + (S.Voff < 0 ? 1 : 0), 0.02, 'HF bypass');
+    if (d.arch === 'HB') { add('C3', 'MLCC X7R 25 V', E(r.boot.Crec, 'F'), S.topo.hs / n, 0.08, 'bootstrap'); add('D2', r.Dboot, '', S.topo.hs / n, 0.25, 'bootstrap diode'); add('R4', 'Resistor 0805', '4.7 Ω', S.topo.hs / n, 0.02, 'bootstrap inrush'); }
+    if (d.arch === 'ISO') { add('PS1', c.bias.pn + ' (' + c.bias.mk + ')', c.bias.rails + ', ' + c.bias.P + ' W', (S.topo.hs + (S.topo.ls > 0 ? 1 : 0)) / n, c.bias.price, 'isolated bias'); if (S.Voff < 0 && !has(c.dr, 'N')) add('Z1', 'Zener + resistor', `${-S.Voff} V split`, 1, 0.12, 'negative rail from single supply'); }
+    if (r.Cblk) { add('D3', 'Fast HV diode 1 kV (e.g. US1M)', '', r.nDiode, 0.08, 'DESAT'); add('R5', 'Resistor 0805', '1 kΩ', 1, 0.02, 'DESAT series'); add('C4', 'MLCC C0G 50 V', E(r.Cblk, 'F'), 1, 0.04, 'DESAT blanking'); }
+    if (d.needClamp && !has(c.dr, 'C') && S.Voff >= 0) add('Q1', 'Small PNP / N-MOSFET', 'Miller clamp', 1, 0.15, 'discrete clamp');
+    if (S.tech === 'gan' || S.Von > S.sw.VgsMax - 3) add('D4', 'Bidirectional TVS / Zener', `${S.sw.VgsMax - 0.5} V`, 1, 0.1, 'gate clamp');
+    return rows;
+  }
+  function renderBOM(S, d, c, r) {
+    const rows = bomRows(S, d, c, r); let tot = 0;
+    let h = `<table><tr><th>Ref</th><th>Part</th><th>Value</th><th class="right">Qty (converter)</th><th class="right">€/unit</th><th class="right">€ total</th><th>Function</th></tr>`;
+    rows.forEach(x => { const t = x.qty * x.unit; tot += t; h += `<tr><td>${x.ref}</td><td>${H(x.part)}</td><td>${H(x.val)}</td><td class="right mono">${x.qty}</td><td class="right mono">${x.unit.toFixed(2)}</td><td class="right mono">${t.toFixed(2)}</td><td class="muted">${H(x.note)}</td></tr>`; });
+    h += `<tr><th colspan="5">Total gate-drive BOM for ${S.topo.n} switches (indicative)</th><th class="right mono">€ ${tot.toFixed(2)}</th><th></th></tr></table>`;
+    $('bom').innerHTML = h;
+  }
+  function exportCSV() {
+    if (!state || !state.c) return; const { S, d, c, r } = state; const rows = bomRows(S, d, c, r);
+    const csv = 'Ref,Part,Value,Qty,EUR_unit,Function\n' + rows.map(x => [x.ref, x.part, x.val, x.qty, x.unit, x.note].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `gate_drive_BOM_${c.dr.pn}.csv`; a.click();
+  }
+
+  window.GDStudio = { readState, analyse, evaluate, design, simulate, render };
+  setupUI(); render(false);
+})();
+
+</script>
+</body>
+</html>

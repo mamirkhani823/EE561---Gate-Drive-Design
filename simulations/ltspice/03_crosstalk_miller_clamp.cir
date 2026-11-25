@@ -1,0 +1,40 @@
+* 03_crosstalk_miller_clamp.cir -- dv/dt-induced turn-on of the OFF low-side switch, with/without Miller clamp
+* EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* The HIGH-side switch is double-pulsed (load inductor from SW to ground). During its 2nd turn-on the
+* low-side (OFF, body diode free-wheeling) sees +dv/dt. Plot V(gl_pin,sl), I(Ldl) and V(sw).
+* Step: Rclamp = 1G (no clamp) vs 0.5 ohm (active clamp at the gate pin); Voff_l = 0 / -4 V.
+.include models.lib
+.param Vbus=400 IL=15 Lload=200u Von=15 Voff_l=0 Rgon_h=2 Rgoff_l=10 Rclamp=1G
+.param t1={Lload*IL/Vbus} toff=2u t2=1u
+.step param Rclamp list 1G 0.5
+*.step param Voff_l list 0 -4
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 20u Rser=2m Lser=1n
+* high side (active switch), floating driver referenced to SW through its source inductance
+Ldh bus dh 7n
+Mh dh gh_pin sh SIC1200
+Lsh sh sw 3n
+Vgh gh0 sw PWL(0 -4 10n -4 11n {Von} {t1} {Von} {t1+1n} -4 {t1+toff} -4 {t1+toff+1n} {Von} {t1+toff+t2} {Von} {t1+toff+t2+1n} -4)
+Rgh gh0 gh_pin {Rgon_h}
+* load
+Lload sw 0 {Lload}
+* low side (held OFF)
+Ldl sw dl 7n
+Ml dl gl_pin sl SIC1200
+Lsl sl 0 3n
+Vgl gl0 sl {Voff_l}
+Rgl gl0 gl {Rgoff_l}
+Lgl gl gl_pin 10n
+* active Miller clamp: in a real driver the clamp engages once the gate pin falls below ~2 V after an OFF command
+* and stays latched until the next ON command. The low side is OFF for the whole run, so the clamp is simply enabled.
+Ven en 0 5
+Sclamp gl_pin cl en 0 SCLAMP
+Vcl cl sl {Voff_l}
+.model SCLAMP SW(Ron={Rclamp} Roff=1G Vt=2.5 Vh=0.1)
+
+.meas TRAN VglPk MAX V(gl_pin,sl) FROM={t1+toff} TO={t1+toff+300n}
+.meas TRAN IshootPk MAX I(Ldl) FROM={t1+toff} TO={t1+toff+300n}
+.tran 0 {t1+toff+t2+0.3u} 0 20p
+.options plotwinsize=0
+.end

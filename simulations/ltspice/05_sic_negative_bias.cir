@@ -1,0 +1,46 @@
+* 05_sic_negative_bias.cir -- SiC leg with +18/-4 V gate rails made from ONE isolated 22 V supply by a Zener split
+* (idea from Zhang, Sheh, Banerjee, PCIM 2019). EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* The driver output stage is modelled as a push-pull pair of switches between rail_p and rail_n.
+* The Kelvin source (ks) sits at the Zener node: V(rail_p,ks) = 22 - 4.3 = ~17.7 V, V(rail_n,ks) = -4.3 V.
+* DPT on the low-side; the high-side is held OFF from its own split supply. Plot V(g_pin,ks), V(gh_pin,ksh), V(d,ks).
+.include models.lib
+.param Vbus=600 IL=20 Lload=200u Rgon=2.2 Rgoff=1
+.param t1={Lload*IL/Vbus} toff=2u t2=1u
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 20u Rser=2m Lser=1n
+Lload bus sw {Lload}
+* ---- high side: held off (driver output tied to its negative rail)
+Viso_h rp_h rn_h 22
+Rz_h rp_h ksh 1k
+Dz_h rn_h ksh DZ43
+Cz_h ksh rn_h 1u
+Cp_h rp_h ksh 1u
+Rgh rn_h gh_pin 1
+Mh bus gh_pin ksh SIC1200
+Lsh ksh sw 1n
+* ---- low side (DUT): isolated 22 V, Zener split, push-pull output
+Viso rail_p rail_n 22
+Rz rail_p ks 1k
+Dz rail_n ks DZ43
+Cz ks rail_n 1u
+Cp rail_p ks 1u
+Vpwm pwm 0 PWL(0 0 10n 0 11n 5 {t1} 5 {t1+1n} 0 {t1+toff} 0 {t1+toff+1n} 5 {t1+toff+t2} 5 {t1+toff+t2+1n} 0)
+Sup rail_p outh pwm 0 SDRV
+Sdn outl rail_n 0 pwm SDRVN
+.model SDRV SW(Ron=1 Roff=1G Vt=2.5 Vh=0)
+.model SDRVN SW(Ron=0.5 Roff=1G Vt=-2.5 Vh=0)
+Rgon outh g {Rgon}
+Rgoff outl g {Rgoff}
+Lg g g_pin 5n
+Ml d g_pin ks SIC1200
+Ld sw d 10n
+* note: the power source of Ml returns to 0 through a small inductance; Kelvin source ks drives the gate
+Lsp ks 0 2n
+
+.meas TRAN VghPk MAX V(gh_pin,ksh) FROM={t1+toff} TO={t1+toff+300n}
+.meas TRAN VghMin MIN V(gh_pin,ksh) FROM={t1} TO={t1+300n}
+.meas TRAN Eon INTEG V(d,ks)*I(Ld) FROM={t1+toff} TO={t1+toff+300n}
+.tran 0 {t1+toff+t2+0.3u} 0 20p
+.options plotwinsize=0
+.end

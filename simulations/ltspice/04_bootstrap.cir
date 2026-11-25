@@ -1,0 +1,40 @@
+* 04_bootstrap.cir -- bootstrap supply of a half-bridge HVIC: charging, droop and high-side UVLO dropout
+* EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* Behavioural HVIC: HO follows V(hb,hs) when IN_H is high and V(hb,hs) > UVLO (with hysteresis), else 0.
+* Low-speed operation: high side ON for 4 ms, OFF 1 ms. Step Cboot 100n / 1u.
+* Plot V(hb,hs), V(gh_pin,sw), V(sw).
+.include models.lib
+.param Vbus=300 Vdd=12 Cboot=100n Rboot=4.7 Iqbs=150u Uvlo=8.5
+.step param Cboot list 100n 1u
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 100u
+Vdd vdd 0 {Vdd}
+Cdd vdd 0 10u
+* bootstrap path
+Rb vdd bd {Rboot}
+Db bd hb DHV
+Cb hb hs {Cboot}
+Iq hb hs {Iqbs}
+* PWM: high side on 4 ms / off 1 ms (with 1 us dead time)
+Vinh inh 0 PULSE(0 5 1u 10n 10n 3.999m 5m)
+Vinl inl 0 PULSE(0 5 4.001m 10n 10n 0.998m 5m)
+* behavioural UVLO latch: uv = 1 means "supply OK"
+Buv uvok 0 V=if(V(hb,hs) > {Uvlo} | (V(uvok) > 0.5 & V(hb,hs) > {Uvlo-0.5}), 1, 0)
+Cuv uvok 0 1p
+Rleak uvok 0 1G
+Bho ho hs V=if(V(inh) > 2.5 & V(uvok) > 0.5, V(hb,hs), 0)
+Blo lo 0 V=if(V(inl) > 2.5, V(vdd), 0)
+Rgh ho gh_pin 10
+Rgl lo gl_pin 10
+Mh bus gh_pin sw SI600
+Ml sw gl_pin 0 SI600
+* motor-like load: inductor to mid-point of the DC link
+Lm sw mid 5m
+Rm mid mid2 5
+Cm1 bus mid2 100u
+Cm2 mid2 0 100u
+Rhs hs sw 0.1
+
+.tran 0 15m 0 1u
+.end

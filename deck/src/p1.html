@@ -1,0 +1,246 @@
+<!-- ============================================================ PART 0: OPENING -->
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title" id="s-title">
+  <div class="tlogos"><img src="img/odtu_logo.svg" alt="METU"><img src="img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion · student-led module</div>
+    <div class="topic">Gate Drive Design<br>for Power Switches</div>
+    <div class="sub">From the Miller plateau to SiC/GaN drivers, protection, layout and debugging</div>
+    <div class="by">Mohammad Amirkhani</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>9 December 2026</span></div>
+  <aside class="notes"><p>30 s. One sentence on why: every converter in this course switches through a gate, and most field failures I have seen start at the gate. Everything you see is live: the waveforms are computed in the browser, and there is a design app at the end.</p></aside>
+</section>
+
+<section class="slide" data-min="0.5" data-title="References" data-section="Opening" id="s-refs">
+  <div class="sh"><div><div class="kicker">Sources first</div><h2>References used in this talk</h2></div><div class="tiny">Numbers in <span class="cite">[ ]</span> on each slide point here</div></div>
+  <ol class="refs">
+    <li>L. Balogh, <i>Fundamentals of MOSFET and IGBT Gate Driver Circuits</i>, TI SLUA618A, 2017 (rev. 2018).</li>
+    <li>Texas Instruments, <i>Estimating MOSFET Parameters from the Data Sheet</i>, Power Supply Design Seminar SEM1400, Topic 2, App. A (SLUP170).</li>
+    <li>Nexperia, <i>Power MOSFET gate driver fundamentals</i>, AN90059 rev. 1, Apr. 2025.</li>
+    <li>Texas Instruments, <i>IGBT &amp; SiC Gate Driver Fundamentals</i>, e-book SLYY169, 2021.</li>
+    <li>Wolfspeed, <i>Gate Driver Design for SiC Power Modules</i>, PRD-09301 rev. 1, May 2025.</li>
+    <li>Fuji Electric, <i>IGBT Module Application Manual</i>, Ch. 7 “Gate drive circuit design”, REH984b.</li>
+    <li>X. Zhang, G. Sheh, S. Banerjee, “Gate driving circuit design and gate driver power supply structure for SiC MOSFETs,” <i>PCIM Europe</i>, 2019.</li>
+    <li>M. Jebali Ben Ghorbal, M. W. Naouar, “A systematic design methodology for power MOSFET gate drivers,” <i>IEEE CISTEM</i>, 2022, doi:10.1109/CISTEM55808.2022.10044019.</li>
+    <li>M. Diallo, <i>Bootstrap Circuitry Selection for Half-Bridge Configurations</i>, TI SLUA887A, 2018 (rev. 2023).</li>
+    <li>Z. Zhang, F. Wang, L. M. Tolbert, B. J. Blalock, “Active gate driver for crosstalk suppression of SiC devices in a phase-leg configuration,” <i>IEEE TPEL</i>, vol. 29, no. 4, pp. 1986–1997, 2014.</li>
+    <li>S. Zhao, X. Zhao, Y. Wei, Y. Zhao, H. A. Mantooth, “A review of switching slew rate control for silicon carbide devices using active gate drivers,” <i>IEEE JESTPE</i>, 2021, doi:10.1109/JESTPE.2020.3008344.</li>
+    <li>J. Wang, H. S.-H. Chung, “Impact of parasitic elements on the spurious triggering pulse in synchronous buck converter,” <i>IEEE TPEL</i>, 2014.</li>
+    <li>A. Lidow, M. de Rooij, J. Strydom, D. Reusch, J. Glaser, <i>GaN Transistors for Efficient Power Conversion</i>, 3rd ed., Wiley, 2019.</li>
+    <li>A. Volke, M. Hornkamp, <i>IGBT Modules: Technologies, Driver and Application</i>, 2nd ed., Infineon, 2012.</li>
+    <li>B. J. Baliga, <i>Fundamentals of Power Semiconductor Devices</i>, 2nd ed., Springer, 2019.</li>
+    <li>Infineon (International Rectifier), <i>HV floating MOS-gate driver ICs</i>, AN-978.</li>
+    <li>GaN Systems (Infineon), <i>How to drive GaN enhancement-mode HEMT</i>, GN001.</li>
+    <li>IEC 60664-1:2020, <i>Insulation coordination for equipment within low-voltage supply systems</i>.</li>
+  </ol>
+  <aside class="notes"><p>Required by the instructor: references at the start. Show for a few seconds. [1]–[9] are the application notes the course gave us; [10]–[12] are the research papers behind the crosstalk and active-gate-driver slides.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="References (2/2)" data-section="Opening" id="s-refs2">
+  <div class="sh"><div><div class="kicker">Sources first · continued</div><h2>References used in this talk (2/2)</h2></div><div class="tiny">lecture notes, theses and web articles</div></div>
+  <ol class="refs" start="19">
+    <li>P. B. Green, L. Zheng, <i>Gate drive for power MOSFETs in switching applications</i>, Infineon application note, v1.0, Apr. 2022.</li>
+    <li>W. Zhang, <i>Gate Driver Design – from Basics to Details</i>, Texas Instruments seminar.</li>
+    <li>D. Chen, <i>How to Design Gate Drive Circuits and Turn-Off Control for Diodes’ SiC MOSFETs</i>, Diodes Inc. AN1201 rev. 2, July 2026.</li>
+    <li>Fuji Electric, <i>IGBT Module Application Manual</i>, Ch. 7 “Gate drive circuit design”, REH984e (English ed.).</li>
+    <li>A. Das, <i>Gate driver circuits</i>, lecture notes, Dept. of Electrical Engineering, IIT Delhi.</li>
+    <li>N. Rameshbabu, <i>Design of Gate Drive Circuit for IGBT with Short Circuit Protection</i>, M.Tech thesis, IIT Madras, 2013.</li>
+    <li>A. Kumar, R. K. Mandal, R. Raushan, P. Gauri, “Design and analysis of the gate driver circuit for power semiconductor switches,” IEEE conference, 2020.</li>
+    <li>S. Sathyan, <i>Gate drive design</i>, lecture slides, NIT Tiruchirappalli (via SlideShare).</li>
+    <li>M. Sufyan, “Gate driver design for modern power electronics,” <i>Wevolver</i>, Apr. 2026.</li>
+    <li>Monolithic Power Systems, “Introduction to gate drivers,” <i>MPScholar – isolated gate drivers</i>.</li>
+  </ol>
+  <aside class="notes"><p>Show for two seconds. [19]–[28] were added after the first draft: they supply the driver-architecture comparison, the SiC C<sub>rss</sub>/C<sub>iss</sub> data, the dead-time test and the IGBT short-circuit thesis.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="Further reading: videos" data-section="Opening" id="s-videos">
+  <div class="sh"><div><div class="kicker">For later · not presented</div><h2>Further reading: video library and short notes</h2></div></div>
+  <div class="body" style="grid-template-columns:3fr 2fr">
+    <div class="card"><h3>▶ Video library (course list)</h3><div id="videoList" class="small" style="columns:3;column-gap:24px"></div></div>
+    <div class="card"><h3>Short application notes</h3>
+      <ul class="small">
+        <li><a href="https://www.ti.com/lit/pdf/slua618" target="_blank">TI SLUA618: the “gate-drive bible”</a> [1]</li>
+        <li><a href="https://www.ti.com/lit/pdf/slua887" target="_blank">TI SLUA887: bootstrap selection</a> [9]</li>
+        <li><a href="https://www.ti.com/lit/pdf/slyy169" target="_blank">TI SLYY169: IGBT &amp; SiC driver e-book</a> [4]</li>
+        <li><a href="https://www.wolfspeed.com/" target="_blank">Wolfspeed PRD-09301: SiC module drivers</a> [5]</li>
+        <li><a href="https://www.nexperia.com/" target="_blank">Nexperia AN90059: discrete drivers</a> [3]</li>
+        <li><a href="https://www.wevolver.com/article/gate-driver-design-for-modern-power-electronics" target="_blank">Wevolver: gate drivers for SiC/GaN</a> [27]</li>
+        <li><a href="https://www.monolithicpower.com/en/learning/mpscholar/isolation-solutions/isolated-gate-drivers/introduction-to-gate-drivers" target="_blank">MPS MPScholar: introduction to gate drivers</a> [28]</li>
+        <li><a href="https://www.slideshare.net/slideshow/gate-drive-designpptx/257682781" target="_blank">NIT Trichy slides: gate drive design</a> [26]</li>
+      </ul>
+      <p class="tiny" style="margin-top:14px">All links open in a new tab. The deck, the design app and the LTspice files are in the GitHub repository (link on the last slide).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Show for 3 seconds: “links for later”. Not presented.</p></aside>
+</section>
+
+<section class="slide" data-min="0.5" data-title="Learning objectives" data-section="Opening" id="s-obj">
+  <div class="sh"><div><div class="kicker">This talk</div><h2>Learning objectives and roadmap</h2></div></div>
+  <div class="body cols2">
+    <div><p class="lead">After 50 minutes you should be able to:</p>
+      <ol>
+        <li>Explain the four intervals of turn-on/turn-off and <b>why the Miller plateau is flat</b>.</li>
+        <li>Pick a driver type and size R<sub>G</sub>, bootstrap and bias supply <b>with numbers</b>.</li>
+        <li>Predict what L<sub>G</sub>, L<sub>S</sub> and C<sub>GD</sub> do to your waveforms.</li>
+        <li>Use Miller clamp, DESAT, UVLO and soft turn-off correctly.</li>
+        <li><b>Debug</b> a misbehaving gate from scope traces.</li>
+        <li>Lay out a gate loop, and drive SiC and GaN safely.</li>
+      </ol></div>
+    <div class="card"><h3>Roadmap (≈ 49 min)</h3>
+      <table>
+        <tr><td>① Switching physics &amp; Miller plateau</td><td class="tiny">11 min</td></tr>
+        <tr><td>② Driver fundamentals, types, parasitics</td><td class="tiny">11 min</td></tr>
+        <tr><td>③ Design flow &amp; component selection</td><td class="tiny">5 min</td></tr>
+        <tr><td>④ Protection &amp; intelligent drivers</td><td class="tiny">4 min</td></tr>
+        <tr><td>⑤ Debugging clinic</td><td class="tiny">6.5 min</td></tr>
+        <tr><td>⑥ PCB layout</td><td class="tiny">3 min</td></tr>
+        <tr><td>⑦ SiC, GaN &amp; isolated bias supply</td><td class="tiny">4.5 min</td></tr>
+        <tr><td>⑧ Thermal, simulation, design app, quiz</td><td class="tiny">4 min</td></tr>
+      </table>
+      <p class="tiny" style="margin-top:8px"><span class="tag spice">▶ LTspice</span> live simulation · <span class="tag app">▶ App</span> design tool · <span class="tag lab">▶ Lab</span> measurement</p>
+    </div>
+  </div>
+  <aside class="notes"><p>30 s. Point at debugging: Ilker Hoca’s favourite part, so it gets the most time.</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Why the gate drive matters" data-section="① Switching physics" id="s-why">
+  <div class="sh"><div><div class="kicker">Motivation</div><h2>One resistor sets the loss–EMI trade-off</h2></div><div class="tiny">computed live: 400 V, 10 A, clamped inductive load</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="whyPlot" style="height:640px"></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h3>Sweep of the gate resistance</h3><p class="small">Every point is a full transient simulation of the switching cell (next slides). Small R<sub>G</sub>: low switching energy, but high dv/dt and overshoot → EMI, crosstalk, ringing. Large R<sub>G</sub>: quiet but hot.</p></div>
+      <div class="card step" data-s="1"><h3>The driver’s job</h3><p class="small">Move charge Q<sub>G</sub> in and out of the gate <b>fast where it matters</b> (the plateau), <b>stay off when told</b> (dv/dt from the other switch), and <b>survive faults</b>. The rest of the talk is these three sentences.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1 min. Wait for the sweep to draw (~1 s). Read the curves: E<sub>sw</sub> falls with smaller R<sub>G</sub> while dv/dt and V<sub>DS</sub> peak rise. Click: the three jobs.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="MOSFET capacitances" data-section="① Switching physics" id="s-caps">
+  <div class="sh"><div><div class="kicker">The device the driver sees</div><h2>Three nonlinear capacitors and a channel</h2></div><div class="cite">[1], [2]</div></div>
+  <div class="body cols2">
+    <div class="card" style="display:flex;flex-direction:column">
+      <svg class="sch" viewBox="0 0 640 420" style="height:330px">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <!-- MOSFET body -->
+        <line class="w" x1="300" y1="140" x2="300" y2="280"/><line class="w" x1="320" y1="130" x2="320" y2="160"/><line class="w" x1="320" y1="195" x2="320" y2="225"/><line class="w" x1="320" y1="260" x2="320" y2="290"/>
+        <path class="w" d="M320 145 H390 V60 M320 275 H390 V360 M320 210 H390 V275"/>
+        <path class="w" d="M220 210 H300"/><text x="150" y="215" class="lbl">G</text><text x="400" y="56" class="lbl">D</text><text x="400" y="380" class="lbl">S</text>
+        <circle cx="390" cy="60" r="4" fill="currentColor"/><circle cx="390" cy="360" r="4" fill="currentColor"/>
+        <!-- Rg,int -->
+        <rect x="170" y="200" width="44" height="20" fill="none" class="w"/><text x="168" y="190" style="font-size:15px">R<tspan dy="4" font-size="11">G,I</tspan></text><path class="w" d="M155 210 H170"/>
+        <!-- Cgd -->
+        <path class="wg" d="M250 210 V110 H265 M275 110 H390"/><line class="wg" x1="265" y1="95" x2="265" y2="125"/><line class="wg" x1="275" y1="95" x2="275" y2="125"/><text x="238" y="88" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">GD</tspan></text>
+        <!-- Cgs -->
+        <path class="wg" d="M250 210 V300 M250 312 V360 H390"/><line class="wg" x1="235" y1="300" x2="265" y2="300"/><line class="wg" x1="235" y1="312" x2="265" y2="312"/><text x="198" y="312" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">GS</tspan></text>
+        <!-- Cds -->
+        <path class="wg" d="M390 60 H500 V200 M500 212 V360 H390"/><line class="wg" x1="485" y1="200" x2="515" y2="200"/><line class="wg" x1="485" y1="212" x2="515" y2="212"/><text x="525" y="212" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">DS</tspan></text>
+        <text x="560" y="300" style="font-size:15px">i<tspan dy="4" font-size="11">ch</tspan> = K(v<tspan dy="4" font-size="11">GS</tspan><tspan dy="-4">−V</tspan><tspan dy="4" font-size="11">TH</tspan><tspan dy="-4">)²</tspan></text>
+      </svg>
+      <table class="small" style="margin-top:6px">
+        <tr><th>Datasheet</th><th>Circuit element</th></tr>
+        <tr><td>C<sub>iss</sub> = C<sub>GS</sub>+C<sub>GD</sub></td><td>C<sub>GS</sub> = C<sub>iss</sub> − C<sub>rss</sub></td></tr>
+        <tr><td>C<sub>rss</sub> = C<sub>GD</sub></td><td>C<sub>GD</sub> = C<sub>rss</sub> (strongly V<sub>DS</sub>-dependent)</td></tr>
+        <tr><td>C<sub>oss</sub> = C<sub>DS</sub>+C<sub>GD</sub></td><td>C<sub>DS</sub> = C<sub>oss</sub> − C<sub>rss</sub></td></tr>
+      </table>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card plotbox" id="capPlot" style="height:420px"></div>
+      <div class="card step" data-s="1"><p class="small"><b>Key point:</b> C<sub>GD</sub> falls by ~40× between 0 V and 400 V. The driver feels a <b>huge</b> capacitor exactly while v<sub>DS</sub> is low — that is the end of the plateau. Datasheet worked example [2]: IRFP450, C<sub>GS</sub> = 2600 − 340 = 2260 pF, R<sub>G,I</sub> ≈ 1.6 Ω (impedance bridge).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. The model used in all simulations: these three capacitors, a square-law channel, and R<sub>G,I</sub>. Log plot of the capacitances vs V<sub>DS</sub>. Mention the slup170 method to get V<sub>TH</sub> and K from the transfer curve.</p></aside>
+</section>
+
+<section class="slide" data-min="3" data-title="Turn-on, step by step" data-section="① Switching physics" id="s-ton" data-steps="5">
+  <div class="sh"><div><div class="kicker">★ Turn-on of a clamped inductive load</div><h2>Four intervals of turn-on</h2></div><div><span class="tag spice">▶ LTspice 01_dpt_miller.cir</span><span class="cite">[1]</span></div></div>
+  <div class="body" style="grid-template-columns:1.55fr 1fr">
+    <div class="card plotbox" id="tonPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card tight">
+        <svg class="sch" viewBox="0 0 420 250" style="height:220px" id="tonSch">
+          <path class="w" d="M40 30 H330 V60"/><text x="20" y="25" class="lbl">V<tspan dy="5" font-size="12">bus</tspan></text>
+          <!-- inductor + diode -->
+          <path class="w" d="M330 60 c15 0 15 12 0 12 c15 0 15 12 0 12 c15 0 15 12 0 12 V130"/><text x="350" y="100">L<tspan dy="5" font-size="12">load</tspan> I<tspan dy="5" font-size="12">L</tspan></text>
+          <path class="w" d="M260 30 V70 M260 100 V130 H330"/><path d="M248 70 H272 L260 100 Z" fill="none" class="w"/><line class="w" x1="248" y1="70" x2="272" y2="70"/><text x="210" y="90">D</text>
+          <!-- switch -->
+          <path class="w" d="M330 130 V160 M300 160 V210 M310 150 V220 M310 160 H330 M310 210 H330 V240 H40 M330 160 V160"/>
+          <path class="w" d="M220 185 H300"/><rect x="170" y="176" width="40" height="18" class="w" fill="none"/><text x="165" y="170">R<tspan dy="5" font-size="12">G</tspan></text><path class="w" d="M120 185 H170"/><text x="60" y="190">drv</text>
+          <path id="pathDiode" class="wp flow" d="M330 72 V60 H260 V100 V130 H330" style="opacity:0"/>
+          <path id="pathSwitch" class="wp flow" d="M330 60 V160 H330 V240" style="opacity:0"/>
+          <path id="pathGate" class="wg flow" d="M120 185 H300" style="opacity:0"/>
+        </svg>
+      </div>
+      <div class="card tight step" data-s="1" data-until="1"><span class="badge">1</span><b>Delay t₀–t₁:</b> <span class="small">v<sub>GS</sub> rises to V<sub>TH</sub> through R<sub>G</sub>C<sub>iss</sub>. Nothing happens in the power stage.</span></div>
+      <div class="card tight step" data-s="2" data-until="2"><span class="badge">2</span><b>Current rise t₁–t₂:</b> <span class="small">channel takes I<sub>L</sub> from the diode; v<sub>DS</sub> stays at V<sub>bus</sub> (minus L·di/dt dip).</span></div>
+      <div class="card tight step" data-s="3" data-until="3"><span class="badge">3</span><b>Miller plateau t₂–t₃:</b> <span class="small">diode off, v<sub>DS</sub> falls. All gate current goes into C<sub>GD</sub>; v<sub>GS</sub> is stuck at V<sub>pl</sub>.</span></div>
+      <div class="card tight step" data-s="4" data-until="4"><span class="badge">4</span><b>Overdrive t₃–t₄:</b> <span class="small">v<sub>GS</sub> → V<sub>on</sub>, R<sub>DS(on)</sub> drops. Losses here are conduction, not switching.</span></div>
+      <div class="card tight step" data-s="5"><b>Switching loss lives in intervals 2 and 3</b> <span class="small">(v·i overlap, shaded). The driver only has to be strong <i>there</i>.</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>3 min. Click through the four intervals; the plot shades each interval and the schematic shows where the current flows (red = power, blue = gate). Point at the small V<sub>DS</sub> dip in interval 2: L<sub>loop</sub>·di/dt. Point at the current overshoot at the start of interval 3: it is the C<sub>oss</sub> discharge plus any diode recovery.</p></aside>
+</section>
+
+<section class="slide" data-min="2" data-title="Why the plateau is flat" data-section="① Switching physics" id="s-plateau">
+  <div class="sh"><div><div class="kicker">★ The Miller plateau</div><h2>Why v<sub>GS</sub> stops rising</h2></div><div class="cite">[1], [2], [8]</div></div>
+  <div class="body cols2">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><p class="small">In interval 3 the channel must carry exactly I<sub>L</sub> (the diode is off), so v<sub>GS</sub> is pinned by the transfer curve:</p>
+        <div class="eq block">I<sub>L</sub> = K(V<sub>pl</sub> − V<sub>TH</sub>)² &nbsp;⇒&nbsp; V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K)</div>
+        <p class="small step" data-s="1">With v<sub>GS</sub> constant, C<sub>GS</sub> takes no current: the whole gate current discharges C<sub>GD</sub>:</p>
+        <div class="eq block step" data-s="1">I<sub>G</sub> = (V<sub>on</sub> − V<sub>pl</sub>) / R<sub>G,tot</sub> &nbsp;&nbsp; dv<sub>DS</sub>/dt = −I<sub>G</sub>/C<sub>GD</sub>(v<sub>DS</sub>)</div>
+        <p class="small step" data-s="2">Plateau duration = Q<sub>GD</sub>/I<sub>G</sub>. Turn-off is the mirror: I<sub>G</sub> = (V<sub>pl</sub> − V<sub>off</sub>)/R<sub>G,tot</sub> — <b>smaller</b>, because V<sub>pl</sub> is close to zero. Hence turn-off is slower unless R<sub>off</sub> &lt; R<sub>on</sub> or V<sub>off</sub> &lt; 0.</p>
+      </div>
+      <div class="card step" data-s="3"><h3>Numbers from the live model</h3><div class="readout" id="plRead"></div>
+        <p class="tiny">Model: V<sub>TH</sub> = 3.5 V, K = 4 A/V², I<sub>L</sub> = 10 A, R<sub>G,tot</sub> = 13.5 Ω, V<sub>on</sub> = 12 V. The simulated plateau is slightly above the static value because of the C<sub>oss</sub> discharge current and the L<sub>S</sub> drop.</p></div>
+    </div>
+    <div class="card plotbox" id="qgPlot" style="height:690px"></div>
+  </div>
+  <aside class="notes"><p>2 min. Right: gate-charge curve v<sub>GS</sub>(Q<sub>G</sub>) obtained by integrating the simulated gate current — the same curve as the datasheet’s “Gate charge characteristic”. The flat part is Q<sub>GD</sub>. Ask the class: what happens to the plateau when I<sub>L</sub> doubles? (It moves up by √2 × the overdrive.)</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="Turn-off and gate bias" data-section="① Switching physics" id="s-toff">
+  <div class="sh"><div><div class="kicker">The mirror image</div><h2>Turn-off: why a negative bias helps</h2></div><div class="cite">[1], [4], [7]</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="toffPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="btnrow" id="toffBtns"><button class="btn on" data-v="0">V<sub>off</sub> = 0 V</button><button class="btn" data-v="-3">−3 V</button><button class="btn" data-v="-5">−5 V</button></div>
+        <div class="readout" id="toffRead" style="grid-template-columns:1fr 1fr;margin-top:12px"></div></div>
+      <div class="card"><ul class="small">
+        <li>Same four intervals, in reverse: delay → plateau (v<sub>DS</sub> rises) → current fall → off.</li>
+        <li>Plateau current = (V<sub>pl</sub> − V<sub>off</sub>)/R<sub>off</sub>: a −5 V rail roughly <b>doubles</b> it.</li>
+        <li>The current fall produces V<sub>DS</sub> overshoot = L<sub>loop</sub>·di/dt.</li>
+        <li>A negative rail also gives margin against dv/dt-induced turn-on (crosstalk slide) — essential for SiC and IGBTs [4], [7].</li>
+      </ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Click the three buttons. E<sub>off</sub> drops markedly, peak V<sub>DS</sub> rises slightly. Trade-off: faster turn-off = more overshoot.</p></aside>
+</section>
+
+<section class="slide" data-min="1.5" data-title="Switching playground" data-section="① Switching physics" id="s-play">
+  <div class="sh"><div><div class="kicker">Try it</div><h2>Switching playground: change one thing at a time</h2></div><div><span class="tag spice">▶ LTspice 01_dpt_miller.cir</span></div></div>
+  <div class="body" style="grid-template-columns:2fr 1fr">
+    <div class="card plotbox" id="playPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="ctrl" id="playCtl"></div></div>
+      <div class="card"><div class="readout" id="playRead" style="grid-template-columns:1fr 1fr"></div></div>
+      <div class="card tight small">Ask the class before moving a slider: <i>“what will L<sub>S</sub> = 8 nH do to E<sub>on</sub>?”</i></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Two demos only: (1) L<sub>S</sub> 0 → 8 nH: turn-on slows, E<sub>on</sub> roughly doubles (negative feedback). (2) R<sub>G</sub> → 1 Ω with L<sub>G</sub> = 40 nH: gate rings. Leave the rest for Q&amp;A.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="IGBT differences (optional)" data-section="① Switching physics" id="s-igbt">
+  <div class="sh"><div><div class="kicker">Optional · skip if behind</div><h2>IGBTs: same gate, different tail</h2></div><div class="cite">[6], [13], [4]</div></div>
+  <div class="body cols2">
+    <div class="card"><ul class="small">
+      <li>MOS gate → same four intervals and a Miller plateau (typ. 9–11 V for modules).</li>
+      <li>Recommended drive [6]: <b>+15 V ±10 %</b> on, <b>−5 … −15 V</b> off. Less than +13.5 V raises V<sub>CE(sat)</sub> and short-circuit current behaviour changes.</li>
+      <li>Turn-off ends with a <b>tail current</b> (minority carriers) that the gate cannot remove → E<sub>off</sub> is set by the device, not the driver.</li>
+      <li>Short-circuit withstand ≈ <b>10 µs</b> → DESAT protection works comfortably (DESAT slide).</li>
+      <li>Large modules: separate R<sub>G,on</sub>/R<sub>G,off</sub>, C<sub>GE</sub> across the gate, active clamping with TVS chain.</li>
+    </ul></div>
+    <div class="card plotbox" id="igbtPlot" style="height:640px"></div>
+  </div>
+  <aside class="notes"><p>Only if time allows. The plot is a qualitative sketch (tail current exponential), not the MOSFET model.</p></aside>
+</section>

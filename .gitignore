@@ -1,0 +1,6 @@
+*.raw
+*.log
+*.net
+*.asc.bak
+*.op.raw
+.DS_Store

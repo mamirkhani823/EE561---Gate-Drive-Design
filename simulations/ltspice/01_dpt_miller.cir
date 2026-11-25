@@ -1,0 +1,37 @@
+* 01_dpt_miller.cir -- Double-pulse test of a low-side MOSFET: Miller plateau, Eon/Eoff
+* EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* Open in LTspice (File > Open, file type *.cir), Run. Plot V(g_die)? -> the die gate is internal to VDMOS:
+*   plot V(gp,s) (gate pin to source pin), V(d,s), I(Ld)
+* Pulse 1 (0 .. t1) builds the inductor current IL = Vbus*t1/Lload; turn-OFF at t1, turn-ON at t1+toff.
+.include models.lib
+.param Vbus=400 IL=10 Lload=200u Von=12 Voff=0 Rgon=10 Rgoff=5 Rdrv=2 Lgate=10n Lsrc=2n Lloop=15n
+.param t1={Lload*IL/Vbus} toff=2u t2=1u
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 20u Rser=2m Lser=1n
+* free-wheeling: upper MOSFET held off (gate shorted to its source) -> its body diode carries IL
+Lload bus sw {Lload}
+Mhs bus ghs sw SI600
+Rghs ghs sw 10
+Ldrain sw d {Lloop}
+* device under test
+Mdut d gp s SI600
+Ls s 0 {Lsrc}
+* gate driver: ideal source + output resistance, separate on/off paths (steering Schottkys)
+Vg drv0 0 PWL(0 {Voff} 10n {Voff} 11n {Von} {t1} {Von} {t1+1n} {Voff} {t1+toff} {Voff} {t1+toff+1n} {Von} {t1+toff+t2} {Von} {t1+toff+t2+1n} {Voff})
+Rdrv drv0 drv {Rdrv}
+Rgon drv a {Rgon}
+Don a g DSCH
+Rgoff g b {Rgoff}
+Doff b drv DSCH
+Lg g gp {Lgate}
+* the gate driver is referenced to ground (0), i.e. AFTER Lsrc: Lsrc is common-source inductance.
+* For a Kelvin connection, change the reference of Vg from 0 to node s.
+
+.meas TRAN Eoff INTEG V(d,s)*I(Ldrain) FROM={t1} TO={t1+400n}
+.meas TRAN Eon  INTEG V(d,s)*I(Ldrain) FROM={t1+toff} TO={t1+toff+400n}
+.meas TRAN VdsPk MAX V(d,s) FROM={t1} TO={t1+400n}
+.meas TRAN Iturnoff FIND I(Ldrain) AT={t1}
+.tran 0 {t1+toff+t2+0.5u} 0 50p
+.options plotwinsize=0
+.end

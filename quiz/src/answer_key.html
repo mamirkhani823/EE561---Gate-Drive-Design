@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>EE561 Quiz — Answer Key (Gate Drive Design)</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+body { font-family: "Segoe UI", system-ui, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #111; max-width: 180mm; margin: auto; }
+h1 { font-size: 18pt; border-bottom: 3px solid #c8102e; padding-bottom: 4px; margin-bottom: 4px; }
+h2 { font-size: 13pt; color: #1f4e9c; margin-top: 16px; margin-bottom: 4px; }
+.meta { color: #555; font-size: 10pt; margin-bottom: 10px; }
+.box { border: 1px solid #bbb; border-radius: 6px; padding: 6px 10px; margin: 6px 0; background: #fafafa; }
+.ans { border-left: 4px solid #1d8a4e; padding: 4px 10px; background: #f3faf6; margin: 6px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; } th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; } th { background: #eee; }
+.space { height: 120px; border: 1px dashed #ccc; border-radius: 6px; margin: 6px 0 12px; }
+.pts { float: right; font-weight: 700; color: #c8102e; }
+code { font-family: Consolas, monospace; background: #f1f1f1; padding: 0 3px; }
+.small { font-size: 9.5pt; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">EE561 Quiz — Answer Key (Gate Drive Design)</h1>
+</header>
+<div class="meta">
+Module owner: Mohammad Amirkhani · numbers reproduced with the deck’s
+GDSim model and checked by hand
+</div>
+<h2 id="q1">Q1</h2>
+<ol type="a">
+<li><p>V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K) = 3 +
+√(15/3) = <strong>5.24 V</strong>. (3)</p></li>
+<li><p>I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = 15 nC / 20 ns =
+0.75 A; R<sub>G,tot</sub> = (15 − 5.24)/0.75 = 13.0 Ω; R<sub>G,ext</sub>
+= 13.0 − R<sub>OH</sub> − R<sub>G,int</sub> = 13.0 − 2 − 2 = 9.0 Ω →
+<strong>9.1 Ω</strong>. Average dv/dt = 400 V/20 ns = <strong>20
+V/ns</strong>. (5)</p></li>
+<li><p>I<sub>G,off</sub> = (V<sub>pl</sub> − 0)/(9.1 + 1 + 2) =
+5.24/12.1 = 0.433 A → t<sub>pl,off</sub> = 15 nC/0.433 A ≈ <strong>34.7
+ns</strong> (slower because V<sub>pl</sub> − V<sub>off</sub> ≪
+V<sub>on</sub> − V<sub>pl</sub>). For 20 ns: R<sub>tot</sub> = 5.24/0.75
+= 6.98 Ω → R<sub>G,off,ext</sub> = 6.98 − 3 = 3.98 → <strong>3.9
+Ω</strong> (with a steering diode or split output). (5)</p></li>
+<li><p>R<sub>crit</sub> = 2√(L<sub>G</sub>/C<sub>iss</sub>) = 2√(20
+nH/1.8 nF) = 6.67 Ω. Turn-off R<sub>tot</sub> = 3.9 + 1 + 2 = 6.9 Ω → ζ
+≈ 1.03: <strong>just adequately damped</strong>; turn-on ζ ≈ 1.97. Any
+shorter layout improves margin. (3)</p></li>
+</ol>
+<h2 id="q2">Q2</h2>
+<p>During the plateau the diode is off, so the channel must carry
+exactly I<sub>L</sub>; the transfer characteristic pins v<sub>GS</sub> =
+V<sub>TH</sub> + √(I<sub>L</sub>/K). With v<sub>GS</sub> constant,
+C<sub>GS</sub> takes no current and all of I<sub>G</sub> discharges
+C<sub>GD</sub> (v<sub>DS</sub> falls at I<sub>G</sub>/C<sub>GD</sub>).
+(4) (i) Level rises: overdrive × √2 (5.24 → 6.16 V in Q1); duration
+rises a little because I<sub>G</sub> = (V<sub>on</sub>−V<sub>pl</sub>)/R
+falls. (3) (ii) Level unchanged; duration ≈ doubles (I<sub>G</sub>
+halves). (2) (iii) L<sub>S</sub>·di/dt opposes the driver during current
+rise → v<sub>GS</sub> rises more slowly, current-rise interval
+lengthens; during the plateau di/dt ≈ 0 so the level is the same, but
+E<sub>on</sub> increases. (3)</p>
+<h2 id="q3">Q3</h2>
+<p>L<sub>S</sub> appears in the gate loop: V<sub>drv</sub> =
+i<sub>G</sub>R + L<sub>G</sub>di<sub>G</sub>/dt + v<sub>GS</sub> +
+L<sub>S</sub>(di<sub>D</sub>/dt + di<sub>G</sub>/dt). During current
+rise L<sub>S</sub>di<sub>D</sub>/dt subtracts from the drive → slower
+di/dt and dv/dt, longer v·i overlap. Model result: E<sub>on</sub> 41 →
+<strong>≈ 64 µJ (+55 %)</strong>, turn-on dv/dt 33 → <strong>≈ 24
+V/ns</strong>, E<sub>off</sub> 17 → ≈ 35 µJ, v<sub>DS</sub> peak 463 →
+<strong>≈ 493 V</strong> (L<sub>S</sub> is also part of the power loop).
+Full marks for correct directions, a magnitude estimate of tens of %,
+and the gate-loop argument. (10)</p>
+<h2 id="q4-any-five-12-pts">Q4 (any five, 12 pts)</h2>
+<ol type="1">
+<li><strong>IR2110 offset 500 V &lt; 800 V</strong> → isolated driver
+(reinforced, ≥ 1.2 kV working).</li>
+<li><strong>CMTI ≈ 50 V/ns</strong> too low for SiC edges → CMTI ≥ 100
+V/ns.</li>
+<li><strong>+12 V on</strong>: SiC R<sub>DS(on)</sub> still high,
+near-linear operation → +15…+18 V per datasheet.</li>
+<li><strong>0 V off with V<sub>TH,min</sub> 1.8 V</strong> →
+crosstalk/shoot-through → −3…−5 V and/or Miller clamp.</li>
+<li><strong>UVLO 8.6 V</strong> allows driving SiC in its resistive
+region → UVLO ≥ 12–15 V.</li>
+<li><strong>R<sub>G,ext</sub> = 0 Ω with 8 cm loop (≈ 60–80 nH)</strong>
+→ ζ ≪ 1, gate ringing beyond −8/+19 V → driver at the device,
+R<sub>G</sub> from dv/dt and damping, gate/return pair on adjacent
+layers.</li>
+<li><strong>Return through power ground / no Kelvin</strong> →
+common-source inductance → Kelvin-source (TO-247-4) and separate
+return.</li>
+<li><strong>Electrolytic DC link 10 cm away</strong> → large commutation
+loop, overshoot → film + ceramic decoupling directly across the
+leg.</li>
+<li><strong>No short-circuit protection</strong> with 2–3 µs withstand →
+DESAT (short blanking) or shunt OCP, soft turn-off.</li>
+<li><strong>Bootstrap at 800 V with SiC</strong> → isolated bipolar bias
+supply with low C<sub>iso</sub>.</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Gate Drive Design — One-page cheat sheet</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+body { font-family: "Segoe UI", system-ui, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #111; max-width: 180mm; margin: auto; }
+h1 { font-size: 18pt; border-bottom: 3px solid #c8102e; padding-bottom: 4px; margin-bottom: 4px; }
+h2 { font-size: 13pt; color: #1f4e9c; margin-top: 16px; margin-bottom: 4px; }
+.meta { color: #555; font-size: 10pt; margin-bottom: 10px; }
+.box { border: 1px solid #bbb; border-radius: 6px; padding: 6px 10px; margin: 6px 0; background: #fafafa; }
+.ans { border-left: 4px solid #1d8a4e; padding: 4px 10px; background: #f3faf6; margin: 6px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; } th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; } th { background: #eee; }
+.space { height: 120px; border: 1px dashed #ccc; border-radius: 6px; margin: 6px 0 12px; }
+.pts { float: right; font-weight: 700; color: #c8102e; }
+code { font-family: Consolas, monospace; background: #f1f1f1; padding: 0 3px; }
+.small { font-size: 9.5pt; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Gate Drive Design — One-page cheat sheet</h1>
+</header>
+<div class="small">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Formula / rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Datasheet → circuit</td>
+<td>C<sub>GS</sub> = C<sub>iss</sub> − C<sub>rss</sub>, C<sub>GD</sub> =
+C<sub>rss</sub>, C<sub>DS</sub> = C<sub>oss</sub> − C<sub>rss</sub></td>
+</tr>
+<tr class="even">
+<td>Plateau</td>
+<td>V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K);
+I<sub>G,on</sub> = (V<sub>on</sub> − V<sub>pl</sub>)/R<sub>tot</sub>;
+I<sub>G,off</sub> = (V<sub>pl</sub> −
+V<sub>off</sub>)/R<sub>tot</sub></td>
+</tr>
+<tr class="odd">
+<td>Edge</td>
+<td>dv/dt = I<sub>G</sub>/C<sub>GD</sub>; t<sub>pl</sub> =
+Q<sub>GD</sub>/I<sub>G</sub>; R<sub>tot</sub> = R<sub>drv</sub> +
+R<sub>G,ext</sub> + R<sub>G,int</sub></td>
+</tr>
+<tr class="even">
+<td>Switching energy</td>
+<td>E ≈ ½ V I (t<sub>ri</sub> + t<sub>fv</sub>) per edge (hard
+switching)</td>
+</tr>
+<tr class="odd">
+<td>Gate power</td>
+<td>P<sub>G</sub> = Q<sub>G</sub> ΔV f<sub>sw</sub>, split by resistance
+ratio between driver, R<sub>ext</sub>, R<sub>G,int</sub></td>
+</tr>
+<tr class="even">
+<td>Peak current</td>
+<td>I<sub>pk</sub> = (V<sub>on</sub> −
+V<sub>off</sub>)/R<sub>tot</sub></td>
+</tr>
+<tr class="odd">
+<td>Gate-loop damping</td>
+<td>R<sub>crit</sub> = 2√(L<sub>G</sub>/C<sub>iss</sub>); ζ =
+R<sub>tot</sub>/R<sub>crit</sub> ≥ 0.5–1</td>
+</tr>
+<tr class="even">
+<td>Common-source L</td>
+<td>v<sub>LS</sub> = L<sub>S</sub> di<sub>D</sub>/dt opposes the drive →
+use Kelvin source</td>
+</tr>
+<tr class="odd">
+<td>Crosstalk</td>
+<td>ΔV<sub>GS</sub> ≈ R<sub>off</sub>C<sub>GD</sub>dv/dt (1 −
+e<sup>−t<sub>r</sub>/τ</sup>), τ = R(C<sub>GS</sub>+C<sub>GD</sub>);
+bound V<sub>DS</sub>C<sub>GD</sub>/C<sub>iss</sub></td>
+</tr>
+<tr class="even">
+<td>No dv/dt turn-on below</td>
+<td>V<sub>DS</sub> &lt;
+V<sub>TH</sub>(C<sub>GS</sub>+C<sub>GD</sub>)/C<sub>GD</sub></td>
+</tr>
+<tr class="odd">
+<td>Bootstrap</td>
+<td>C<sub>boot</sub> ≥ (Q<sub>G</sub> + Q<sub>LS</sub> +
+(I<sub>QBS</sub>+I<sub>lk</sub>)D/f)/(V<sub>DD</sub> − V<sub>F</sub> −
+V<sub>UVLO</sub> − margin); ≥ 10 C<sub>G</sub></td>
+</tr>
+<tr class="even">
+<td>Driver bypass</td>
+<td>C<sub>DD</sub> ≥ Q<sub>G</sub>/ΔV<sub>ripple</sub>, use ≥ 10×</td>
+</tr>
+<tr class="odd">
+<td>DESAT</td>
+<td>t<sub>det</sub> = t<sub>blank</sub> +
+C<sub>blk</sub>(V<sub>DESAT</sub> − V<sub>on</sub>)/I<sub>chg</sub> +
+t<sub>filter</sub> &lt; t<sub>sc</sub> (IGBT ≈ 10 µs, SiC ≈ 2–3 µs)</td>
+</tr>
+<tr class="even">
+<td>Isolated bias</td>
+<td>P ≥ 2(Q<sub>G</sub>ΔV f + I<sub>Q</sub>ΔV); i<sub>CM</sub> =
+C<sub>iso</sub> dv/dt; CMTI ≥ 2 × dv/dt</td>
+</tr>
+<tr class="odd">
+<td>Probe ring</td>
+<td>f = 1/(2π√(L<sub>lead</sub>C<sub>probe</sub>)), L ≈ 1 nH/mm</td>
+</tr>
+<tr class="even">
+<td>Gate windows</td>
+<td>Si 10–12/0 V · IGBT +15/−8 V · SiC +15…18/−3…−5 V · GaN +5…6/0…−3 V
+(abs. max ≈ +7 V)</td>
+</tr>
+<tr class="odd">
+<td>V<sub>TH</sub>(T)</td>
+<td>≈ −5…−7 mV/K (Si)</td>
+</tr>
+<tr class="even">
+<td>Creepage (PD2, MG III, basic)</td>
+<td>≈ 4 mm @ 400 V, 8 mm @ 800 V; reinforced 2×</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

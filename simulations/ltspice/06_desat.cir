@@ -1,0 +1,54 @@
+* 06_desat.cir -- short circuit, DESAT detection with blanking, soft turn-off (behavioural driver)
+* EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* A switch S_sc shorts the load at t_sc. The DESAT pin is pulled up by 500 uA into C_blk and clamped by
+* a HV diode to the drain while the device is saturated. Blanking: the current source is enabled only after the
+* gate has been high for t_blank (RC delay). When V(des) > 9 V the fault latch sets and the gate is
+* discharged through R_soft (soft turn-off). Plot V(g_pin,s), V(d,s), I(Ld), V(des), V(flt).
+.include models.lib
+.param Vbus=600 Lload=200u Cblk=47p tblank=300n Rsoft=47 Rgon=2.2 Rgoff=1
+.param tsc=6u
+.step param Cblk list 47p 220p
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 20u Rser=2m Lser=5n
+Lload bus sw {Lload}
+Dfw sw bus DHV
+* short circuit across the load at tsc (models a phase-to-phase short)
+Ssc bus sw scs 0 SSC
+Vsc scs 0 PULSE(0 5 {tsc} 10n 10n 100u 200u)
+.model SSC SW(Ron=20m Roff=1G Vt=2.5 Vh=0)
+Ld sw d 30n
+M1 d g_pin s SIC1200
+Ls s 0 1n
+* driver: PWM on for 10 us; fault latch overrides
+Vpwm pwm 0 PULSE(0 5 1u 5n 5n 10u 20u)
+Rbl pwm blk 1k
+Cbl blk 0 {tblank/0.7/1k}
+Bblank en 0 V=if(V(blk) > 2.5 & V(pwm) > 2.5, 1, 0)
+* DESAT pin
+Bichg 0 des I=if(V(en) > 0.5 & V(des,s) < 12, 500u, 0)
+Cb des s {Cblk}
+Rdis des s 1Meg
+Rdes des dd 1k
+Dd1 dd d DHV
+* fault latch (sets when V(des,s) > 9 V while enabled)
+Bset 0 flt I=if(V(des,s) > 9 & V(en) > 0.5, 10m, 0)
+Cflt flt 0 1n
+Dlim 0 flt DSCH
+Vlim fl5 0 5
+Dclp flt fl5 DSCH
+* gate: normal path or soft turn-off
+Bdrv drvo s V=if(V(pwm) > 2.5, 18, -4)
+Snorm drvo g2 0 flt SNORM            ; normal path, opens when the fault latch sets
+.model SNORM SW(Ron=10m Roff=1G Vt=-2 Vh=0.1)
+Rgon g2 g {Rgon}
+Ssoft g gx flt 0 SSOFT               ; soft turn-off path to -4 V through R_soft
+.model SSOFT SW(Ron=1 Roff=1G Vt=2 Vh=0.1)
+Rsoft gx gx2 {Rsoft}
+Vneg gx2 s -4
+Lg g g_pin 5n
+
+.meas TRAN Ipk MAX I(Ld) FROM={tsc} TO={tsc+5u}
+.meas TRAN tdet WHEN V(flt)=2 RISE=1
+.tran 0 14u 0 1n
+.end

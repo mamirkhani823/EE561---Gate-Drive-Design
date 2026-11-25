@@ -1,0 +1,35 @@
+* 02_parasitics_sweep.cir -- same DPT cell, stepped gate resistance / gate-loop L / common-source L
+* EE561 Gate Drive Design, M. Amirkhani, METU, Fall 2026
+* Activate ONE .step line at a time (remove the leading *). Compare Eon/Eoff in View > SPICE Error Log
+* (right-click > Plot .step'ed .meas data) and the waveforms V(gp,s), V(d,s), I(Ldrain).
+.include models.lib
+.param Vbus=400 IL=10 Lload=200u Von=12 Voff=0 Rgon=10 Rgoff=5 Rdrv=2 Lgate=10n Lsrc=2n Lloop=15n
+.param t1={Lload*IL/Vbus} toff=2u t2=1u
+.step param Rgon list 2 5 10 22 47
+*.step param Lgate list 2n 10n 30n 60n
+*.step param Lsrc list 0.2n 2n 5n 10n
+*.step param Lloop list 5n 15n 40n 80n
+
+Vbus bus 0 {Vbus}
+Cdc bus 0 20u Rser=2m Lser=1n
+Lload bus sw {Lload}
+Mhs bus ghs sw SI600
+Rghs ghs sw 10
+Ldrain sw d {Lloop}
+Mdut d gp s SI600
+Ls s 0 {Lsrc}
+Vg drv0 0 PWL(0 {Voff} 10n {Voff} 11n {Von} {t1} {Von} {t1+1n} {Voff} {t1+toff} {Voff} {t1+toff+1n} {Von} {t1+toff+t2} {Von} {t1+toff+t2+1n} {Voff})
+Rdrv drv0 drv {Rdrv}
+Rgon drv a {Rgon}
+Don a g DSCH
+Rgoff g b {Rgoff}
+Doff b drv DSCH
+Lg g gp {Lgate}
+
+.meas TRAN Eoff INTEG V(d,s)*I(Ldrain) FROM={t1} TO={t1+400n}
+.meas TRAN Eon  INTEG V(d,s)*I(Ldrain) FROM={t1+toff} TO={t1+toff+400n}
+.meas TRAN VdsPk MAX V(d,s) FROM={t1} TO={t1+400n}
+.meas TRAN VgsPk MAX V(gp,s) FROM={t1+toff} TO={t1+toff+400n}
+.tran 0 {t1+toff+t2+0.5u} 0 50p
+.options plotwinsize=0
+.end
