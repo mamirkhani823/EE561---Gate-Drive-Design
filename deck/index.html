@@ -86,6 +86,12 @@
   <aside class="notes"><p>Show for 3 seconds: “links for later”. Not presented.</p></aside>
 </section>
 
+<section class="slide" data-min="0.5" data-title="Contents" data-section="Opening" id="s-toc">
+  <div class="sh"><div><div class="kicker">Index</div><h2>Contents — click any slide to jump</h2></div><div class="tiny">press <span class="kbd">I</span> or ☰ at any time for this index · <a href="../lecture-notes/index.html" target="_blank">full lecture notes ↗</a></div></div>
+  <div class="body" id="tocGrid" style="grid-template-columns:repeat(4,1fr);gap:14px;align-content:start"></div>
+  <aside class="notes"><p>Show briefly; this is also the navigation page during Q&amp;A.</p></aside>
+</section>
+
 <section class="slide" data-min="0.5" data-title="Learning objectives" data-section="Opening" id="s-obj">
   <div class="sh"><div><div class="kicker">This talk</div><h2>Learning objectives and roadmap</h2></div></div>
   <div class="body cols2">
@@ -131,23 +137,7 @@
   <div class="sh"><div><div class="kicker">The device the driver sees</div><h2>Three nonlinear capacitors and a channel</h2></div><div class="cite">[1], [2]</div></div>
   <div class="body cols2">
     <div class="card" style="display:flex;flex-direction:column">
-      <svg class="sch" viewBox="0 0 640 420" style="height:330px">
-        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
-        <!-- MOSFET body -->
-        <line class="w" x1="300" y1="140" x2="300" y2="280"/><line class="w" x1="320" y1="130" x2="320" y2="160"/><line class="w" x1="320" y1="195" x2="320" y2="225"/><line class="w" x1="320" y1="260" x2="320" y2="290"/>
-        <path class="w" d="M320 145 H390 V60 M320 275 H390 V360 M320 210 H390 V275"/>
-        <path class="w" d="M220 210 H300"/><text x="150" y="215" class="lbl">G</text><text x="400" y="56" class="lbl">D</text><text x="400" y="380" class="lbl">S</text>
-        <circle cx="390" cy="60" r="4" fill="currentColor"/><circle cx="390" cy="360" r="4" fill="currentColor"/>
-        <!-- Rg,int -->
-        <rect x="170" y="200" width="44" height="20" fill="none" class="w"/><text x="168" y="190" style="font-size:15px">R<tspan dy="4" font-size="11">G,I</tspan></text><path class="w" d="M155 210 H170"/>
-        <!-- Cgd -->
-        <path class="wg" d="M250 210 V110 H265 M275 110 H390"/><line class="wg" x1="265" y1="95" x2="265" y2="125"/><line class="wg" x1="275" y1="95" x2="275" y2="125"/><text x="238" y="88" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">GD</tspan></text>
-        <!-- Cgs -->
-        <path class="wg" d="M250 210 V300 M250 312 V360 H390"/><line class="wg" x1="235" y1="300" x2="265" y2="300"/><line class="wg" x1="235" y1="312" x2="265" y2="312"/><text x="198" y="312" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">GS</tspan></text>
-        <!-- Cds -->
-        <path class="wg" d="M390 60 H500 V200 M500 212 V360 H390"/><line class="wg" x1="485" y1="200" x2="515" y2="200"/><line class="wg" x1="485" y1="212" x2="515" y2="212"/><text x="525" y="212" class="lbl" fill="var(--c1)">C<tspan dy="5" font-size="12">DS</tspan></text>
-        <text x="560" y="300" style="font-size:15px">i<tspan dy="4" font-size="11">ch</tspan> = K(v<tspan dy="4" font-size="11">GS</tspan><tspan dy="-4">−V</tspan><tspan dy="4" font-size="11">TH</tspan><tspan dy="-4">)²</tspan></text>
-      </svg>
+      <div class="fig" id="figCaps"></div>
       <table class="small" style="margin-top:6px">
         <tr><th>Datasheet</th><th>Circuit element</th></tr>
         <tr><td>C<sub>iss</sub> = C<sub>GS</sub>+C<sub>GD</sub></td><td>C<sub>GS</sub> = C<sub>iss</sub> − C<sub>rss</sub></td></tr>
@@ -169,18 +159,7 @@
     <div class="card plotbox" id="tonPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <div class="card tight">
-        <svg class="sch" viewBox="0 0 420 250" style="height:220px" id="tonSch">
-          <path class="w" d="M40 30 H330 V60"/><text x="20" y="25" class="lbl">V<tspan dy="5" font-size="12">bus</tspan></text>
-          <!-- inductor + diode -->
-          <path class="w" d="M330 60 c15 0 15 12 0 12 c15 0 15 12 0 12 c15 0 15 12 0 12 V130"/><text x="350" y="100">L<tspan dy="5" font-size="12">load</tspan> I<tspan dy="5" font-size="12">L</tspan></text>
-          <path class="w" d="M260 30 V70 M260 100 V130 H330"/><path d="M248 70 H272 L260 100 Z" fill="none" class="w"/><line class="w" x1="248" y1="70" x2="272" y2="70"/><text x="210" y="90">D</text>
-          <!-- switch -->
-          <path class="w" d="M330 130 V160 M300 160 V210 M310 150 V220 M310 160 H330 M310 210 H330 V240 H40 M330 160 V160"/>
-          <path class="w" d="M220 185 H300"/><rect x="170" y="176" width="40" height="18" class="w" fill="none"/><text x="165" y="170">R<tspan dy="5" font-size="12">G</tspan></text><path class="w" d="M120 185 H170"/><text x="60" y="190">drv</text>
-          <path id="pathDiode" class="wp flow" d="M330 72 V60 H260 V100 V130 H330" style="opacity:0"/>
-          <path id="pathSwitch" class="wp flow" d="M330 60 V160 H330 V240" style="opacity:0"/>
-          <path id="pathGate" class="wg flow" d="M120 185 H300" style="opacity:0"/>
-        </svg>
+        <div class="fig" id="figTon"></div>
       </div>
       <div class="card tight step" data-s="1" data-until="1"><span class="badge">1</span><b>Delay t₀–t₁:</b> <span class="small">v<sub>GS</sub> rises to V<sub>TH</sub> through R<sub>G</sub>C<sub>iss</sub>. Nothing happens in the power stage.</span></div>
       <div class="card tight step" data-s="2" data-until="2"><span class="badge">2</span><b>Current rise t₁–t₂:</b> <span class="small">channel takes I<sub>L</sub> from the diode; v<sub>DS</sub> stays at V<sub>bus</sub> (minus L·di/dt dip).</span></div>
@@ -197,13 +176,13 @@
   <div class="body cols2">
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><p class="small">In interval 3 the channel must carry exactly I<sub>L</sub> (the diode is off), so v<sub>GS</sub> is pinned by the transfer curve:</p>
-        <div class="eq block">I<sub>L</sub> = K(V<sub>pl</sub> − V<sub>TH</sub>)² &nbsp;⇒&nbsp; V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K)</div>
+        <div class="eq block">I<sub>L</sub> = K(V<sub>pl</sub> − V<sub>TH</sub>)² &nbsp;⇒&nbsp; V<sub>pl</sub> = V<sub>TH</sub> + <span class="sq">√</span><span class="ov">I<sub>L</sub>/K</span></div>
         <p class="small step" data-s="1">With v<sub>GS</sub> constant, C<sub>GS</sub> takes no current: the whole gate current discharges C<sub>GD</sub>:</p>
         <div class="eq block step" data-s="1">I<sub>G</sub> = (V<sub>on</sub> − V<sub>pl</sub>) / R<sub>G,tot</sub> &nbsp;&nbsp; dv<sub>DS</sub>/dt = −I<sub>G</sub>/C<sub>GD</sub>(v<sub>DS</sub>)</div>
         <p class="small step" data-s="2">Plateau duration = Q<sub>GD</sub>/I<sub>G</sub>. Turn-off is the mirror: I<sub>G</sub> = (V<sub>pl</sub> − V<sub>off</sub>)/R<sub>G,tot</sub> — <b>smaller</b>, because V<sub>pl</sub> is close to zero. Hence turn-off is slower unless R<sub>off</sub> &lt; R<sub>on</sub> or V<sub>off</sub> &lt; 0.</p>
       </div>
-      <div class="card step" data-s="3"><h3>Numbers from the live model</h3><div class="readout" id="plRead"></div>
-        <p class="tiny">Model: V<sub>TH</sub> = 3.5 V, K = 4 A/V², I<sub>L</sub> = 10 A, R<sub>G,tot</sub> = 13.5 Ω, V<sub>on</sub> = 12 V. The simulated plateau is slightly above the static value because of the C<sub>oss</sub> discharge current and the L<sub>S</sub> drop.</p></div>
+      <div class="card step tight" data-s="3"><h3>Numbers from the live model</h3><div class="readout" id="plRead"></div>
+        <p class="tiny" style="margin:6px 0 0">V<sub>TH</sub> = 3.5 V, K = 4 A/V², I<sub>L</sub> = 10 A, R<sub>G,tot</sub> = 13.5 Ω, V<sub>on</sub> = 12 V. Simulated plateau is higher: C<sub>oss</sub> discharge current flows through the channel too.</p></div>
     </div>
     <div class="card plotbox" id="qgPlot" style="height:690px"></div>
   </div>
@@ -266,7 +245,7 @@
       <g class="step" data-s="2"><rect x="530" y="70" width="230" height="110" rx="12" fill="var(--paper)" stroke="var(--c6)" stroke-width="2.5"/><text x="645" y="110" text-anchor="middle" class="lbl">② Timing</text><text x="645" y="138" text-anchor="middle" style="font-size:14px">dead time, interlock, delay</text><text x="645" y="160" text-anchor="middle" style="font-size:14px">and channel matching</text></g>
       <g class="step" data-s="3"><rect x="820" y="70" width="230" height="110" rx="12" fill="var(--paper)" stroke="var(--c2)" stroke-width="2.5"/><text x="935" y="110" text-anchor="middle" class="lbl">③ Current gain</text><text x="935" y="138" text-anchor="middle" style="font-size:14px">mA → 2…20 A peak,</text><text x="935" y="160" text-anchor="middle" style="font-size:14px">low R<tspan dy="4" font-size="10">OH</tspan><tspan dy="-4">/R</tspan><tspan dy="4" font-size="10">OL</tspan></text></g>
       <rect x="1110" y="85" width="140" height="80" rx="12" class="w" fill="var(--paper)"/><text x="1180" y="130" text-anchor="middle" class="lbl">R<tspan dy="5" font-size="12">G</tspan><tspan dy="-5"> → gate</tspan></text>
-      <g class="step" data-s="4"><rect x="800" y="200" width="330" height="46" rx="10" fill="var(--paper)" stroke="var(--c4)" stroke-width="2.5"/><text x="965" y="229" text-anchor="middle" class="lbl">④ Protection (UVLO, DESAT, clamp)</text><path d="M1110 160 Q1080 220 1050 222" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar2)"/></g>
+      <g class="step" data-s="4"><rect x="800" y="200" width="330" height="46" rx="10" fill="var(--paper)" stroke="var(--c4)" stroke-width="2.5"/><text x="965" y="229" text-anchor="middle" class="lbl">④ Protection (UVLO, DESAT, clamp)</text><path d="M1180 165 V222 H1134" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar2)"/><text x="1188" y="200" style="font-size:13px;fill:var(--muted)">senses V<tspan dy="4" font-size="10">DS</tspan><tspan dy="-4">, V</tspan><tspan dy="4" font-size="10">GS</tspan></text></g>
       <g class="step" data-s="5"><rect x="240" y="200" width="520" height="46" rx="10" fill="var(--paper)" stroke="var(--c3)" stroke-width="2.5"/><text x="500" y="229" text-anchor="middle" class="lbl">⑤ Bias supply: floating/isolated, ±V, 0.1–2 W</text></g>
       <path d="M180 125 H238 M470 125 H528 M760 125 H818 M1050 125 H1108" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar2)" fill="none"/>
     </svg>
@@ -283,15 +262,13 @@
   <div class="sh"><div><div class="kicker">Optional · building blocks</div><h2>Discrete drivers: what is inside every IC</h2></div><div class="cite">[3], [1]</div></div>
   <div class="body cols3">
     <div class="card"><h3>NPN/PNP totem pole</h3>
-      <svg class="sch" viewBox="0 0 300 260" style="height:230px"><path class="w" d="M150 20 V70 M150 190 V240 M90 130 H130 M150 110 V150 M150 130 H230"/><text x="160" y="18">V<tspan dy="4" font-size="11">CC</tspan></text><text x="40" y="135">in</text><text x="236" y="135">→R<tspan dy="4" font-size="11">G</tspan></text>
-        <circle cx="150" cy="90" r="22" class="w"/><circle cx="150" cy="170" r="22" class="w"/><text x="182" y="95" style="font-size:14px">NPN</text><text x="182" y="175" style="font-size:14px">PNP</text><path class="w" d="M90 130 V90 H128 M90 130 V170 H128"/></svg>
+      <div class="fig" id="figTotem"></div>
       <p class="small">Cheap, fast, no shoot-through (emitter followers). Loses V<sub>BE</sub> ≈ 0.7 V at each rail.</p></div>
     <div class="card"><h3>CMOS push-pull</h3>
-      <svg class="sch" viewBox="0 0 300 260" style="height:230px"><path class="w" d="M150 20 V60 M150 200 V240 M150 110 V150 M150 130 H230 M70 130 H110 V90 M110 130 V170"/><text x="160" y="18">V<tspan dy="4" font-size="11">DD</tspan></text><text x="236" y="135">→R<tspan dy="4" font-size="11">G</tspan></text>
-        <rect x="120" y="60" width="60" height="50" class="w"/><rect x="120" y="150" width="60" height="50" class="w"/><text x="190" y="90" style="font-size:14px">P</text><text x="190" y="180" style="font-size:14px">N</text><text x="30" y="135">in</text></svg>
+      <div class="fig" id="figCmos"></div>
       <p class="small">Rail-to-rail, low R<sub>DS(on)</sub>. Needs a break-before-make, otherwise a cross-conduction spike at every edge.</p></div>
     <div class="card"><h3>Pulse transformer</h3>
-      <svg class="sch" viewBox="0 0 300 260" style="height:230px"><path class="w" d="M40 70 H90 M40 190 H90 M210 70 H260 M210 190 H260"/><path class="w" d="M90 70 c18 0 18 20 0 20 c18 0 18 20 0 20 c18 0 18 20 0 20 c18 0 18 20 0 20 c18 0 18 20 0 20 V190"/><path class="w" d="M210 70 c-18 0 -18 20 0 20 c-18 0 -18 20 0 20 c-18 0 -18 20 0 20 c-18 0 -18 20 0 20 c-18 0 -18 20 0 20 V190"/><line class="w" x1="145" y1="60" x2="145" y2="200"/><line class="w" x1="155" y1="60" x2="155" y2="200"/><text x="10" y="135">C<tspan dy="4" font-size="11">c</tspan></text><text x="262" y="135">gate</text></svg>
+      <div class="fig" id="figPulse"></div>
       <p class="small">Isolation + power in one part; AC-coupled, so the gate voltage depends on duty cycle (needs DC restore) [1].</p></div>
   </div>
   <aside class="notes"><p>Optional. If asked: these are the output stages of every driver IC; Nexperia AN90059 builds each one from discretes.</p></aside>
@@ -319,22 +296,7 @@
   <div class="sh"><div><div class="kicker">High-side supply</div><h2>The bootstrap circuit, sized in one minute</h2></div><div class="cite">[9], [16], [1]</div></div>
   <div class="body cols2">
     <div class="card">
-      <svg class="sch" viewBox="0 0 640 430" style="height:400px">
-        <path class="w" d="M60 40 H520"/><text x="30" y="36" class="lbl">V<tspan dy="5" font-size="12">bus</tspan></text>
-        <path class="w" d="M480 40 V90 M480 170 V210 H560 M480 210 V250 M480 330 V390 H60"/><text x="570" y="215" class="lbl">SW</text>
-        <rect x="455" y="90" width="50" height="80" class="w"/><text x="515" y="135">Q<tspan dy="5" font-size="12">H</tspan></text>
-        <rect x="455" y="250" width="50" height="80" class="w"/><text x="515" y="295">Q<tspan dy="5" font-size="12">L</tspan></text>
-        <rect x="250" y="110" width="120" height="230" rx="10" class="w"/><text x="310" y="230" text-anchor="middle" class="lbl">HVIC</text>
-        <text x="372" y="128" style="font-size:14px">HB</text><text x="372" y="168" style="font-size:14px">HO</text><text x="372" y="208" style="font-size:14px">HS</text><text x="372" y="298" style="font-size:14px">LO</text><text x="220" y="128" style="font-size:14px">V<tspan dy="4" font-size="10">DD</tspan></text>
-        <path class="w" d="M370 165 H455 M370 205 H430 V210 H480 M370 295 H455"/>
-        <!-- Cboot between HB and HS -->
-        <path class="w" d="M370 125 H410 V150 M410 162 V205"/><line class="w" x1="395" y1="150" x2="425" y2="150"/><line class="w" x1="395" y1="162" x2="425" y2="162"/><text x="425" y="148" style="font-size:14px">C<tspan dy="4" font-size="10">boot</tspan></text>
-        <!-- Dboot -->
-        <path class="w" d="M110 125 H170 M200 125 H250"/><path d="M170 113 L170 137 L200 125 Z" class="w" fill="none"/><line class="w" x1="200" y1="113" x2="200" y2="137"/><text x="160" y="105" style="font-size:14px">D<tspan dy="4" font-size="10">boot</tspan>, R<tspan dy="4" font-size="10">boot</tspan></text>
-        <path class="w" d="M110 125 V250 M95 250 H125 M95 262 H125 M110 262 V390"/><text x="40" y="200" class="lbl">V<tspan dy="5" font-size="12">DD</tspan>=12V</text>
-        <path id="bootChg" class="wp flow" d="M110 125 H250 M370 125 H410 V150 M410 162 V205 H430 V210 H480 V250 M480 330 V390 H110 V262" style="opacity:0"/>
-        <path id="bootDis" class="wg flow" d="M370 125 H410 V150 M410 162 V205 M370 165 H455 M480 170 V210 H430" style="opacity:0"/>
-      </svg>
+      <div class="fig" id="figBoot"></div>
       <p class="small step" data-s="1"><span class="hl">Q<sub>L</sub> on:</span> SW ≈ 0 V, V<sub>DD</sub> recharges C<sub>boot</sub> through D<sub>boot</sub>.</p>
       <p class="small step" data-s="2"><span class="hl2">Q<sub>H</sub> on:</span> D<sub>boot</sub> blocks V<sub>bus</sub>; C<sub>boot</sub> alone supplies Q<sub>G</sub> + leakage + quiescent current.</p>
     </div>
@@ -368,7 +330,7 @@
       <div class="card"><h3>Gate resistor: three constraints</h3>
         <div class="eq block" style="font-size:21px">R<sub>G,on</sub> = (V<sub>on</sub> − V<sub>pl</sub>)·t<sub>pl</sub>/Q<sub>GD</sub> − R<sub>OH</sub> − R<sub>G,I</sub></div>
         <ol class="small"><li><b>Speed / loss:</b> plateau time t<sub>pl</sub> or target dv/dt.</li>
-          <li><b>Damping:</b> R<sub>G,tot</sub> ≳ 2√(L<sub>G</sub>/C<sub>iss</sub>) (next slide).</li>
+          <li><b>Damping:</b> R<sub>G,tot</sub> ≳ 2<span class="sq">√</span><span class="ov">L<sub>G</sub>/C<sub>iss</sub></span> (next slide).</li>
           <li><b>Stress:</b> V<sub>DS</sub> overshoot, diode recovery, EMI limit dv/dt, di/dt.</li></ol>
       </div>
       <div class="card"><h3>Datasheet traps</h3><ul class="small"><li>“Peak current” is often at V<sub>DD</sub> = 18 V into 0 Ω.</li><li>R<sub>OH</sub> of a CMOS stage rises at high temperature (+30–50 %).</li><li>Q<sub>G</sub> is quoted for a specific V<sub>GS</sub> swing: rescale for −5/+18 V.</li></ul></div>
@@ -382,7 +344,7 @@
   <div class="body c64">
     <div class="card plotbox" id="lgPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card"><div class="eq block">ζ = R<sub>G,tot</sub> / (2√(L<sub>G</sub>/C<sub>iss</sub>))</div>
+      <div class="card"><div class="eq block">ζ = R<sub>G,tot</sub> / (2<span class="sq">√</span><span class="ov">L<sub>G</sub>/C<sub>iss</sub></span>)</div>
         <p class="small">Below ζ ≈ 0.5 the gate overshoots: risk of exceeding V<sub>GS,max</sub> (GaN: +7 V!) and of false turn-off/turn-on.</p>
         <div class="ctrl" id="lgCtl"></div><div class="readout" id="lgRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div></div>
       <div class="card small"><b>Fixes:</b> shorter, wider gate/return pair on adjacent layers (flux cancellation [5]); driver next to the switch; add a few Ω; ferrite bead only as a last resort.</div>
@@ -395,16 +357,7 @@
   <div class="sh"><div><div class="kicker">★ Impact of parasitics · 2 of 3</div><h2>Common-source inductance: negative feedback on the gate</h2></div><div class="cite">[5], [1]</div></div>
   <div class="body cols2">
     <div class="card" style="display:flex;flex-direction:column;gap:8px">
-      <svg class="sch" viewBox="0 0 600 300" style="height:270px">
-        <path class="w" d="M380 20 V90 M360 90 V170 M370 100 V160 M370 105 H380 V90 M370 155 H380 V190"/>
-        <path class="w" d="M380 190 c16 0 16 12 0 12 c16 0 16 12 0 12 c16 0 16 12 0 12 V260"/><text x="405" y="225" class="lbl">L<tspan dy="5" font-size="12">S</tspan></text>
-        <path class="wg" d="M120 130 H360"/><rect x="200" y="121" width="50" height="18" class="w" fill="none"/><text x="205" y="112">R<tspan dy="5" font-size="12">G</tspan></text><text x="60" y="135" class="lbl">drv</text>
-        <path class="wg" d="M120 130 V260 H380"/>
-        <path class="wg step" data-s="2" d="M120 260 V285 H330 V190 H380" stroke-dasharray="6 5"/>
-        <text x="420" y="60" class="lbl" fill="var(--c2)">i<tspan dy="5" font-size="12">D</tspan></text><path class="wp flow" d="M380 20 V260"/>
-        <text x="440" y="270" style="font-size:15px">v<tspan dy="5" font-size="11">LS</tspan><tspan dy="-5"> = L</tspan><tspan dy="5" font-size="11">S</tspan><tspan dy="-5">·di</tspan><tspan dy="5" font-size="11">D</tspan><tspan dy="-5">/dt</tspan></text>
-        <text x="135" y="282" class="lbl step" data-s="2" fill="var(--c1)">Kelvin source</text>
-      </svg>
+      <div class="fig" id="figLs"></div>
       <p class="small step" data-s="1">At turn-on di/dt &gt; 0: v<sub>LS</sub> <b>subtracts</b> from the driver voltage, the gate current drops and di/dt slows down. At turn-off it is the opposite sign — still slowing the edge.</p>
       <p class="small step" data-s="2"><b>Kelvin source</b> (4-pin TO-247-4, modules): the gate return bypasses L<sub>S</sub>. Wolfspeed: “always use the Kelvin-source pin for the gate return” [5].</p>
     </div>
@@ -453,7 +406,7 @@
         <li class="step" data-s="1"><b>Rails:</b> +18 / −4 V → ΔV = 22 V (vendor-recommended window).</li>
         <li class="step" data-s="2"><b>Gate power:</b> 45 nC × 22 V × 100 kHz = <span class="hl">0.10 W</span>/switch; + I<sub>Q</sub> ≈ 0.06 W → bias ≥ 0.2 W/channel → 1–2 W isolated module.</li>
         <li class="step" data-s="3"><b>R<sub>G,on</sub>:</b> t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = 12 nC/8 ns = 1.5 A → R<sub>tot</sub> = (18−7)/1.5 = 7.3 Ω → R<sub>ext</sub> ≈ 7.3 − 5 − 0.7 ≈ <span class="hl">1.6 → 2.2 Ω</span>.</li>
-        <li class="step" data-s="4"><b>Damping:</b> 2√(15 nH/1.5 nF) = 6.3 Ω &lt; 7.9 Ω → ζ ≈ 1.25 ✓.</li>
+        <li class="step" data-s="4"><b>Damping:</b> 2<span class="sq">√</span><span class="ov">15 nH/1.5 nF</span> = 6.3 Ω &lt; 7.9 Ω → ζ ≈ 1.25 ✓.</li>
         <li class="step" data-s="5"><b>Crosstalk:</b> V<sub>DS</sub>·C<sub>GD,avg</sub>/C<sub>iss</sub> ≈ 400 × 30 pF / 1.5 nF = 8 V ≫ V<sub>TH</sub> − V<sub>off</sub> = 5.8 V → <span class="hl">needs −4 V and Miller clamp</span>, then verify by DPT.</li>
         <li class="step" data-s="6"><b>Driver:</b> I<sub>pk</sub> = 22/7.9 ≈ 2.8 A source, 22/6 ≈ 3.7 A sink; CMTI ≥ 100 V/ns; V<sub>DD</sub>−V<sub>EE</sub> ≥ 22 V; working 400 V → reinforced isolated dual or 2× single with clamp.</li>
       </ol>
@@ -521,7 +474,7 @@
     <div class="card plotbox" id="agdPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="readout" id="agdRead" style="grid-template-columns:repeat(3,1fr)"></div>
-        <p class="tiny" style="margin-top:6px">Live model: weak drive (R<sub>G</sub> = 30 Ω) during current rise, strong (2 Ω) once the plateau starts — a 2-stage AGD in its simplest form.</p></div>
+        <p class="tiny" style="margin-top:6px">Live model (turn-off): strong drive (2 Ω) while v<sub>DS</sub> rises, then weak (30 Ω) once v<sub>DS</sub> passes 85 % of V<sub>bus</sub> — slows di/dt only during the current fall, where the overshoot is made.</p></div>
       <div class="card small"><h3>In products today</h3><ul>
         <li><b>TI UCC5880-Q1:</b> drive strength changed in real time over SPI (traction inverters).</li>
         <li><b>Infineon X3 digital (1ED38xx):</b> I²C-programmable DESAT, soft-off, two-level turn-off.</li>
@@ -529,7 +482,7 @@
         <h3 style="margin-top:8px">In research</h3><ul><li>Multi-level / closed-loop slew control for SiC [11]; crosstalk suppression with auxiliary gate circuits [10]; condition monitoring of V<sub>TH</sub> and R<sub>DS(on)</sub>.</li></ul></div>
     </div>
   </div>
-  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage drive: lower overshoot than 2 Ω with loss much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
+  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage turn-off drive: about 25 % less overshoot than 2 Ω, with E<sub>off</sub> much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
 </section>
 <!-- ============================================================ PART 5: DEBUGGING -->
 <section class="slide" data-min="1.5" data-title="Measure first" data-section="⑤ Debugging" id="s-probe">
@@ -538,7 +491,7 @@
     <div class="card plotbox" id="prPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="ctrl" id="prCtl"></div><div class="readout" id="prRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div>
-        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π√(L<sub>lead</sub>C<sub>probe</sub>)), ≈ 1 nH/mm.</p></div>
+        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π<span class="sq">√</span><span class="ov">L<sub>lead</sub>C<sub>probe</sub></span>), ≈ 1 nH/mm.</p></div>
       <div class="card small"><ul>
         <li>Spring-tip ground or a probe-tip adapter soldered at the device: <b>&lt; 5 mm loop</b>.</li>
         <li>High-side v<sub>GS</sub>: <b>optically isolated probe</b> (IsoVu-class); a differential probe’s CMRR collapses at 100 V/ns.</li>
@@ -574,7 +527,7 @@
     <div class="card"><h3>2 · Low voltage, then DPT</h3><ol class="small" start="5">
       <li>Gate waveforms with <b>no bus voltage</b> — clean edges?</li>
       <li>Double-pulse test, bus at 10 % → 100 %.</li>
-      <li>Compare v<sub>GS</sub> plateau with V<sub>TH</sub> + √(I/K).</li>
+      <li>Compare v<sub>GS</sub> plateau with V<sub>TH</sub> + <span class="sq">√</span><span class="ov">I/K</span>.</li>
       <li>Look at the <b>OFF</b> device’s gate during the other edge.</li></ol></div>
     <div class="card"><h3>3 · Under load</h3><ol class="small" start="9">
       <li>Dead-time vs propagation-delay mismatch.</li>
@@ -592,9 +545,9 @@
   <div class="sh"><div><div class="kicker">PCB layout considerations</div><h2>Two loops to shrink, one node to keep away</h2></div><div class="cite">[5], [1], [9]</div></div>
   <div class="body cols2">
     <div class="card"><h3 style="color:var(--bad)">✗ Typical first layout</h3>
-      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbBad"></svg></div>
+      <div class="fig" id="pcbBad"></div></div>
     <div class="card"><h3 style="color:var(--ok)">✓ Recommended</h3>
-      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbGood"></svg></div>
+      <div class="fig" id="pcbGood"></div></div>
   </div>
   <aside class="notes"><p>2 min. Click 1: gate loop (blue) — driver far away vs at the device with return on the adjacent layer. Click 2: power commutation loop (red) — decoupling cap across the half-bridge. Click 3: switch-node copper (orange) — minimise area under the driver, no ground pour under the HV side. Click 4: Kelvin source shared vs dedicated.</p></aside>
 </section>
@@ -679,7 +632,7 @@
 <section class="slide" data-min="0.5" data-title="Thermal analysis" data-section="⑧ Tools" id="s-thermal">
   <div class="sh"><div><div class="kicker">Thermal analysis</div><h2>Where does Q<sub>G</sub>ΔVf burn? A 2-D board model</h2></div><div class="tiny">finite-difference copper + FR-4, live</div></div>
   <div class="body c64">
-    <div class="card" style="display:flex;flex-direction:column;gap:6px"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><div class="tiny" id="thLegend"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="thwrap"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><span class="tag2" style="left:41%;top:68%">↑ driver IC</span><span class="tag2" style="left:56%;top:28%">R<sub>G</sub> ↓</span><span class="tag2" style="left:8%;top:8%;font-weight:400">80 × 50 mm board</span></div><div style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center" class="tiny"><span>ambient (+0 K)</span><div class="cbar"></div><span id="thMax"></span></div><div class="tiny" id="thLegend"></div></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="ctrl" id="thCtl"></div><div class="readout" id="thRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
       <div class="card small">Power split: P<sub>drv</sub> = P<sub>G</sub>·R<sub>OH/OL</sub>/R<sub>tot</sub>, P<sub>R</sub> = P<sub>G</sub>·R<sub>ext</sub>/R<sub>tot</sub>. Full 3-D: ANSYS Icepak / Mechanical with the ECAD import (copper maps per layer); this 2-D model is the sanity check.</div>
@@ -752,6 +705,7 @@
   <div class="body cols2">
     <div class="card"><h3>Materials</h3><ul class="small">
       <li>Deck, app, LTspice files, quiz &amp; exam questions: GitHub repository <code>EE561-GateDrive</code></li>
+      <li><code>lecture-notes/</code>: full written notes for every slide (HTML + PDF)</li>
       <li><code>quiz/</code>: quiz (closed book, cheat sheet allowed), answer key, 3 potential final-exam questions</li>
       <li><code>references/references.md</code>: full list with links</li></ul></div>
     <div class="card" style="display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:var(--accent)">Q &amp; A</div>
@@ -759,10 +713,12 @@
   <aside class="notes"><p>Hand out the quiz sheet. 10 minutes.</p></aside>
 </section>
 </div></div>
-<div id="notes"></div><div id="overview"></div><div id="black"></div><div id="zoom"></div>
+<div id="notes"></div><nav id="indexPanel"></nav><button id="indexBtn" title="Index (I)">☰</button><div id="overview"></div><div id="black"></div><div id="zoom"></div>
 <button class="navbtn" id="prevb">◀</button><button class="navbtn" id="nextb">▶</button>
 <script src="js/gdsim.js"></script>
 <script src="js/kit.js"></script>
+<script src="js/sch.js"></script>
+<script src="js/figs.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
 </body>

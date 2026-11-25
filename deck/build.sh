@@ -18,10 +18,12 @@ HEAD
 cat src/p1.html src/p2.html src/p3.html src/p4.html
 cat <<'TAIL'
 </div></div>
-<div id="notes"></div><div id="overview"></div><div id="black"></div><div id="zoom"></div>
+<div id="notes"></div><nav id="indexPanel"></nav><button id="indexBtn" title="Index (I)">☰</button><div id="overview"></div><div id="black"></div><div id="zoom"></div>
 <button class="navbtn" id="prevb">◀</button><button class="navbtn" id="nextb">▶</button>
 <script src="js/gdsim.js"></script>
 <script src="js/kit.js"></script>
+<script src="js/sch.js"></script>
+<script src="js/figs.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
 </body>

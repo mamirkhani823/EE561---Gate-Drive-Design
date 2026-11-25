@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const G = window.GDSim, K = window.Kit, E = G.eng;
+  const TEACH = { Ls: 0.5e-9, Rloop: 2.5, Ld: 10e-9 };   // cleaner waveforms for the explanatory slides (playground keeps the defaults)
   const $ = id => document.getElementById(id);
   const ns = t => t * 1e9, us = t => t * 1e6;
   function stack(el, n, gap = 6) { el.innerHTML = ''; el.style.display = 'flex'; el.style.flexDirection = 'column'; el.style.gap = gap + 'px'; const out = []; for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.style.flex = '1'; d.style.minHeight = '0'; el.appendChild(d); out.push(d); } return out; }
@@ -67,7 +68,7 @@
     return [p.tOn, t1, t2, t3, t4];
   }
   Deck.hook('s-ton', {
-    enter() { tonR = tonR || G.switchSim({ tEnd: 240e-9, tOff: 1 }); this.draw(0); },
+    enter() { tonR = tonR || G.switchSim(Object.assign({ tEnd: 240e-9, tOff: 1 }, TEACH)); this.draw(0); },
     step(n) { this.draw(n); },
     draw(n) {
       const r = tonR, T = tonTimes(r);
@@ -75,7 +76,7 @@
       const spans = [];
       for (let k = 1; k <= Math.min(n, 4); k++) spans.push({ x0: ns(T[k - 1]), x1: ns(T[k]), color: cols[k - 1], opacity: k === n ? 0.22 : 0.08, label: String(k) });
       if (n >= 5) { spans.length = 0; spans.push({ x0: ns(T[1]), x1: ns(T[3]), color: '--c2', opacity: 0.15, label: 'v·i overlap' }); }
-      twoPanel($('tonPlot'), r, 10e-9, 200e-9, { spans, hl: [{ y: r.p_.Vth, label: 'V_TH', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl = V_TH+√(I_L/K)', color: '--c2' }],
+      twoPanel($('tonPlot'), r, 10e-9, 200e-9, { spans, hl: [{ y: r.p_.Vth, label: 'V_TH', color: '--c4', left: true }, { y: r.Vpl_theory, label: 'V_pl = V_TH + √(I_L/K)', color: '--c2' }],
         power: n >= 5 ? [{ x: r.t.map(ns), y: r.p.map(v => v / 1000 * 2), color: '--c4', dash: '3 3', width: 1.8, label: 'p = v·i (scaled)' }] : [] });
       const op = (id, on) => { const e = $(id); if (e) e.style.opacity = on ? 1 : 0; };
       op('pathGate', n >= 1 && n <= 4); op('pathDiode', n <= 2); op('pathSwitch', n >= 2);
@@ -84,7 +85,7 @@
 
   /* ---------- plateau / gate charge ---------- */
   Deck.hook('s-plateau', { enter() {
-    const r = tonR || G.switchSim({ tEnd: 240e-9, tOff: 1 }); tonR = r;
+    const r = tonR || G.switchSim(Object.assign({ tEnd: 240e-9, tOff: 1 }, TEACH)); tonR = r;
     const p = r.p_; let Q = 0; const q = [], v = [];
     for (let i = 1; i < r.t.length; i++) { if (r.t[i] < p.tOn) continue; Q += r.ig[i] * (r.t[i] - r.t[i - 1]); q.push(Q * 1e9); v.push(r.vgs[i]); }
     const Rtot = p.RdrvOn + p.RgOn + p.Rgi, Ig = (p.Von - r.Vpl_theory) / Rtot;
@@ -93,6 +94,7 @@
     K.plot($('qgPlot'), { x: { min: 0, max: Math.ceil(Math.max(...q) / 5) * 5, label: 'gate charge Q_G (nC)' }, y: { min: 0, max: 13, label: 'v_GS (V)' },
       series: [{ x: q, y: v, color: '--c1', width: 3.5, label: 'v_GS(Q_G) from the transient', animate: 1.6 }],
       hlines: [{ y: p.Vth, label: 'V_TH', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl (static)', color: '--c2' }],
+      points: isFinite(Qgd) ? [{ x: q[iA] + 0.35 * (q[iB] - q[iA]), y: Math.max(...v.slice(iA, iB)), color: '--c2', r: 4, text: 'bump: C_oss discharges through the channel', dy: -16, dx: -8 }] : [],
       spans: (isFinite(Qgd) ? [{ x0: q[iA], x1: q[iB], color: '--c2', opacity: 0.12, label: 'Q_GD' }] : []) });
     readout($('plRead'), [['V_pl theory', r.Vpl_theory.toFixed(2) + ' V'], ['V_pl simulated', r.Vpl.toFixed(2) + ' V'], ['I_G on plateau', (Ig).toFixed(2) + ' A'], ['dv/dt (10–90 %)', (r.dvdtOn / 1e9).toFixed(1) + ' V/ns']]);
   } });
@@ -102,7 +104,7 @@
     const btns = s.querySelectorAll('#toffBtns .btn');
     const run = (vo) => {
       btns.forEach(b => b.classList.toggle('on', +b.dataset.v === vo));
-      const r = G.switchSim({ Voff: vo, tOn: 5e-9, tOff: 200e-9, tEnd: 420e-9 });
+      const r = G.switchSim(Object.assign({ Voff: vo, tOn: 5e-9, tOff: 200e-9, tEnd: 420e-9 }, TEACH));
       twoPanel($('toffPlot'), r, 190e-9, 400e-9, { hl: [{ y: r.p_.Vth, label: 'V_TH', color: '--c4' }], hl2: [{ y: r.p_.Vbus, label: 'V_bus', color: '--muted' }] });
       readout($('toffRead'), [['E_off', (r.Eoff * 1e6).toFixed(1) + ' µJ'], ['v_DS peak', r.vdsPeak.toFixed(0) + ' V'], ['dv/dt off', (r.dvdtOff / 1e9).toFixed(1) + ' V/ns'], ['plateau I_G', ((r.Vpl_theory - vo) / (r.p_.RdrvOff + r.p_.RgOff + r.p_.Rgi)).toFixed(2) + ' A']]);
     };
@@ -134,18 +136,25 @@
 
   /* ---------- IGBT sketch ---------- */
   Deck.hook('s-igbt', { enter() {
+    // qualitative turn-off of an IGBT (sketch, not the MOSFET model): delay, Miller plateau, voltage rise, current fall, tail
+    const sg = (x, a, w) => 1 / (1 + Math.exp(-(x - a) / w));
     const t = [], vce = [], ic = [], vge = [];
-    for (let x = 0; x <= 3; x += 0.005) {
-      t.push(x); const ton = x < 0.5; const v = ton ? 1.8 : (x < 0.8 ? 1.8 + (600 - 1.8) * Math.min(1, (x - 0.5) / 0.25) : 600 + (x < 0.95 ? 120 * Math.sin(Math.PI * (x - 0.8) / 0.15) : 0));
+    for (let x = 0; x <= 3; x += 0.004) {
+      t.push(x);
+      const g1 = 15 - 5.5 * sg(x, 0.25, 0.04);                       // 15 V -> plateau 9.5 V
+      const g2 = -17.5 * sg(x, 0.95, 0.05);                           // plateau -> -8 V after voltage rise
+      vge.push(Math.max(-8, g1 + g2));
+      const v = 1.8 + 598 * sg(x, 0.62, 0.05) + 140 * Math.exp(-Math.pow((x - 0.86) / 0.05, 2));
       vce.push(v);
-      ic.push(ton || x < 0.8 ? 100 : (x < 0.9 ? 100 - 75 * (x - 0.8) / 0.1 : 25 * Math.exp(-(x - 0.9) / 0.35)));
-      vge.push(x < 0.2 ? 15 : (x < 0.5 ? 15 - (15 - 10) * (x - 0.2) / 0.3 : (x < 0.8 ? 10 : Math.max(-8, 10 - 18 * (x - 0.8) / 0.25))));
+      const fall = 100 - 75 * sg(x, 0.84, 0.025);
+      ic.push(x < 0.95 ? fall : 25 * Math.exp(-(x - 0.95) / 0.45));
     }
     const [a, b] = stack($('igbtPlot'), 2);
-    K.plot(a, { x: { min: 0, max: 3 }, y: { min: -10, max: 17, label: 'v_GE (V)' }, series: [{ x: t, y: vge, color: '--c1', label: 'v_GE (+15/−8 V drive)' }], margin: { b: 26 } });
+    K.plot(a, { x: { min: 0, max: 3 }, y: { min: -10, max: 17, label: 'v_GE (V)' }, series: [{ x: t, y: vge, color: '--c1', label: 'v_GE (+15/−8 V drive)' }], margin: { b: 26 },
+      spans: [{ x0: 0.4, x1: 0.85, color: '--c2', opacity: 0.1, label: 'Miller plateau' }] });
     K.plot(b, { x: { min: 0, max: 3, label: 'time (µs, sketch)' }, y: { min: 0, max: 800, label: 'v_CE (V)', color: '--c2' }, y2: { min: 0, max: 130, label: 'i_C (A)', color: '--c3' },
-      series: [{ x: t, y: vce, color: '--c2', label: 'v_CE' }, { x: t, y: ic, color: '--c3', axis: 'y2', label: 'i_C with tail' }],
-      spans: [{ x0: 0.9, x1: 2.2, color: '--c3', opacity: 0.1, label: 'tail current' }] });
+      series: [{ x: t, y: vce, color: '--c2', label: 'v_CE' }, { x: t, y: ic, color: '--c3', axis: 'y2', label: 'i_C' }],
+      spans: [{ x0: 0.95, x1: 2.4, color: '--c3', opacity: 0.1, label: 'tail current (gate cannot remove it)' }] });
   } });
 
   /* ---------- bootstrap ---------- */
@@ -157,7 +166,7 @@
         readout($('bootRead'), [['Q total', E(b.Qtot, 'C')], ['ΔV allowed', b.dV.toFixed(1) + ' V'], ['C_boot min', E(b.Cmin, 'F')], ['choose', E(b.Crec, 'F') + ' X7R']]); };
       const c = K.controls($('bootCtl'), spec, run); run(c.vals);
     },
-    step(n) { const a = $('bootChg'), b = $('bootDis'); if (a) a.style.opacity = n === 1 ? 1 : 0; if (b) b.style.opacity = n === 2 ? 1 : 0; }
+    step(n) { const o = (id, v) => { const e = $(id); if (e) e.style.opacity = v ? 1 : 0; }; o('bootChg', n === 1); ['bootDis', 'bootDis1', 'bootDis2'].forEach(id => o(id, n === 2)); }
   });
 
   /* ---------- gate loop L_G ---------- */
@@ -253,9 +262,9 @@
       K.plot(a, { x: { min: 0, max: 12 }, y: { min: 0, max: 450, label: 'i (A)', color: '--c3' }, y2: { min: 0, max: 800, label: 'v_CE/v_DS (V)', color: '--c2' }, margin: { b: 26 },
         series: [{ x, y: d.i, color: '--c3', label: 'current' }, { x, y: d.v, color: '--c2', axis: 'y2', label: 'voltage' }],
         spans: [{ x0: us(d.tsc0), x1: us(d.tsc0 + tsc), color: '--c3', opacity: 0.08, label: 'withstand time t_sc' }],
-        vlines: [{ x: us(d.tDetect), label: 'fault detected', color: d.ok ? '--ok' : '--bad' }] });
+        vlines: [{ x: us(d.tDetect), label: 'fault detected', color: d.ok ? '--ok' : '--bad' }], legend: true });
       K.plot(b, { x: { min: 0, max: 12, label: 'time (µs)' }, y: { min: 0, max: 12, label: 'DESAT pin (V)' }, series: [{ x, y: d.vdes, color: '--c5', label: 'V_DESAT pin' }],
-        hlines: [{ y: v.Vd, label: 'threshold', color: '--bad' }], vlines: [{ x: us(d.tsc0), label: 'short circuit' }] });
+        hlines: [{ y: v.Vd, label: 'DESAT threshold', color: '--bad', left: true }], vlines: [{ x: us(d.tsc0), label: 'short circuit', dy: 30 }] });
       readout($('dsRead'), [['detection after SC', (us(d.tDetect - d.tsc0)).toFixed(2) + ' µs'], ['withstand t_sc', us(tsc).toFixed(1) + ' µs'], ['energy until detect', E(d.Esc, 'J')], ['verdict', d.ok ? '<span class="ok">SAFE</span>' : '<span class="hl">DEVICE FAILS</span>']]);
     };
     c = K.controls($('dsCtl'), spec, run);
@@ -267,7 +276,7 @@
   let agdCache = null;
   Deck.hook('s-smart', { enter() {
     if (!agdCache) {
-      const base = { Ld: 40e-9, tOn: 5e-9, tOff: 150e-9, tEnd: 330e-9, dt: 10e-12 };
+      const base = { Ld: 40e-9, Rloop: 3, tOn: 5e-9, tOff: 150e-9, tEnd: 330e-9, dt: 10e-12 };
       const r2 = G.switchSim(Object.assign({}, base, { RgOff: 2 }));
       const r30 = G.switchSim(Object.assign({}, base, { RgOff: 30 }));
       const ragd = G.switchSim(Object.assign({}, base, { rgFn: (t, x, p, on) => on ? null : (x[1] > 0.85 * p.Vbus ? 30 : 2) }));
@@ -357,38 +366,15 @@
         addCaption(P, `C_boot = ${E(prm.C, 'F')}, I_QBS + I_lk = 150 µA, high-side on 4 ms`);
       }
     };
-    function addCaption(P, txt) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:14px;top:8px;color:#9fdc9f;font-family:var(--mono);font-size:15px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px'; d.textContent = txt; P.appendChild(d); }
+    function addCaption(P, txt) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:14px;top:4px;color:#9fdc9f;font-family:var(--mono);font-size:15px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px'; d.textContent = txt; P.appendChild(d); }
     list.querySelectorAll('.case').forEach(e => e.onclick = () => { cur = +e.dataset.i; fixed = false; $('clinicAnswer').classList.remove('on'); draw(); });
     $('clinicReveal').onclick = () => $('clinicAnswer').classList.toggle('on');
     $('clinicFix').onclick = () => { fixed = !fixed; draw(); };
     $('clinicAnswer').classList.remove('on'); draw();
   } });
 
-  /* ---------- PCB layout drawings ---------- */
-  function pcb(svgId, good, n) {
-    const s = $(svgId); if (!s) return;
-    const C = (x, y, w, h, t, col = 'var(--soft)') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + h / 2 + 6}" text-anchor="middle" style="font-size:15px;font-weight:700">${t}</text>`;
-    let h = `<rect x="5" y="5" width="630" height="510" rx="14" fill="#2f6b3a" opacity=".18"/>`;
-    if (!good) {
-      h += C(40, 60, 110, 80, 'Driver IC') + C(300, 70, 90, 70, 'Q_H') + C(300, 300, 90, 70, 'Q_L') + C(520, 400, 90, 70, 'C_dc');
-      h += `<path d="M150 100 C 230 100, 220 330, 300 330" stroke="#b87333" stroke-width="5" fill="none"/><path d="M150 120 C 200 460, 380 470, 345 370" stroke="#b87333" stroke-width="5" fill="none" stroke-dasharray="4 4"/>`;
-      h += `<rect x="250" y="160" width="190" height="120" fill="#e08a00" opacity="${n >= 3 ? .55 : .25}"/><text x="345" y="226" text-anchor="middle" style="font-size:15px">SW node pour</text><rect x="20" y="160" width="230" height="120" fill="#e08a00" opacity="${n >= 3 ? .45 : 0}"/>`;
-      if (n >= 1) h += `<path d="M150 100 C 230 100, 220 330, 300 330 L345 370 C 380 470, 200 460, 150 120 Z" fill="var(--c1)" opacity=".28"/><text x="120" y="440" style="font-size:16px;font-weight:700" fill="var(--c1)">gate loop ≈ 40 cm² · 60 nH</text>`;
-      if (n >= 2) h += `<path d="M345 70 L345 30 L600 30 L600 400 M565 470 L565 500 L345 500 L345 370" stroke="var(--c2)" stroke-width="4" fill="none"/><path d="M345 70 L345 30 L600 30 L600 470 L345 500 Z" fill="var(--c2)" opacity=".12"/><text x="400" y="60" style="font-size:16px;font-weight:700" fill="var(--c2)">power loop ≈ 80 nH</text>`;
-      if (n >= 3) h += `<text x="30" y="300" style="font-size:15px;font-weight:700" fill="#a65c00">SW copper under the driver input side!</text>`;
-      if (n >= 4) h += `<text x="330" y="395" style="font-size:15px;font-weight:700" fill="var(--bad)">gate return shares power source → L_S</text>`;
-    } else {
-      h += C(250, 60, 90, 70, 'Q_H') + C(250, 330, 90, 70, 'Q_L') + C(370, 190, 70, 90, 'C_dc') + C(80, 70, 100, 60, 'Drv H') + C(80, 340, 100, 60, 'Drv L');
-      h += `<rect x="190" y="200" width="60" height="70" fill="#e08a00" opacity="${n >= 3 ? .55 : .25}"/><text x="220" y="240" text-anchor="middle" style="font-size:13px">SW</text>`;
-      h += `<line x1="0" y1="165" x2="640" y2="165" stroke="var(--muted)" stroke-dasharray="6 6"/><text x="470" y="160" style="font-size:13px" fill="var(--muted)">isolation slot / no copper</text>`;
-      if (n >= 1) h += `<rect x="180" y="88" width="70" height="20" fill="var(--c1)" opacity=".35"/><rect x="180" y="358" width="70" height="20" fill="var(--c1)" opacity=".35"/><text x="60" y="470" style="font-size:16px;font-weight:700" fill="var(--c1)">gate/return stacked on L1/L2 · ≈ 5 nH</text>`;
-      if (n >= 2) h += `<path d="M340 95 H405 V190 M405 280 V365 H340 M295 130 V330" stroke="var(--c2)" stroke-width="4" fill="none"/><path d="M340 95 H405 V365 H340 Z" fill="var(--c2)" opacity=".15"/><text x="450" y="120" style="font-size:16px;font-weight:700" fill="var(--c2)">power loop ≈ 5–8 nH</text><text x="450" y="142" style="font-size:14px" fill="var(--c2)">(return on L2 under it)</text>`;
-      if (n >= 3) h += `<text x="130" y="300" style="font-size:15px;font-weight:700" fill="#a65c00">small SW node</text>`;
-      if (n >= 4) h += `<text x="60" y="500" style="font-size:15px;font-weight:700" fill="var(--ok)">dedicated Kelvin-source pin to each driver</text>`;
-    }
-    s.innerHTML = h;
-  }
-  Deck.hook('s-pcb', { enter() { pcb('pcbBad', false, 0); pcb('pcbGood', true, 0); }, step(n) { pcb('pcbBad', false, n); pcb('pcbGood', true, n); } });
+  /* ---------- PCB layout drawings (figs.js draws them; steps reveal loops) ---------- */
+  Deck.hook('s-pcb', { step(n, el) { el.querySelectorAll('.pcbStep').forEach(g => { const k = +g.dataset.k; g.style.transition = 'opacity .35s'; g.style.opacity = k <= n ? 1 : (k === 3 ? 0.35 : 0); }); } });
 
   /* ---------- creepage table ---------- */
   window.CREEPAGE = [[50, 1.2], [100, 1.4], [160, 1.6], [200, 2.0], [250, 2.5], [320, 3.2], [400, 4.0], [500, 5.0], [630, 6.3], [800, 8.0], [1000, 10.0]];
@@ -459,6 +445,7 @@
       const Pg = v.Qg * 1e-9 * v.dV * v.f * 1e3; const Pr = Pg * v.Rext; const Pdrv = Pg * (1 - v.Rext) * 0.7 + 0.06;
       const r = window.boardThermal({ Pdrv, Pr, layers: 2, fill: v.fill, h: 12, iters: 900 });
       heat($('thCanvas'), r, 25);
+      $('thMax').textContent = '+' + r.max.toFixed(1) + ' K';
       const thetaJB = 45; const Tj = 25 + r.drv + Pdrv * thetaJB;
       readout($('thRead'), [['gate power', E(Pg, 'W')], ['driver IC power', E(Pdrv, 'W')], ['R_G board ΔT', '+' + r.rr.toFixed(1) + ' K'], ['driver T_j (T_a = 25 °C)', Tj.toFixed(0) + ' °C']]);
       $('thLegend').textContent = `80 × 50 mm board, 2 × 35 µm Cu, h = 12 W/m²K both sides · colour scale 0 … +${r.max.toFixed(1)} K above ambient · driver IC (left source) and R_G (right).`;

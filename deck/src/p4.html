@@ -5,7 +5,7 @@
     <div class="card plotbox" id="prPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="ctrl" id="prCtl"></div><div class="readout" id="prRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div>
-        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π√(L<sub>lead</sub>C<sub>probe</sub>)), ≈ 1 nH/mm.</p></div>
+        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π<span class="sq">√</span><span class="ov">L<sub>lead</sub>C<sub>probe</sub></span>), ≈ 1 nH/mm.</p></div>
       <div class="card small"><ul>
         <li>Spring-tip ground or a probe-tip adapter soldered at the device: <b>&lt; 5 mm loop</b>.</li>
         <li>High-side v<sub>GS</sub>: <b>optically isolated probe</b> (IsoVu-class); a differential probe’s CMRR collapses at 100 V/ns.</li>
@@ -41,7 +41,7 @@
     <div class="card"><h3>2 · Low voltage, then DPT</h3><ol class="small" start="5">
       <li>Gate waveforms with <b>no bus voltage</b> — clean edges?</li>
       <li>Double-pulse test, bus at 10 % → 100 %.</li>
-      <li>Compare v<sub>GS</sub> plateau with V<sub>TH</sub> + √(I/K).</li>
+      <li>Compare v<sub>GS</sub> plateau with V<sub>TH</sub> + <span class="sq">√</span><span class="ov">I/K</span>.</li>
       <li>Look at the <b>OFF</b> device’s gate during the other edge.</li></ol></div>
     <div class="card"><h3>3 · Under load</h3><ol class="small" start="9">
       <li>Dead-time vs propagation-delay mismatch.</li>
@@ -59,9 +59,9 @@
   <div class="sh"><div><div class="kicker">PCB layout considerations</div><h2>Two loops to shrink, one node to keep away</h2></div><div class="cite">[5], [1], [9]</div></div>
   <div class="body cols2">
     <div class="card"><h3 style="color:var(--bad)">✗ Typical first layout</h3>
-      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbBad"></svg></div>
+      <div class="fig" id="pcbBad"></div></div>
     <div class="card"><h3 style="color:var(--ok)">✓ Recommended</h3>
-      <svg class="sch" viewBox="0 0 640 520" style="height:520px" id="pcbGood"></svg></div>
+      <div class="fig" id="pcbGood"></div></div>
   </div>
   <aside class="notes"><p>2 min. Click 1: gate loop (blue) — driver far away vs at the device with return on the adjacent layer. Click 2: power commutation loop (red) — decoupling cap across the half-bridge. Click 3: switch-node copper (orange) — minimise area under the driver, no ground pour under the HV side. Click 4: Kelvin source shared vs dedicated.</p></aside>
 </section>
@@ -146,7 +146,7 @@
 <section class="slide" data-min="0.5" data-title="Thermal analysis" data-section="⑧ Tools" id="s-thermal">
   <div class="sh"><div><div class="kicker">Thermal analysis</div><h2>Where does Q<sub>G</sub>ΔVf burn? A 2-D board model</h2></div><div class="tiny">finite-difference copper + FR-4, live</div></div>
   <div class="body c64">
-    <div class="card" style="display:flex;flex-direction:column;gap:6px"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><div class="tiny" id="thLegend"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="thwrap"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><span class="tag2" style="left:41%;top:68%">↑ driver IC</span><span class="tag2" style="left:56%;top:28%">R<sub>G</sub> ↓</span><span class="tag2" style="left:8%;top:8%;font-weight:400">80 × 50 mm board</span></div><div style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center" class="tiny"><span>ambient (+0 K)</span><div class="cbar"></div><span id="thMax"></span></div><div class="tiny" id="thLegend"></div></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="ctrl" id="thCtl"></div><div class="readout" id="thRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
       <div class="card small">Power split: P<sub>drv</sub> = P<sub>G</sub>·R<sub>OH/OL</sub>/R<sub>tot</sub>, P<sub>R</sub> = P<sub>G</sub>·R<sub>ext</sub>/R<sub>tot</sub>. Full 3-D: ANSYS Icepak / Mechanical with the ECAD import (copper maps per layer); this 2-D model is the sanity check.</div>
@@ -219,6 +219,7 @@
   <div class="body cols2">
     <div class="card"><h3>Materials</h3><ul class="small">
       <li>Deck, app, LTspice files, quiz &amp; exam questions: GitHub repository <code>EE561-GateDrive</code></li>
+      <li><code>lecture-notes/</code>: full written notes for every slide (HTML + PDF)</li>
       <li><code>quiz/</code>: quiz (closed book, cheat sheet allowed), answer key, 3 potential final-exam questions</li>
       <li><code>references/references.md</code>: full list with links</li></ul></div>
     <div class="card" style="display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:var(--accent)">Q &amp; A</div>

@@ -129,3 +129,25 @@ svg.sch .flow{stroke-dasharray:10 8;animation:flow 0.7s linear infinite}
 .kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .heat{image-rendering:pixelated;width:100%;border-radius:8px}
+
+.fig{width:100%;display:flex;justify-content:center;align-items:center}.fig svg{display:block}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.sq{font-family:var(--font);font-style:normal;margin-right:1px}.ov{border-top:1.6px solid currentColor;padding:0 2px;margin-left:-1px}
+#clinicPlot{padding-top:30px}
+.thwrap{position:relative}.thwrap .tag2{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.88);color:#111;border:1.5px solid #111;border-radius:6px;padding:1px 7px;font-size:14px;font-weight:700;white-space:nowrap}
+.cbar{height:14px;border-radius:4px;background:linear-gradient(90deg,rgb(0,0,255),rgb(128,102,128) 25%,rgb(255,204,0) 50%,rgb(255,102,0) 75%,rgb(255,0,0))}
+
+/* contents slide + index panel */
+.tocg{display:flex;flex-direction:column;gap:2px}
+a.tocl{display:flex;gap:10px;font-size:17px;line-height:1.3;color:var(--ink);text-decoration:none;cursor:pointer;padding:3px 4px;border-radius:6px}
+a.tocl:hover{background:var(--soft);color:var(--accent)} a.tocl span{font-family:var(--mono);color:var(--muted);min-width:26px;text-align:right} a.tocl em{color:var(--muted);font-size:14px}
+#indexBtn{position:fixed;left:12px;bottom:12px;z-index:16;width:38px;height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);font-size:20px;cursor:pointer;opacity:.55;transition:opacity .2s}
+#indexBtn:hover{opacity:1}
+#indexPanel{position:fixed;left:0;top:0;bottom:0;width:360px;max-width:90vw;background:#12161d;color:#e6e9ef;z-index:31;overflow:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.4);font-family:var(--font);padding-bottom:30px}
+#indexPanel.on{transform:none}
+.ixhead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:800;font-size:18px;border-bottom:1px solid #2a3140;position:sticky;top:0;background:#12161d}
+.ixclose{background:none;border:none;color:#e6e9ef;font-size:24px;cursor:pointer}
+.ixsec{padding:12px 16px 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ff7a86;font-weight:700}
+a.ixl{display:flex;gap:10px;padding:5px 16px;font-size:15px;color:#d5dae4;text-decoration:none;cursor:pointer}
+a.ixl span{color:#7f8aa0;min-width:22px;text-align:right;font-family:var(--mono)}
+a.ixl:hover{background:#1e2430} a.ixl.cur{background:#2a1b20;color:#fff;border-left:3px solid #ff4d5e}

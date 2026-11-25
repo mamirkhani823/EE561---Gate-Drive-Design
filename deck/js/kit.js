@@ -39,9 +39,9 @@
     if (Y2 && Y2.label) { const x = Wd - 12; const t = el('text', { x, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'lbl', transform: `rotate(90 ${x} ${m.t + ph / 2})` }, svg); setT(t, Y2.label); if (Y2.color) t.style.fill = css(Y2.color); }
     if (o.title) { const t = el('text', { x: m.l, y: 20, class: 'lbl' }, svg); setT(t, o.title); }
     // spans
-    (o.spans || []).forEach(s => { const rr = el('rect', { x: sx(s.x0), y: m.t, width: Math.max(0, sx(s.x1) - sx(s.x0)), height: ph, fill: css(s.color || '--soft'), opacity: s.opacity || 0.55 }, svg); if (s.label) { const t = el('text', { x: (sx(s.x0) + sx(s.x1)) / 2, y: m.t + ph - 8, 'text-anchor': 'middle', class: 'lbl' }, svg); setT(t, s.label); } });
-    (o.hlines || []).forEach(h => { const yy = (h.axis === 'y2' ? sy2 : sy)(h.y); el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: css(h.color || '--muted'), 'stroke-dasharray': '6 5', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: m.l + pw - 4, y: yy - 6, 'text-anchor': 'end' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
-    (o.vlines || []).forEach(h => { const xx = sx(h.x); el('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: css(h.color || '--muted'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: xx + 4, y: m.t + 14 + (h.dy || 0) }, svg); setT(t, h.label); } });
+    (o.spans || []).forEach(s => { const rr = el('rect', { x: sx(s.x0), y: m.t, width: Math.max(0, sx(s.x1) - sx(s.x0)), height: ph, fill: css(s.color || '--soft'), opacity: s.opacity || 0.55 }, svg); if (s.label) { const t = el('text', { x: (sx(s.x0) + sx(s.x1)) / 2, y: m.t + ph - 8, 'text-anchor': 'middle', class: 'lbl halo' }, svg); setT(t, s.label); } });
+    (o.hlines || []).forEach(h => { const yy = (h.axis === 'y2' ? sy2 : sy)(h.y); el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: css(h.color || '--muted'), 'stroke-dasharray': '6 5', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: h.left ? m.l + 8 : m.l + pw - 10, y: yy - 7, 'text-anchor': h.left ? 'start' : 'end', class: 'lbl halo' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
+    (o.vlines || []).forEach(h => { const xx = sx(h.x); el('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: css(h.color || '--muted'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: xx + 6, y: m.t + 44 + (h.dy || 0), class: 'lbl halo' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
     // clip
     const cid = 'c' + Math.random().toString(36).slice(2);
     const cp = el('clipPath', { id: cid }, el('defs', {}, svg)); el('rect', { x: m.l, y: m.t, width: pw, height: ph }, cp);
@@ -53,10 +53,11 @@
       const p = el('path', { d, fill: 'none', stroke: css(s.color || '--c1'), 'stroke-width': s.width || 2.4, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }, g);
       if (s.animate) { const L = p.getTotalLength ? p.getTotalLength() : 3000; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.transition = `stroke-dashoffset ${s.animate}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0)); }
     });
-    (o.points || []).forEach(pt => { const yy = pt.axis === 'y2' ? sy2 : sy; el('circle', { cx: sx(pt.x), cy: yy(pt.y), r: pt.r || 5, fill: css(pt.color || '--accent') }, svg); if (pt.text) { const t = el('text', { x: sx(pt.x) + (pt.dx || 8), y: yy(pt.y) + (pt.dy || -8), class: 'lbl' }, svg); setT(t, pt.text); t.style.fill = css(pt.color || '--ink'); } });
+    (o.points || []).forEach(pt => { const yy = pt.axis === 'y2' ? sy2 : sy; el('circle', { cx: sx(pt.x), cy: yy(pt.y), r: pt.r || 5, fill: css(pt.color || '--accent') }, svg); if (pt.text) { const t = el('text', { x: sx(pt.x) + (pt.dx || 8), y: yy(pt.y) + (pt.dy || -8), class: 'lbl halo', 'text-anchor': pt.anchor || 'start' }, svg); setT(t, pt.text); t.style.fill = css(pt.color || '--ink'); } });
     if (o.legend !== false) {
-      let lx = m.l + 10, ly = m.t + 18;
+      let lx = m.l + 10, ly = m.t + 18; const lgBg = el('rect', { x: m.l + 2, y: m.t + 2, width: 10, height: 24, rx: 4, fill: css('--paper'), opacity: 0.88 }, svg);
       (o.series || []).filter(s => s.label).forEach(s => { el('line', { x1: lx, x2: lx + 22, y1: ly - 5, y2: ly - 5, stroke: css(s.color || '--c1'), 'stroke-width': 3, 'stroke-dasharray': s.dash || '' }, svg); const t = el('text', { x: lx + 28, y: ly, class: 'lbl' }, svg); setT(t, s.label); t.style.fill = css(s.color || '--c1'); lx += 36 + s.label.length * 8.6; });
+      lgBg.setAttribute('width', Math.max(0, Math.min(pw - 4, lx - m.l)));
     }
     return { svg, sx, sy, sy2, m, pw, ph };
   }

@@ -110,6 +110,24 @@
   document.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 60) (dx < 0 ? next : prev)(); tx = null; });
   document.getElementById('prevb').onclick = prev; document.getElementById('nextb').onclick = next;
 
+  // ---------- index: contents slide grid + slide-out panel ----------
+  function groups() { const g = []; slides.forEach((s, i) => { const sec = s.dataset.section || 'Opening'; let last = g[g.length - 1]; if (!last || last.sec !== sec) g.push(last = { sec, items: [] }); last.items.push({ i, t: (s.dataset.title || ('Slide ' + (i + 1))).replace(/ \(optional\)$/, ''), min: +(s.dataset.min || 0) }); }); return g; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  const toc = document.getElementById('tocGrid');
+  if (toc) {
+    toc.innerHTML = groups().map(g => `<div class="card tight tocg"><div class="kicker" style="font-size:14px">${esc(g.sec)}</div>${g.items.map(x => `<a class="tocl" data-i="${x.i}"><span>${x.i + 1}</span>${esc(x.t)}${x.min === 0 ? ' <em>(optional)</em>' : ''}</a>`).join('')}</div>`).join('');
+    toc.querySelectorAll('.tocl').forEach(a => a.onclick = e => { e.stopPropagation(); show(+a.dataset.i, 0); });
+  }
+  const idx = document.getElementById('indexPanel');
+  function buildIndex() {
+    idx.innerHTML = `<div class="ixhead">Index <a href="../lecture-notes/index.html#n${cur + 1}" target="_blank" style="font-size:13px;color:#ff9aa4;font-weight:600;margin-left:auto;margin-right:12px">lecture notes ↗</a><button class="ixclose" title="close (Esc)">×</button></div>` + groups().map(g => `<div class="ixsec">${esc(g.sec)}</div>${g.items.map(x => `<a class="ixl ${x.i === cur ? 'cur' : ''}" data-i="${x.i}"><span>${x.i + 1}</span>${esc(x.t)}</a>`).join('')}`).join('');
+    idx.querySelectorAll('.ixl').forEach(a => a.onclick = () => { show(+a.dataset.i, 0); idx.classList.remove('on'); });
+    idx.querySelector('.ixclose').onclick = () => idx.classList.remove('on');
+  }
+  function toggleIndex() { if (!idx.classList.contains('on')) buildIndex(); idx.classList.toggle('on'); }
+  document.getElementById('indexBtn').onclick = e => { e.stopPropagation(); toggleIndex(); };
+  document.addEventListener('keydown', e => { if ((e.key === 'i' || e.key === 'I') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) toggleIndex(); if (e.key === 'Escape') idx.classList.remove('on'); });
+
   window.Deck = { hook: (id, h) => { hooks[id] = h; if (slides[cur] && slides[cur].id === id && h.enter) { h.enter(slides[cur]); applySteps(slides[cur], stepN); } }, show, next, prev, get cur() { return cur; }, get step() { return stepN; } };
   const start = parseInt((location.hash || '#1').slice(1), 10) || 1;
   requestAnimationFrame(() => show(start - 1, 0));

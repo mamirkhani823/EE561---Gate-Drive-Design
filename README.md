@@ -4,7 +4,8 @@ METU EE561 *Advanced Static Power Conversion*, Fall 2026 · presented by **Moham
 
 | | What | Open |
 |---|---|---|
-| 🎞️ | **Interactive deck** — 40 slides, ≈ 49 min, live simulations of the switching transient, parasitics, crosstalk, DESAT, probing artefacts, a 6-case debug clinic and a 2-D board thermal model | [`deck/index.html`](deck/index.html) |
+| 🎞️ | **Interactive deck** — 41 slides, ≈ 49 min, live simulations of the switching transient, parasitics, crosstalk, DESAT, probing artefacts, a 6-case debug clinic and a 2-D board thermal model | [`deck/index.html`](deck/index.html) |
+| 📖 | **Lecture notes** — full written explanation of every slide with thumbnails, equations, self-check questions, glossary (HTML + 31-page PDF) | [`lecture-notes/index.html`](lecture-notes/index.html) |
 | 🛠️ | **Gate Driver Design Studio** — topology-aware app: device library, 60 gate-driver ICs, weighted optimisation (price · performance · efficiency · size · robustness) with Pareto view, R<sub>G</sub>/bootstrap/bias sizing, schematic, simulated DPT waveforms, PCB-layout checklist, thermal estimate, BOM export | [`app/index.html`](app/index.html) |
 | 📈 | **LTspice decks** — double-pulse test, parasitic sweeps, crosstalk + Miller clamp, bootstrap UVLO, SiC Zener-split negative bias, DESAT | [`simulations/ltspice/`](simulations/ltspice/) |
 | 📝 | **Quiz** (4 questions, 50 pts), **answer key**, **3 potential final-exam questions** with solutions, **cheat sheet** | [`quiz/`](quiz/) |
@@ -26,7 +27,9 @@ Everything runs offline in Chrome or Edge — no installation. With GitHub Pages
 
 ## Repository layout
 ```
-deck/              interactive slides (index.html, src/, js/gdsim.js physics, js/sims.js figures)
+deck/              interactive slides (contents slide + I-key index)
+lecture-notes/     written notes per slide (index.html, PDF, img/ thumbnails, build_notes.py)
+#                   (index.html, src/, js/gdsim.js physics, js/sims.js figures)
 app/               Gate Driver Design Studio (single-file build: index.html; sources in src/)
 simulations/ltspice/  .cir netlists + models.lib
 quiz/              quiz, answer key, final-exam questions, cheat sheet (PDF + sources)

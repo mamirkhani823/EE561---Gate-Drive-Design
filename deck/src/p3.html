@@ -19,7 +19,7 @@
         <li class="step" data-s="1"><b>Rails:</b> +18 / −4 V → ΔV = 22 V (vendor-recommended window).</li>
         <li class="step" data-s="2"><b>Gate power:</b> 45 nC × 22 V × 100 kHz = <span class="hl">0.10 W</span>/switch; + I<sub>Q</sub> ≈ 0.06 W → bias ≥ 0.2 W/channel → 1–2 W isolated module.</li>
         <li class="step" data-s="3"><b>R<sub>G,on</sub>:</b> t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = 12 nC/8 ns = 1.5 A → R<sub>tot</sub> = (18−7)/1.5 = 7.3 Ω → R<sub>ext</sub> ≈ 7.3 − 5 − 0.7 ≈ <span class="hl">1.6 → 2.2 Ω</span>.</li>
-        <li class="step" data-s="4"><b>Damping:</b> 2√(15 nH/1.5 nF) = 6.3 Ω &lt; 7.9 Ω → ζ ≈ 1.25 ✓.</li>
+        <li class="step" data-s="4"><b>Damping:</b> 2<span class="sq">√</span><span class="ov">15 nH/1.5 nF</span> = 6.3 Ω &lt; 7.9 Ω → ζ ≈ 1.25 ✓.</li>
         <li class="step" data-s="5"><b>Crosstalk:</b> V<sub>DS</sub>·C<sub>GD,avg</sub>/C<sub>iss</sub> ≈ 400 × 30 pF / 1.5 nF = 8 V ≫ V<sub>TH</sub> − V<sub>off</sub> = 5.8 V → <span class="hl">needs −4 V and Miller clamp</span>, then verify by DPT.</li>
         <li class="step" data-s="6"><b>Driver:</b> I<sub>pk</sub> = 22/7.9 ≈ 2.8 A source, 22/6 ≈ 3.7 A sink; CMTI ≥ 100 V/ns; V<sub>DD</sub>−V<sub>EE</sub> ≥ 22 V; working 400 V → reinforced isolated dual or 2× single with clamp.</li>
       </ol>
@@ -87,7 +87,7 @@
     <div class="card plotbox" id="agdPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="readout" id="agdRead" style="grid-template-columns:repeat(3,1fr)"></div>
-        <p class="tiny" style="margin-top:6px">Live model: weak drive (R<sub>G</sub> = 30 Ω) during current rise, strong (2 Ω) once the plateau starts — a 2-stage AGD in its simplest form.</p></div>
+        <p class="tiny" style="margin-top:6px">Live model (turn-off): strong drive (2 Ω) while v<sub>DS</sub> rises, then weak (30 Ω) once v<sub>DS</sub> passes 85 % of V<sub>bus</sub> — slows di/dt only during the current fall, where the overshoot is made.</p></div>
       <div class="card small"><h3>In products today</h3><ul>
         <li><b>TI UCC5880-Q1:</b> drive strength changed in real time over SPI (traction inverters).</li>
         <li><b>Infineon X3 digital (1ED38xx):</b> I²C-programmable DESAT, soft-off, two-level turn-off.</li>
@@ -95,5 +95,5 @@
         <h3 style="margin-top:8px">In research</h3><ul><li>Multi-level / closed-loop slew control for SiC [11]; crosstalk suppression with auxiliary gate circuits [10]; condition monitoring of V<sub>TH</sub> and R<sub>DS(on)</sub>.</li></ul></div>
     </div>
   </div>
-  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage drive: lower overshoot than 2 Ω with loss much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
+  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage turn-off drive: about 25 % less overshoot than 2 Ω, with E<sub>off</sub> much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
 </section>
