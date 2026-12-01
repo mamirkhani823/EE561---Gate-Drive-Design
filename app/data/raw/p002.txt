@@ -1,0 +1,25 @@
+LF21844NTR;IXYS Integrated Circuits;2.12;Half-Bridge Drivers;Half-Bridge;2;-;10;20;-;SOIC-14
+IX4427N;IXYS Integrated Circuits;0.977;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;35;-;SOIC-8
+IXDN609SIATR;IXYS Integrated Circuits;1.47;IGBT, MOSFET Gate Drivers;Low-Side;1;9 A;4.5;35;Non-Inverting;SOIC-8
+A4955GESTR-T;Allegro MicroSystems;1.52;MOSFET Gate Drivers;Full-Bridge;2;68 mA;5.5;50;-;QFN-20
+VNHD7012AYTR;STMicroelectronics;4.15;MOSFET Gate Drivers;Half-Bridge;2;38 A;4;28;-;PowerSSO-36
+CSD95377Q4M;Texas Instruments;2.80;Driver ICs - Various;-;1;35 A;4.5;5.5;-;VSON-CLIP-8
+TBD62503AFG,EL;Toshiba;1.94;Driver ICs - Various;Low-Side;7;300 mA;2.5;25;Inverting;SOP-16
+NCP5106ADR2G;onsemi;1.18;IGBT, MOSFET Gate Drivers;Half-Bridge;2;500 mA;-0.3;20;-;SOIC-8
+IR2302STRPBF;Infineon Technologies;1.44;IGBT, MOSFET Gate Drivers;Half-Bridge;2;350 mA;5;20;-;SOIC-8
+HIP4086ABZ;Renesas / Intersil;7.76;MOSFET Gate Drivers;High-Side, Low-Side;6;500 mA;7;15;-;SOIC-24
+L6491DTR;STMicroelectronics;1.92;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;4 A;10;20;-;SOIC-14
+L9301-TR;STMicroelectronics;6.52;Driver ICs - Various;High-Side, Low-Side;8;2.2 A;4.75;5.25;-;PowerSSO-36
+NCD57090CDWR2G;onsemi;2.33;IGBT, MOSFET Gate Drivers;-;1;6.5 A;20;20;Non-Inverting;SOIC-8
+NCP51705MNTXG;onsemi;3.55;MOSFET Gate Drivers;Low-Side;1;6 A;10;22;-;QFN-24
+L6385ED;STMicroelectronics;2.70;Half-Bridge Drivers;High-Side, Low-Side;2;650 mA;-0.3;17;-;-
+IX4310TTR;IXYS Integrated Circuits;0.817;MOSFET Gate Drivers;Low-Side;1;2 A;5;24;-;SOT-23-5
+IX4428NTR;IXYS Integrated Circuits;0.95;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;35;-;SOIC-8
+AUIRS21811STR;Infineon Technologies;2.56;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;1.9 A;10;20;-;SOIC-8
+EL7457CLZ-T7;Renesas / Intersil;7.10;MOSFET Gate Drivers;High-Side, Low-Side;4;2 A;4.5;18;Non-Inverting;QFN EP
+TBD62004AFG,EL;Toshiba;1.23;Driver ICs - Various;Low-Side;7;500 mA;7;25;Inverting;SOP-16
+TCK401G,LF;Toshiba;0.515;MOSFET Gate Drivers;High-Side;1;38 uA;2.7;28;-;WCSP-6E-6
+NCP5901BDR2G;onsemi;0.462;MOSFET Gate Drivers;Half-Bridge;2;-;4.5;13.2;-;SOIC-8
+NCV57081ADR2G;onsemi;4.48;-;-;-;-;-;-;-;SOIC-8
+ISL6700IBZ-T;Renesas / Intersil;4.23;Half-Bridge Drivers;High-Side, Low-Side;-;1.25 A;9;15;-;SOIC-8
+2SP0115T2A0-FF600R17ME4;Power Integrations;81.86;IGBT, MOSFET Gate Drivers;Half-Bridge;2;15 A;14.5;15.5;-;-

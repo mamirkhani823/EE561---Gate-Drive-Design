@@ -47,10 +47,11 @@ page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <title>Lecture notes — Gate Drive Design for Power Switches (EE561)</title>
 <style>
 :root{{--ink:#15181f;--muted:#5d6470;--line:#dde0e6;--accent:#c8102e;--accent2:#1f4e9c;--soft:#f1f3f6}}
-*{{box-sizing:border-box}} body{{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.58;background:#fff}}
+@font-face{{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans.woff) format("woff");font-weight:100 700;font-style:normal}}@font-face{{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans-Italic.woff) format("woff");font-weight:100 700;font-style:italic}}@font-face{{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4.woff) format("woff");font-weight:200 900;font-style:normal}}@font-face{{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4-Italic.woff) format("woff");font-weight:200 900;font-style:italic}}
+*{{box-sizing:border-box}} body{{margin:0;font-family:"IBM Plex Sans","Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.58;background:#fff}}
 .wrap{{max-width:1100px;margin:auto;padding:28px 28px 80px}}
 header.cover{{border-bottom:4px solid var(--accent);padding-bottom:18px;margin-bottom:24px}}
-.k{{color:var(--accent);font-weight:800;letter-spacing:.18em;font-size:13px}} h1{{font-size:38px;line-height:1.1;margin:8px 0}} .sub{{color:var(--muted);font-size:18px}}
+.k{{color:var(--accent);font-weight:800;letter-spacing:.18em;font-size:13px}} h1{{font-family:"Source Serif 4",Georgia,serif;font-weight:650;font-size:40px;line-height:1.1;margin:8px 0}} h2{{font-family:"Source Serif 4",Georgia,serif;font-weight:650}} i.v{{font-family:"Source Serif 4",Georgia,serif;font-style:italic}} sub{{font-family:"Source Serif 4",Georgia,serif}} .sub{{color:var(--muted);font-size:18px}}
 h2.part{{font-size:24px;color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:6px;margin:42px 0 12px;page-break-before:always}}
 .toc{{columns:2;column-gap:32px;font-size:14.5px}} .toc>li{{break-inside:avoid;margin-bottom:10px;list-style:none}} .toc ul{{padding-left:16px;margin:2px 0}} .toc a{{color:var(--ink);text-decoration:none}} .toc a:hover{{color:var(--accent)}} .toc{{padding-left:0}}
 section.sl{{padding:16px 0 18px;border-bottom:1px solid var(--line);break-inside:avoid}}
@@ -59,7 +60,7 @@ section.sl{{padding:16px 0 18px;border-bottom:1px solid var(--line);break-inside
 .grid{{display:grid;grid-template-columns:400px 1fr;gap:22px;margin-top:10px;align-items:start}}
 .thumb img{{width:100%;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.06)}}
 .txt p{{margin:0 0 9px}} .txt ul,.txt ol{{margin:0 0 9px;padding-left:22px}} .txt li{{margin:2px 0}}
-.eq{{font-family:"Cambria Math","STIX Two Math",Georgia,serif;background:var(--soft);border-radius:8px;padding:6px 12px;margin:6px 0 10px;font-size:17px}}
+.eq{{font-family:"Source Serif 4",Georgia,serif;background:var(--soft);border-radius:8px;padding:6px 12px;margin:6px 0 10px;font-size:17px}}
 .q{{background:#f3faf6;border-left:4px solid #1d8a4e;padding:8px 12px;border-radius:6px;font-size:15px;margin-top:6px}} details summary{{cursor:pointer;color:#1d8a4e;font-weight:600}}
 code{{background:var(--soft);padding:0 4px;border-radius:4px;font-size:.9em}} .muted{{color:var(--muted)}}
 table{{border-collapse:collapse;width:100%;font-size:14.5px}} td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}}
@@ -76,6 +77,6 @@ table{{border-collapse:collapse;width:100%;font-size:14.5px}} td,th{{border-bott
 <h2 class="part" id="gloss">Symbols and abbreviations</h2><table>{gloss}</table>
 <h2 class="part" id="refs">References</h2><ol class="refs">{refs}</ol><ol class="refs" start="19">{refs2}</ol>
 <p class="muted" style="margin-top:30px">Generated from the deck sources by <code>lecture-notes/build_notes.py</code>. Engineering estimates; verify against datasheets, simulation and measurement.</p>
-</div></body></html>'''
+</div><script src="../deck/js/math.js"></script></body></html>'''
 open(os.path.join(here, 'index.html'), 'w', encoding='utf-8').write(page)
 print('slides', len(slides), 'with notes', sum(1 for s in slides if s['id'] in NOTES), 'missing', [s['id'] for s in slides if s['id'] not in NOTES])

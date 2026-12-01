@@ -1,0 +1,25 @@
+MD1820K6-G;Microchip Technology;1.61;-;-;-;-;-;-;-;VQFN-16
+MIC4604YM-TR;Microchip Technology;0.844;MOSFET Gate Drivers;Half-Bridge;1;1.5 A;5.5;16;-;SOIC-8
+MCP14A0152T-E/MAY;Microchip Technology;0.879;MOSFET Gate Drivers;-;1;1.5 A;4.5;18;Non-Inverting;DFN-6
+FAN7382M1X;onsemi;1.78;IGBT, MOSFET Gate Drivers;Half-Bridge;2;650 mA;10;20;-;SOP-14
+MCP14A0302T-E/SN;Microchip Technology;0.932;MOSFET Gate Drivers;-;1;3 A;4.5;18;Non-Inverting;SOIC-8
+MCP14A0601-E/MS;Microchip Technology;1.35;MOSFET Gate Drivers;-;1;6 A;4.5;18;Inverting;MSOP-8
+HV9901NG-G;Microchip Technology;4.34;Relay Drivers;-;1;1 mA;10;450;Non-Inverting;SOIC-16
+MIC4427ZM-TR;Microchip Technology;1.07;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Non-Inverting;SOIC-8
+MIC4429YMM;Microchip Technology;1.83;MOSFET Gate Drivers;Low-Side;1;6 A;4.5;18;Inverting;MSOP-8
+IR2156STRPBF;Infineon Technologies;2.16;Half-Bridge Drivers;High-Side, Low-Side;2;400 mA;10;25;-;SOIC-14
+MCP1404T-E/SN;Microchip Technology;2.33;MOSFET Gate Drivers;-;2;4.5 A;4.5;18;Non-Inverting;SOIC-8
+MCP14A0304T-E/SN;Microchip Technology;1.01;MOSFET Gate Drivers;-;2;3 A;4.5;18;Non-Inverting;SOIC-8
+MCP14A0451-E/SN;Microchip Technology;1.27;MOSFET Gate Drivers;High-Side;2;4.5 A;4.5;18;-;SOIC-8
+MADRCC0006;MACOM;13.06;FET Switch;-;-;-;4.5;5.5;-;SOIC-8
+MIC4468YWM-TR;Microchip Technology;4.51;MOSFET Gate Drivers;Low-Side;4;1.2 A;4.5;18;Non-Inverting;SOIC-16
+MC33816AE;NXP Semiconductors;9.07;Driver ICs - Various;High-Side, Low-Side;12;2.2 A;4.75;5.25;-;LQFP-64
+IR2233SPbF;Infineon Technologies;9.47;IGBT, MOSFET Gate Drivers;Half-Bridge;6;500 mA;10;20;-;SOIC-28
+SI8261BBC-C-IS;Skyworks Solutions, Inc.;2.83;Isolated Gate Drivers;-;1;4 A;6.5;30;-;SOIC-8
+SI8261BBC-C-ISR;Skyworks Solutions, Inc.;2.36;Isolated Gate Drivers;-;1;4 A;6.5;30;-;SOIC-8
+MAX4427ESA+;Analog Devices / Maxim Integrated;6.77;MOSFET Gate Drivers;-;2;1.5 A;4.5;18;Non-Inverting;SOIC-8
+FDA217STR;IXYS Integrated Circuits;6.86;MOSFET Gate Drivers;-;2;27 uA;5;-;-;SOIC-8
+LTC4449IDCB#TRPBF;Analog Devices;3.05;MOSFET Gate Drivers;High-Side, Low-Side;2;4.5 A;4;6.5;-;DFN-8
+RRP63175-NM0;Renesas / Intersil;1.15;-;-;-;-;-;-;-;SCTDFN-6
+MAX4429ESA+;Analog Devices / Maxim Integrated;5.25;MOSFET Gate Drivers;-;1;6 A;4.5;18;Inverting;SOIC-8
+NCP81074BMNTBG;onsemi;1.73;MOSFET Gate Drivers;Low-Side;1;10 A;4.5;20;-;-

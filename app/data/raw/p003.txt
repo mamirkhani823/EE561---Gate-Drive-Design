@@ -1,0 +1,25 @@
+IR2183SPBF;Infineon Technologies;3.61;IGBT, MOSFET Gate Drivers;Half-Bridge;2;1.9 A;10;20;-;SOIC-8
+TC1411NEUA713;Microchip Technology;1.43;MOSFET Gate Drivers;Low-Side;1;1 A;4.5;16;Non-Inverting;MSOP-8
+TC4426AVPA;Microchip Technology;1.94;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting;PDIP-8
+TC4428ACOA713;Microchip Technology;1.44;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting, Non-Inverting;SOIC-8
+TC4469EOE;Microchip Technology;4.88;MOSFET Gate Drivers;Low-Side;4;1.2 A;4.5;18;Inverting, Non-Inverting;SOIC-16
+FAD6263M1X;onsemi;2.65;IGBT, MOSFET Gate Drivers;Half-Bridge;2;3 A;10;22;-;SOIC-16
+MIC4420ZM-TR;Microchip Technology;1.43;MOSFET Gate Drivers;Low-Side;1;6 A;4.5;18;Non-Inverting;SOIC-8
+A4919GLPTR-T;Allegro MicroSystems;3.29;MOSFET Gate Drivers;3-Phase / Three Phase;6;-;5.5;50;-;TSSOP-28
+SLG55021-200010V;Renesas / Dialog;0.568;MOSFET Gate Drivers;High-Side;1;400 uA;4.75;5.25;-;TDFN-8
+NJW4814MLE-TE1;Nisshinbo;4.04;Half-Bridge Drivers;High-Side, Low-Side;2;20 mA;2.7;5.5;-;EQFN24-LE-24
+MCP14A0452T-E/SN;Microchip Technology;1.27;MOSFET Gate Drivers;High-Side;2;4.5 A;4.5;18;-;SOIC-8
+MCP14E8-E/SN;Microchip Technology;1.69;MOSFET Gate Drivers;-;2;2 A;4.5;18;Inverting, Non-Inverting;SOIC-8
+TC1411NEOA713;Microchip Technology;1.39;MOSFET Gate Drivers;Low-Side;1;1 A;4.5;16;Non-Inverting;SOIC-8
+TC4426COA;Microchip Technology;1.44;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting;SOIC-8
+TC4452VMF;Microchip Technology;2.49;MOSFET Gate Drivers;Low-Side;1;12 A;4.5;18;Non-Inverting;DFN-8
+MIC4120YML-TR;Microchip Technology;1.39;MOSFET Gate Drivers;Low-Side;1;6 A;4.5;20;Non-Inverting;MLF-8
+FDMF3170;onsemi;3.13;MOSFET Gate Drivers;High-Side, Low-Side;2;70 A;4.5;5.5;-;PQFN-39
+IR2010SPBF;Infineon Technologies;3.69;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;3 A;10;20;-;SOIC-16
+MCP14A0451-E/MS;Microchip Technology;1.19;MOSFET Gate Drivers;High-Side;2;4.5 A;4.5;18;-;MSOP-8
+TC1413NCPA;Microchip Technology;1.87;MOSFET Gate Drivers;Low-Side;1;3 A;4.5;16;Non-Inverting;PDIP-8
+TC4426COA713;Microchip Technology;1.44;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting;SOIC-8
+MIC4428YMM-TR;Microchip Technology;1.02;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting, Non-Inverting;MSOP-8
+MCP14A0301T-E/SN;Microchip Technology;0.932;MOSFET Gate Drivers;-;2;3 A;4.5;18;Inverting;SOIC-8
+MCP14A0455T-E/SN;Microchip Technology;0.993;MOSFET Gate Drivers;-;2;4.5 A;4.5;18;Inverting, Non-Inverting;SOIC-8
+A89500KEJSR;Allegro MicroSystems;2.07;MOSFET Gate Drivers;Half-Bridge;2;-;8;15;-;DFN-10

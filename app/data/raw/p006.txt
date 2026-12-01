@@ -1,0 +1,25 @@
+NCV5705BDR2G;onsemi;1.39;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;1;4 A;0;20;Inverting;SOIC-8
+NCV7520MWTXG;onsemi;3.92;MOSFET Gate Drivers;Low-Side;6;26.5 mA;4.75;5.25;-;QFN-32
+IRS23364DSTRPBF;Infineon Technologies;2.88;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;6;200 mA;11.5;20;-;SOIC-28
+ISL78434AVEZ-T7A;Renesas / Intersil;4.53;Half-Bridge Drivers;Half-Bridge;2;4 A;8;18;-;HTSSOP-14
+MASTERGAN4LTR;STMicroelectronics;4.33;-;Half-Bridge;-;12 A;4.75;9.5;Non-Inverting;QFN-31
+L6395D;STMicroelectronics;3.27;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;430 mA;10;20;-;-
+L6395DTR;STMicroelectronics;1.47;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;430 mA;10;20;-;SOIC-8
+L9733CNTR;STMicroelectronics;4.45;MOSFET Gate Drivers;High-Side, Low-Side;8;1 A;4.5;5.5;-;PowerSSO-28
+VNI4140K-32;STMicroelectronics;5.30;Relay Drivers;High-Side;4;1 A;10.5;36;-;PowerSSO-24
+VNQ5E160AKTR-E;STMicroelectronics;4.24;MOSFET Gate Drivers;High-Side;4;1 A;4.5;28;-;PowerSSO-24
+FAN3216TMX;onsemi;1.36;MOSFET Gate Drivers;Low-Side;2;2 A;4.5;18;Inverting;SOIC-8
+MCP14A0155T-E/MNY;Microchip Technology;1.08;MOSFET Gate Drivers;-;2;1.5 A;4.5;18;Inverting, Non-Inverting;TDFN-8
+TC1428COA713;Microchip Technology;1.32;MOSFET Gate Drivers;Low-Side;2;1.2 A;4.5;16;Inverting, Non-Inverting;SOIC-8
+LM5114BMFX/S7003094;Texas Instruments;1.57;MOSFET Gate Drivers;Low-Side;1;7.6 A;4;12.6;-;SOT-23-6
+CSD97394Q4MT;Texas Instruments;2.18;Driver ICs - Various;-;1;20 A;4.5;5.5;-;VSON-CLIP-8
+DRV8328BRUYR;Texas Instruments;2.72;Half-Bridge Drivers;-;-;-;-;-;-;WQFN-28
+TPS59603QDSGRQ1;Texas Instruments;3.44;Half-Bridge Drivers;High-Side, Low-Side;2;3.3 A;4.5;5.5;-;-
+UCC27200ADRMR;Texas Instruments;2.25;MOSFET Gate Drivers;High-Side, Low-Side;2;3 A;8;17;-;VSON-8
+UCC27324QDRQ1;Texas Instruments;1.31;MOSFET Gate Drivers;Low-Side;2;4 A;4;15;Non-Inverting;SOIC-8
+UCC27525DSDR;Texas Instruments;1.40;IGBT, MOSFET Gate Drivers;Low-Side;2;5 A;4.5;18;Inverting, Non-Inverting;WSON-8
+UCD7100PWPR;Texas Instruments;3.25;MOSFET Gate Drivers;Low-Side;1;4 A;4.5;15;-;HTSSOP-14
+UCD7201PWP;Texas Instruments;4.73;MOSFET Gate Drivers;Low-Side;2;4 A;4.5;15;-;HTSSOP-14
+DGD2304S8-13;Diodes Incorporated;1.00;Half-Bridge Drivers;High-Side, Low-Side;2;600 mA;10;20;-;SOIC-8
+ZXGD3107N8TC;Diodes Incorporated;0.968;MOSFET Gate Drivers;-;1;7 A;4.5;40;-;SOIC-8
+Si823H3CB-IS1;Skyworks Solutions, Inc.;5.53;Isolated Gate Drivers;-;2;-;3;5.5;-;SOIC-16

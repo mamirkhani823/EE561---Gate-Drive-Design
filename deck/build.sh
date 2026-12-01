@@ -22,8 +22,10 @@ cat <<'TAIL'
 <button class="navbtn" id="prevb">◀</button><button class="navbtn" id="nextb">▶</button>
 <script src="js/gdsim.js"></script>
 <script src="js/kit.js"></script>
+<script src="js/math.js"></script>
 <script src="js/sch.js"></script>
 <script src="js/figs.js"></script>
+<script src="js/figs2.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
 </body>

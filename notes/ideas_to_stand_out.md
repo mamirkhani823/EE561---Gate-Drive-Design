@@ -9,7 +9,7 @@ Already in the repository
 - LTspice netlists for every key slide; quiz, answer key, final questions and cheat sheet.
 
 Additions that would earn the most extra credit
-1. **Real DPT measurement** on a SiC or GaN eval board (bonus for experiments): one slide with measured vs simulated plateau and E<sub>on</sub>.
+1. **Ansys Icepak result** next to the 2-D model: run `thermal/icepak_gate_driver.py` (or the GUI steps) on a licensed PC and put the temperature map on the thermal slide.
 2. **Live LTspice run** during the talk (bonus for simulation): open `01_dpt_miller.cir`, step R<sub>G</sub>.
 3. **A failure exhibit**: a cracked 0402 R<sub>G</sub> or a MOSFET with a gate-oxide failure (X-ray/decap photo from the lab, if available).
 4. **Thermal camera image** of a driver at high f<sub>sw</sub>, compared with the 2-D model.

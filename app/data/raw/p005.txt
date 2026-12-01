@@ -1,0 +1,25 @@
+TLC69610RTWR;Texas Instruments;3.05;MOSFET Gate Drivers;-;-;-;3;5.5;-;WQFN-24
+MASTERGAN1LTR;STMicroelectronics;5.43;-;Half-Bridge;-;17 A;4.75;9.5;Non-Inverting;QFN-31
+A89503KLPTR-5;Allegro MicroSystems;4.17;-;-;-;-;-;-;-;LP-24
+VN340SP-33-E;STMicroelectronics;5.36;Relay Drivers;High-Side;4;1 A;10;36;-;PowerSO-12
+VNL5090N3TR-E;STMicroelectronics;1.08;Driver ICs - Various;Low-Side;1;13 A;3.5;5.5;-;-
+FAN3226TMX;onsemi;0.924;MOSFET Gate Drivers;Low-Side;2;2 A;4.5;18;Inverting;SOIC-8
+CSD95378BQ5MCT;Texas Instruments;7.01;Driver ICs - Various;-;1;60 A;4.5;5.5;-;VSON-CLIP-12
+TPIC46L01DBR;Texas Instruments;3.74;-;Low-Side;-;-;-;-;-;SSOP-28
+UCC24630DBVR;Texas Instruments;1.55;MOSFET Gate Drivers;High-Side, Low-Side;1;3.33 A;3.6;28;-;SOT-23-6
+UCC27201DRMR;Texas Instruments;2.95;MOSFET Gate Drivers;High-Side, Low-Side;2;3 A;8;17;-;VSON-8
+UCC27423QDRQ1;Texas Instruments;2.73;Driver ICs - Various;Low-Side;2;4 A;4;15;-;SOIC-8
+UCC27424QDRQ1;Texas Instruments;1.96;MOSFET Gate Drivers;Low-Side;2;4 A;4;15;Non-Inverting;SOIC-8
+UCC27425P;Texas Instruments;2.08;MOSFET Gate Drivers;Low-Side;2;4 A;4;15;Inverting, Non-Inverting;PDIP-8
+UCC27532QDBVRQ1;Texas Instruments;1.62;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;1;5 A;10;35;Inverting, Non-Inverting;SOT-23-6
+SI8261ABD-C-ISR;Skyworks Solutions, Inc.;3.36;Isolated Gate Drivers;-;-;-;5;30;-;SDIP-6
+2EDL05I06PF;Infineon Technologies;1.20;IGBT, MOSFET Gate Drivers;Half-Bridge;1;500 mA;10;20;-;SOIC-8
+6EDL04I06NTXUMA1;Infineon Technologies;2.85;IGBT, MOSFET Gate Drivers;Full-Bridge;6;165 mA;13;17.5;-;DSO-28
+LF2181NTR;IXYS Integrated Circuits;1.95;Driver ICs - Various;High-Side, Low-Side;1;-;10;20;-;SOIC-8
+BM60212FV-CE2;ROHM Semiconductor;4.32;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;5 A;10;24;Non-Inverting;SSOP-20
+TBD62089APG;Toshiba;2.15;Driver ICs - Various;Low-Side;8;500 mA;3;5.5;Non-Inverting;DIP-20
+TBD62503APG;Toshiba;1.79;MOSFET Gate Drivers;Low-Side;7;500 mA;-;-;-;DIP-16
+IXDD609CI;IXYS Integrated Circuits;3.26;MOSFET Gate Drivers;Low-Side;1;9 A;4.5;35;Non-Inverting;TO-220-5
+IXDI630MCI;IXYS Integrated Circuits;9.08;MOSFET Gate Drivers;Low-Side;1;30 A;9;35;Inverting;TO-220-5
+NCP5111DR2G;onsemi;1.12;IGBT, MOSFET Gate Drivers;Half-Bridge;2;500 mA;-0.3;20;-;SOIC-8
+NCP51530BDR2G;onsemi;1.25;MOSFET Gate Drivers;High-Side, Low-Side;2;3.5 A;10;17;-;SOIC-8

@@ -102,6 +102,14 @@ Numbers [1]–[18] match the references slide at the start of the deck.
 - <https://share.google/wJCuRqN4328RUBLyC>
 - <https://share.google/xBVnU4nMTU36U0OM8>
 
+## Data sheets used for typical values and the worked example
+29. Wolfspeed, C3M0060065K and C2M0080120D data sheets; *C2M0080120D Transition Guide*, 2024.
+30. Infineon, IPW65R075CFD7A, IPL60R065C7, IKW40N120H3 and IMW65R107M1H data sheets.
+31. GaN Systems (Infineon), GS66508B/T data sheet, rev. 200402; Texas Instruments, UCC21530 data sheet / product page.
+
+## Parts catalogue
+- Mouser Electronics TR, gate-driver category listing (captured 30 Nov 2026) — `app/data/`.
+
 ## Simulation tools
 - LTspice (Analog Devices) — netlists in `simulations/ltspice/`.
 - PLECS (Plexim) — the switching-cell model in `deck/js/gdsim.js` can be ported to a PLECS C-Script block.

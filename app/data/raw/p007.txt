@@ -1,0 +1,25 @@
+1EDN7116GXTMA1;Infineon Technologies;0.781;Half-Bridge Drivers;High-Side;1;2 A;4.2;11;Non-Inverting;VSON-10
+TBD62004APG;Toshiba;1.55;Driver ICs - Various;Low-Side;7;500 mA;7;25;Inverting;DIP-16
+TBD62084AFNG,EL;Toshiba;1.85;Driver ICs - Various;Low-Side;8;500 mA;7;25;Inverting;SSOP-18
+TBD62786APG;Toshiba;2.58;Driver ICs - Various;Low-Side;8;500 mA;2;50;Inverting;PDIP-18
+TCK423G,L3F;Toshiba;0.684;MOSFET Gate Drivers;High-Side;2;-;2.7;28;-;WCSP-6
+IXDN602SI;IXYS Integrated Circuits;2.25;IGBT, MOSFET Gate Drivers;Low-Side;2;2 A;4.5;35;Non-Inverting;SOIC-8
+IXDN604PI;IXYS Integrated Circuits;1.94;IGBT, MOSFET Gate Drivers;Low-Side;2;4 A;4.5;35;Non-Inverting;DIP-8
+IXDN630YI;IXYS Integrated Circuits;9.16;MOSFET Gate Drivers;Low-Side;1;30 A;12.5;35;Non-Inverting;TO-263-5
+NCD5701ADR2G;onsemi;1.85;IGBT, MOSFET Gate Drivers;Half-Bridge;1;4 A;20;30;-;SOIC-8
+NCD57090BDWR2G;onsemi;2.85;IGBT, MOSFET Gate Drivers;-;1;6.5 A;20;20;Non-Inverting;SOIC-8
+NCP81151BMNTBG;onsemi;0.346;MOSFET Gate Drivers;High-Side, Low-Side;2;-;4.5;5.5;-;DFN-8
+NCV5700DR2G;onsemi;1.52;IGBT, MOSFET Gate Drivers;Half-Bridge;1;7.8 A;0;24;Inverting, Non-Inverting;SOIC-16
+LM5100AMR/NOPB;Texas Instruments;4.04;MOSFET Gate Drivers;High-Side, Low-Side;2;3 A;9;14;-;SO-PowerPad-8
+LM5101ASD/NOPB;Texas Instruments;4.23;MOSFET Gate Drivers;High-Side, Low-Side;2;3 A;9;14;-;WSON-10
+IR2233JTRPBF;Infineon Technologies;10.00;IGBT, MOSFET Gate Drivers;Half-Bridge;6;500 mA;10;20;-;PLCC-32
+IR2308STRPBF;Infineon Technologies;1.44;-;High-Side, Low-Side;2;350 mA;10;20;-;SOIC-8
+MP8040DN-LF-Z;Monolithic Power Systems (MPS);1.91;-;-;-;-;-;-;-;SOIC-8
+MIC4426YMM-TR;Microchip Technology;1.16;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Inverting;MSOP-8
+A4928KLPTR-T;Allegro MicroSystems;4.48;-;-;-;-;-;-;-;LP-24
+L6391D;STMicroelectronics;3.90;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;430 mA;12.5;20;-;SOIC-14
+L9369-TR;STMicroelectronics;7.13;Driver ICs - Various;High-Side, Low-Side;2;-;3.4;40;-;LQFP-64
+VN7010AJTR;STMicroelectronics;2.39;MOSFET Gate Drivers;High-Side;1;5 A;4;28;-;PowerSSO-16
+VNH9013YTR;STMicroelectronics;3.59;MOSFET Gate Drivers;Half-Bridge;4;40 A;7;80;-;PowerSSO-36
+FAN3217TMX-F085;onsemi;1.33;MOSFET Gate Drivers;Low-Side;2;2 A;4.5;18;Non-Inverting;SOIC-8
+TC4427VOA713;Microchip Technology;1.34;MOSFET Gate Drivers;Low-Side;2;1.5 A;4.5;18;Non-Inverting;SOIC-8

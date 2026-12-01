@@ -7,7 +7,16 @@
 <style>
 :root{--bg:#f3f4f7;--paper:#fff;--ink:#141821;--muted:#5f6878;--line:#dde1e8;--soft:#eef1f6;--side:#141a26;--side2:#1d2534;--sideInk:#dfe5f0;
 --accent:#c8102e;--accent2:#1f4e9c;--ok:#18864b;--warn:#c27400;--bad:#c8102e;--c1:#1f4e9c;--c2:#c8102e;--c3:#18864b;--c4:#c27400;--c5:#7a3fb0;--c6:#0f8a95;
---font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:"Cascadia Code",Consolas,"Liberation Mono",monospace}
+--font:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono","Cascadia Code",Consolas,monospace}
+@font-face{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans.woff) format("woff");font-weight:100 700;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans-Italic.woff) format("woff");font-weight:100 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4.woff) format("woff");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4-Italic.woff) format("woff");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../deck/fonts/PlexMono.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../deck/fonts/PlexMono-SemiBold.woff) format("woff");font-weight:500 800;font-display:swap}
+.conv-h{font-size:14px;margin:0 0 6px}.conv-t{margin-top:10px;font-size:13px}.conv-t td,.conv-t th{padding:4px 10px}
+i.v{font-family:var(--serif);font-style:italic}sub{font-family:var(--serif)}svg.sch text{font-family:var(--font)}
+
 html[data-theme=dark]{--bg:#0e1117;--paper:#161b24;--ink:#e7eaf0;--muted:#97a1b3;--line:#283040;--soft:#1d2430;--c1:#6ea0ff;--c2:#ff5d6c;--c3:#45c37f;--c4:#f0ad3c;--accent2:#6ea0ff}
 *{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px}
 header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--side);color:#fff;position:sticky;top:0;z-index:10}
@@ -54,11 +63,14 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
 .foot{font-size:12px;color:var(--muted);margin-top:20px}
 @media print{header button,aside,.tabs{display:none}.wrap{display:block}.panel{display:block!important;page-break-inside:avoid}main{padding:0}body{background:#fff}}
 @media (max-width:1000px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+.manual{max-width:980px;line-height:1.55;font-size:14px}.manual h1{font-size:22px;margin:4px 0 10px}.manual h2{font-size:17px;color:var(--accent2);margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}.manual h3{font-size:15px;margin:14px 0 6px;color:var(--ink)}.manual code{background:var(--soft);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12.5px}.manual table{margin:6px 0 12px}
+select#axX,select#axY{font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+g.pt:hover circle{stroke:var(--ink);stroke-width:2}
 </style>
 </head>
 <body>
 <header><div class="logo">G</div><div><h1>Gate Driver Design Studio</h1><div class="sub">EE561 · METU · topology-aware gate-drive design, part selection &amp; optimisation</div></div><div class="sp"></div>
-<button id="bTheme">◐ Theme</button><button id="bCsv">⬇ BOM (CSV)</button><button id="bPrint">🖶 Report</button><button id="bReset">↺ Reset</button></header>
+<button id="bHelp">? Manual</button><button id="bTheme">◐ Theme</button><button id="bCsv">⬇ BOM (CSV)</button><button id="bPrint">🖶 Report</button><button id="bReset">↺ Reset</button></header>
 <div class="wrap">
 <aside>
   <h2><span class="n">1</span>Converter</h2>
@@ -99,21 +111,26 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
 
   <h2><span class="n">5</span>Optimisation weights</h2>
   <div id="weights"></div>
-  <div class="foot" style="color:#8796ad">Libraries: 60 drivers, 15 switches, 8 bias supplies — typical datasheet values and indicative prices; verify before use.</div>
+  <div class="foot" style="color:#8796ad;margin-top:6px">Score = weighted mean of three normalised criteria: <b>price</b> (driver + bias per switch), <b>efficiency</b> (estimated switching + driver loss) and <b>size</b> (board area). Hard requirements (current, voltage, isolation, CMTI, UVLO, features) are filters, not weights.</div>
+  <h2><span class="n">6</span>Parts library</h2>
+  <label class="chk"><input type="checkbox" id="useCat" checked>include the Mouser catalogue (<span id="nCat"></span> parts)</label>
+  <div class="f"><label>Catalogue parts (specs partly inferred)</label><select id="catPen"><option value="0.15" selected>rank with −15 % score</option><option value="0">rank equally</option><option value="0.4">rank last (−40 %)</option></select></div>
+  <div class="foot" style="color:#8796ad" id="libInfo"></div>
 </aside>
 <main>
   <div class="kpis" id="kpis"></div>
   <div class="alerts" id="alerts"></div>
   <div class="tabs" id="tabs"></div>
-  <section class="panel" data-tab="Overview"><div class="g2"><div class="card"><h3>Design summary</h3><div id="summary"></div></div><div class="card"><h3>Pareto: system cost vs technical score</h3><div class="plot" id="pareto" style="height:330px"></div><div class="muted">● candidate · ● Pareto-optimal · ★ selected (click a row in “Driver ranking” to change)</div></div></div></section>
+  <section class="panel" data-tab="Overview"><div class="g2"><div class="card"><h3>Design summary</h3><div id="summary"></div></div><div class="card"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Trade-off chart <span style="flex:1"></span><span class="muted" style="font-weight:400;font-size:12px">x</span><select id="axX"><option value="cost" selected>price</option><option value="loss">loss</option><option value="area">size</option><option value="score">score</option></select><span class="muted" style="font-weight:400;font-size:12px">y</span><select id="axY"><option value="cost">price</option><option value="loss" selected>loss</option><option value="area">size</option><option value="score">score</option></select></h3><div class="plot" id="pareto" style="height:360px"></div><div class="muted" id="paretoNote"></div></div></div></section>
   <section class="panel" data-tab="Driver ranking"><div class="card"><h3>Candidates ranked by weighted score</h3><div style="max-height:620px;overflow:auto"><table id="rank"></table></div><p class="muted">Excluded parts are listed at the bottom with the reason. Prices: indicative 1-pc EUR; links search Mouser TR.</p></div></section>
-  <section class="panel" data-tab="Schematic"><div class="card"><h3>Recommended gate-drive circuit (one switch position)</h3><div id="sch"></div></div></section>
+  <section class="panel" data-tab="Schematic"><div class="card"><h3>Whole converter with its gate drivers</h3><div id="conv"></div></div><div class="card"><h3>Detail: recommended gate-drive circuit for one switch position</h3><div id="sch"></div></div></section>
   <section class="panel" data-tab="Calculations"><div class="g2"><div class="card"><h3>Gate resistors &amp; drive</h3><div id="calcRg"></div></div><div class="card"><h3>Bias supply / bootstrap</h3><div id="calcBias"></div></div><div class="card"><h3>dv/dt-induced turn-on check</h3><div id="calcXt"></div></div><div class="card"><h3>Protection settings</h3><div id="calcProt"></div></div></div></section>
-  <section class="panel" data-tab="Waveforms"><div class="card"><h3>Simulated double-pulse waveforms with the selected design</h3><div class="g2"><div class="plot" id="wOn" style="height:380px"></div><div class="plot" id="wOff" style="height:380px"></div></div><div id="wRead" class="muted"></div></div></section>
+  <section class="panel" data-tab="Waveforms"><div class="card"><h3>Simulated switching waveforms with the selected design (clamped inductive load)</h3><div class="g2"><div class="plot" id="wOn" style="height:380px"></div><div class="plot" id="wOff" style="height:380px"></div></div><div id="wRead" class="muted"></div></div></section>
   <section class="panel" data-tab="PCB layout"><div class="g2"><div class="card"><h3>Layout checklist for this design</h3><div id="pcbList"></div></div><div class="card"><h3>Placement &amp; stack-up</h3><div id="pcbSvg"></div><div id="pcbStack"></div></div></div></section>
   <section class="panel" data-tab="Thermal"><div class="g2"><div class="card"><h3>Gate-drive power budget</h3><div id="thTbl"></div></div><div class="card"><h3>2-D board temperature rise (driver + R<sub>G</sub>)</h3><canvas class="heat" id="thMap"></canvas><div class="muted" id="thNote"></div></div></div></section>
   <section class="panel" data-tab="BOM"><div class="card"><h3>Bill of materials</h3><div id="bom"></div></div></section>
-  <div class="foot">Gate Driver Design Studio · M. Amirkhani, EE561 METU, Fall 2026 · Engineering estimates only — validate with datasheets, simulation and a double-pulse test. Physics model shared with the lecture deck (GDSim).</div>
+  <section class="panel" data-tab="Help"><div class="card manual"><!--HELP--></div></section>
+  <div class="foot">Gate Driver Design Studio · M. Amirkhani, EE561 METU, Fall 2026 · Engineering estimates only — validate with datasheets and simulation. Physics model shared with the lecture deck (GDSim).</div>
 </main>
 </div>
 <!--SCRIPTS-->

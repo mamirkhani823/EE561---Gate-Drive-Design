@@ -4,13 +4,13 @@ METU EE561 *Advanced Static Power Conversion*, Fall 2026 · presented by **Moham
 
 | | What | Open |
 |---|---|---|
-| 🎞️ | **Interactive deck** — 41 slides, ≈ 49 min, live simulations of the switching transient, parasitics, crosstalk, DESAT, probing artefacts, a 6-case debug clinic and a 2-D board thermal model | [`deck/index.html`](deck/index.html) |
-| 📖 | **Lecture notes** — full written explanation of every slide with thumbnails, equations, self-check questions, glossary (HTML + 31-page PDF) | [`lecture-notes/index.html`](lecture-notes/index.html) |
-| 🛠️ | **Gate Driver Design Studio** — topology-aware app: device library, 60 gate-driver ICs, weighted optimisation (price · performance · efficiency · size · robustness) with Pareto view, R<sub>G</sub>/bootstrap/bias sizing, schematic, simulated DPT waveforms, PCB-layout checklist, thermal estimate, BOM export | [`app/index.html`](app/index.html) |
-| 📈 | **LTspice decks** — double-pulse test, parasitic sweeps, crosstalk + Miller clamp, bootstrap UVLO, SiC Zener-split negative bias, DESAT | [`simulations/ltspice/`](simulations/ltspice/) |
+| 🎞️ | **Interactive deck** — 48 slides, ≈ 46 min + questions, live simulations of the switching transient, parasitics (with typical values per technology), crosstalk, UVLO/dead time, active Miller clamp, DESAT, soft-off/active clamping, probing artefacts, a 6-case debug clinic with probe-point circuits, an evolving worked example and a 2-D board thermal model | [`deck/index.html`](deck/index.html) |
+| 📖 | **Lecture notes** — full written explanation of every slide with thumbnails, equations, self-check questions, glossary (HTML + 38-page PDF) | [`lecture-notes/index.html`](lecture-notes/index.html) |
+| 🛠️ | **Gate Driver Design Studio** — topology-aware app: 60 curated + ≈ 450 Mouser-catalogue gate drivers, hard filters then weighted ranking by price · efficiency · size with a clickable trade-off chart, R<sub>G</sub>/bootstrap/bias sizing, schematic, simulated switching waveforms, PCB-layout checklist, thermal estimate, BOM export, built-in manual ([`docs/APP_MANUAL.md`](docs/APP_MANUAL.md)) | [`app/index.html`](app/index.html) |
+| 📈 | **LTspice decks** — clamped-inductive switching (double-pulse) cell, parasitic sweeps, crosstalk + Miller clamp, bootstrap UVLO, SiC Zener-split negative bias, DESAT | [`simulations/ltspice/`](simulations/ltspice/) |
 | 📝 | **Quiz** (4 questions, 50 pts), **answer key**, **3 potential final-exam questions** with solutions, **cheat sheet** | [`quiz/`](quiz/) |
 | 📚 | References and recommended reading | [`references/references.md`](references/references.md) |
-| 🔬 | Double-pulse-test lab plan and thermal-analysis workflow (ANSYS Icepak) | [`lab-demo/`](lab-demo/), [`thermal/`](thermal/) |
+| 🌡️ | Thermal analysis: hand calculation, 2-D board model and an **Ansys Icepak** step-by-step guide + PyAEDT script | [`thermal/`](thermal/) |
 
 Everything runs offline in Chrome or Edge — no installation. With GitHub Pages enabled (Settings → Pages → `main` / root) the landing page is `index.html`.
 
@@ -34,10 +34,11 @@ app/               Gate Driver Design Studio (single-file build: index.html; sou
 simulations/ltspice/  .cir netlists + models.lib
 quiz/              quiz, answer key, final-exam questions, cheat sheet (PDF + sources)
 references/        references.md
-lab-demo/          double-pulse test plan (drop measured captures here)
-thermal/           thermal-analysis notes (2-D model in deck/app, ANSYS Icepak workflow)
+thermal/           Icepak guide (README.md) + PyAEDT model builder (icepak_gate_driver.py)
+docs/              APP_MANUAL.md (manual of the design app)
+app/data/          Mouser catalogue: raw captures, normalised CSV; app/tools/build_catalog.py
 notes/             outline with timings, deliverables checklist, ideas for distinction
 ```
 
 ## Model and data caveats
-The browser model is a lumped switching-cell model (nonlinear C<sub>GD</sub>/C<sub>DS</sub>, square-law channel, gate/source/power-loop inductances). It reproduces trends and orders of magnitude, not a specific datasheet. Device and driver libraries use typical public datasheet values and indicative 1-piece prices (Nov 2026); verify before ordering.
+The browser model is a lumped switching-cell model (nonlinear C<sub>GD</sub>/C<sub>DS</sub>, square-law channel, gate/source/power-loop inductances). It reproduces trends and orders of magnitude, not a specific datasheet. Device and curated driver libraries use typical public datasheet values and indicative 1-piece prices (Nov 2026). The Mouser catalogue lists price, channels, current, supply range and package; isolation class, CMTI, delay, offset voltage and UVLO of those parts are inferred from the part family and flagged in the app. Verify before ordering. All results are simulations; there is no laboratory part.

@@ -1,0 +1,25 @@
+IRS21364DSTRPBFXUMA1;Infineon Technologies;2.14;Gate Drivers;3-Phase / Three Phase;6;0.165 A;10;25;Non-Inverting;DSO-28
+NCV81071AZR2G;onsemi;1.62;Gate Drivers;Low-Side;2;6 A;4.5;20;Inverting;MSOP-8
+IX4427NETR;IXYS Integrated Circuits;1.22;Gate Drivers;Low-Side;2;1.5 A;4.5;30;Non-Inverting;SOIC-8
+SIC658ACD-T1-GE3;Vishay;1.54;Gate Drivers;High-Side;1;50 A;4.5;24;-;MLP55-31
+NCV84120DR2G;onsemi;2.08;Gate Drivers;-;-;-;-;-;-;-
+MCP1416RT-E/OTVAO;Microchip Technology;0.506;Gate Drivers;-;1;1.5 A;4.5;18;Non-Inverting;SOT-23-5
+A4955GLPTR-T;Allegro MicroSystems;1.74;MOSFET Gate Drivers;Full-Bridge;2;68 mA;5.5;50;-;eTSSOP-20
+VN808TR-E;STMicroelectronics;6.49;Driver ICs - Various;High-Side;8;700 mA;10.5;45;-;PowerSO-36
+DRV8353SMRTAT;Texas Instruments;35.17;Half-Bridge Drivers;High-Side, Low-Side;6;1 A;9;100;-;WQFN-40
+TPS2818DBVR;Texas Instruments;2.58;MOSFET Gate Drivers;-;1;2 A;4;14;Inverting;SOT-23-5
+UCC27516DRST;Texas Instruments;0.986;IGBT, MOSFET Gate Drivers;Low-Side;1;4 A;4.5;18;Inverting, Non-Inverting;WSON-6
+TBD62502AFNG,EL;Toshiba;1.45;Driver ICs - Various;Low-Side;7;300 mA;14;25;Inverting;-
+IRS2005STRPBF;Infineon Technologies;0.835;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;2;600 mA;10;20;Non-Inverting;SOIC-8
+HIP4086ABZT;Renesas / Intersil;9.21;MOSFET Gate Drivers;High-Side, Low-Side;6;500 mA;7;15;-;SOIC-24
+ISL83202IBZ;Renesas / Intersil;5.38;Half-Bridge Drivers;High-Side, Low-Side;4;1 A;8.5;15;-;SOIC-16
+6ED2231S12TXUMA1;Infineon Technologies;8.84;IGBT, MOSFET Gate Drivers;3-Phase / Three Phase;3;650 mA;13;20;Inverting;DSO-24
+VNL5050S5TR-E;STMicroelectronics;1.39;Driver ICs - Various;Low-Side;1;19 A;3.5;5.5;-;SOIC-8
+VNQ5050AKTR-E;STMicroelectronics;4.80;MOSFET Gate Drivers;High-Side;4;2 A;4.5;36;-;PowerSSO-24
+VNQ5E160KTR-E;STMicroelectronics;3.88;MOSFET Gate Drivers;High-Side;4;1 A;4.5;28;-;-
+UCC24630DBVT;Texas Instruments;1.83;MOSFET Gate Drivers;High-Side, Low-Side;1;3.33 A;3.6;28;-;SOT-23-6
+TBD62503AFWG,EL;Toshiba;1.29;Driver ICs - Various;Low-Side;7;300 mA;2.5;25;Inverting;-
+IXDF602SIATR;IXYS Integrated Circuits;1.38;IGBT, MOSFET Gate Drivers;Low-Side;2;2 A;4.5;35;Inverting, Non-Inverting;SOIC-8
+AUIRS21271STR;Infineon Technologies;3.21;IGBT, MOSFET Gate Drivers;High-Side, Low-Side;1;290 mA;10;20;-;SOIC-8
+FAN3100CSX;onsemi;0.897;MOSFET Gate Drivers;Low-Side;1;2 A;4.5;18;Inverting, Non-Inverting;SOT-23-5
+1EDN7511BXUSA1;Infineon Technologies;0.613;IGBT, MOSFET Gate Drivers;Low-Side;1;8 A;4.5;20;Inverting, Non-Inverting;SOT-23-6
