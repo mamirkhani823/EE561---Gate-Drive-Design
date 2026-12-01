@@ -14,9 +14,11 @@
 
   function sub(s) {
     s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan baseline-shift="sub" font-size="75%">$1</tspan>');
+    s = s.replace(/(^|[^A-Za-z0-9])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<tspan class="mi" font-style="italic" font-family="Source Serif 4, Georgia, serif">$2</tspan>_');
+    // dy-based subscripts (baseline-shift mis-measures text width for middle/end-anchored text in Chrome)
+    return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan dy="0.36em" font-size="72%" font-style="normal" font-family="Source Serif 4, Georgia, serif">$1</tspan><tspan dy="-0.26em">\u200B</tspan>');
   }
-  function hsub(s) { return String(s).replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
+  function hsub(s) { return String(s).replace(/(^|[^A-Za-z0-9<\/])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<i class="v">$2</i>_').replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
   function setT(t, s) { if (String(s).indexOf('_') < 0) t.textContent = s; else t.innerHTML = sub(s); }
   function plot(container, o) {
     const r = container.getBoundingClientRect();
@@ -57,7 +59,7 @@
     if (o.legend !== false) {
       let lx = m.l + 10, ly = m.t + 18; const lgBg = el('rect', { x: m.l + 2, y: m.t + 2, width: 10, height: 24, rx: 4, fill: css('--paper'), opacity: 0.88 }, svg);
       (o.series || []).filter(s => s.label).forEach(s => { el('line', { x1: lx, x2: lx + 22, y1: ly - 5, y2: ly - 5, stroke: css(s.color || '--c1'), 'stroke-width': 3, 'stroke-dasharray': s.dash || '' }, svg); const t = el('text', { x: lx + 28, y: ly, class: 'lbl' }, svg); setT(t, s.label); t.style.fill = css(s.color || '--c1'); lx += 36 + s.label.length * 8.6; });
-      lgBg.setAttribute('width', Math.max(0, Math.min(pw - 4, lx - m.l)));
+      lgBg.setAttribute('width', Math.max(0, Math.min(pw - 4, lx - m.l))); if (!(o.series || []).some(q => q.label)) lgBg.remove();
     }
     return { svg, sx, sy, sy2, m, pw, ph };
   }

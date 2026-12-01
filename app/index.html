@@ -7,7 +7,16 @@
 <style>
 :root{--bg:#f3f4f7;--paper:#fff;--ink:#141821;--muted:#5f6878;--line:#dde1e8;--soft:#eef1f6;--side:#141a26;--side2:#1d2534;--sideInk:#dfe5f0;
 --accent:#c8102e;--accent2:#1f4e9c;--ok:#18864b;--warn:#c27400;--bad:#c8102e;--c1:#1f4e9c;--c2:#c8102e;--c3:#18864b;--c4:#c27400;--c5:#7a3fb0;--c6:#0f8a95;
---font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:"Cascadia Code",Consolas,"Liberation Mono",monospace}
+--font:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono","Cascadia Code",Consolas,monospace}
+@font-face{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans.woff) format("woff");font-weight:100 700;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(../deck/fonts/PlexSans-Italic.woff) format("woff");font-weight:100 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4.woff) format("woff");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(../deck/fonts/SourceSerif4-Italic.woff) format("woff");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../deck/fonts/PlexMono.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../deck/fonts/PlexMono-SemiBold.woff) format("woff");font-weight:500 800;font-display:swap}
+.conv-h{font-size:14px;margin:0 0 6px}.conv-t{margin-top:10px;font-size:13px}.conv-t td,.conv-t th{padding:4px 10px}
+i.v{font-family:var(--serif);font-style:italic}sub{font-family:var(--serif)}svg.sch text{font-family:var(--font)}
+
 html[data-theme=dark]{--bg:#0e1117;--paper:#161b24;--ink:#e7eaf0;--muted:#97a1b3;--line:#283040;--soft:#1d2430;--c1:#6ea0ff;--c2:#ff5d6c;--c3:#45c37f;--c4:#f0ad3c;--accent2:#6ea0ff}
 *{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px}
 header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--side);color:#fff;position:sticky;top:0;z-index:10}
@@ -54,11 +63,14 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
 .foot{font-size:12px;color:var(--muted);margin-top:20px}
 @media print{header button,aside,.tabs{display:none}.wrap{display:block}.panel{display:block!important;page-break-inside:avoid}main{padding:0}body{background:#fff}}
 @media (max-width:1000px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+.manual{max-width:980px;line-height:1.55;font-size:14px}.manual h1{font-size:22px;margin:4px 0 10px}.manual h2{font-size:17px;color:var(--accent2);margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}.manual h3{font-size:15px;margin:14px 0 6px;color:var(--ink)}.manual code{background:var(--soft);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12.5px}.manual table{margin:6px 0 12px}
+select#axX,select#axY{font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+g.pt:hover circle{stroke:var(--ink);stroke-width:2}
 </style>
 </head>
 <body>
 <header><div class="logo">G</div><div><h1>Gate Driver Design Studio</h1><div class="sub">EE561 · METU · topology-aware gate-drive design, part selection &amp; optimisation</div></div><div class="sp"></div>
-<button id="bTheme">◐ Theme</button><button id="bCsv">⬇ BOM (CSV)</button><button id="bPrint">🖶 Report</button><button id="bReset">↺ Reset</button></header>
+<button id="bHelp">? Manual</button><button id="bTheme">◐ Theme</button><button id="bCsv">⬇ BOM (CSV)</button><button id="bPrint">🖶 Report</button><button id="bReset">↺ Reset</button></header>
 <div class="wrap">
 <aside>
   <h2><span class="n">1</span>Converter</h2>
@@ -99,21 +111,329 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
 
   <h2><span class="n">5</span>Optimisation weights</h2>
   <div id="weights"></div>
-  <div class="foot" style="color:#8796ad">Libraries: 60 drivers, 15 switches, 8 bias supplies — typical datasheet values and indicative prices; verify before use.</div>
+  <div class="foot" style="color:#8796ad;margin-top:6px">Score = weighted mean of three normalised criteria: <b>price</b> (driver + bias per switch), <b>efficiency</b> (estimated switching + driver loss) and <b>size</b> (board area). Hard requirements (current, voltage, isolation, CMTI, UVLO, features) are filters, not weights.</div>
+  <h2><span class="n">6</span>Parts library</h2>
+  <label class="chk"><input type="checkbox" id="useCat" checked>include the Mouser catalogue (<span id="nCat"></span> parts)</label>
+  <div class="f"><label>Catalogue parts (specs partly inferred)</label><select id="catPen"><option value="0.15" selected>rank with −15 % score</option><option value="0">rank equally</option><option value="0.4">rank last (−40 %)</option></select></div>
+  <div class="foot" style="color:#8796ad" id="libInfo"></div>
 </aside>
 <main>
   <div class="kpis" id="kpis"></div>
   <div class="alerts" id="alerts"></div>
   <div class="tabs" id="tabs"></div>
-  <section class="panel" data-tab="Overview"><div class="g2"><div class="card"><h3>Design summary</h3><div id="summary"></div></div><div class="card"><h3>Pareto: system cost vs technical score</h3><div class="plot" id="pareto" style="height:330px"></div><div class="muted">● candidate · ● Pareto-optimal · ★ selected (click a row in “Driver ranking” to change)</div></div></div></section>
+  <section class="panel" data-tab="Overview"><div class="g2"><div class="card"><h3>Design summary</h3><div id="summary"></div></div><div class="card"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Trade-off chart <span style="flex:1"></span><span class="muted" style="font-weight:400;font-size:12px">x</span><select id="axX"><option value="cost" selected>price</option><option value="loss">loss</option><option value="area">size</option><option value="score">score</option></select><span class="muted" style="font-weight:400;font-size:12px">y</span><select id="axY"><option value="cost">price</option><option value="loss" selected>loss</option><option value="area">size</option><option value="score">score</option></select></h3><div class="plot" id="pareto" style="height:360px"></div><div class="muted" id="paretoNote"></div></div></div></section>
   <section class="panel" data-tab="Driver ranking"><div class="card"><h3>Candidates ranked by weighted score</h3><div style="max-height:620px;overflow:auto"><table id="rank"></table></div><p class="muted">Excluded parts are listed at the bottom with the reason. Prices: indicative 1-pc EUR; links search Mouser TR.</p></div></section>
-  <section class="panel" data-tab="Schematic"><div class="card"><h3>Recommended gate-drive circuit (one switch position)</h3><div id="sch"></div></div></section>
+  <section class="panel" data-tab="Schematic"><div class="card"><h3>Whole converter with its gate drivers</h3><div id="conv"></div></div><div class="card"><h3>Detail: recommended gate-drive circuit for one switch position</h3><div id="sch"></div></div></section>
   <section class="panel" data-tab="Calculations"><div class="g2"><div class="card"><h3>Gate resistors &amp; drive</h3><div id="calcRg"></div></div><div class="card"><h3>Bias supply / bootstrap</h3><div id="calcBias"></div></div><div class="card"><h3>dv/dt-induced turn-on check</h3><div id="calcXt"></div></div><div class="card"><h3>Protection settings</h3><div id="calcProt"></div></div></div></section>
-  <section class="panel" data-tab="Waveforms"><div class="card"><h3>Simulated double-pulse waveforms with the selected design</h3><div class="g2"><div class="plot" id="wOn" style="height:380px"></div><div class="plot" id="wOff" style="height:380px"></div></div><div id="wRead" class="muted"></div></div></section>
+  <section class="panel" data-tab="Waveforms"><div class="card"><h3>Simulated switching waveforms with the selected design (clamped inductive load)</h3><div class="g2"><div class="plot" id="wOn" style="height:380px"></div><div class="plot" id="wOff" style="height:380px"></div></div><div id="wRead" class="muted"></div></div></section>
   <section class="panel" data-tab="PCB layout"><div class="g2"><div class="card"><h3>Layout checklist for this design</h3><div id="pcbList"></div></div><div class="card"><h3>Placement &amp; stack-up</h3><div id="pcbSvg"></div><div id="pcbStack"></div></div></div></section>
   <section class="panel" data-tab="Thermal"><div class="g2"><div class="card"><h3>Gate-drive power budget</h3><div id="thTbl"></div></div><div class="card"><h3>2-D board temperature rise (driver + R<sub>G</sub>)</h3><canvas class="heat" id="thMap"></canvas><div class="muted" id="thNote"></div></div></div></section>
   <section class="panel" data-tab="BOM"><div class="card"><h3>Bill of materials</h3><div id="bom"></div></div></section>
-  <div class="foot">Gate Driver Design Studio · M. Amirkhani, EE561 METU, Fall 2026 · Engineering estimates only — validate with datasheets, simulation and a double-pulse test. Physics model shared with the lecture deck (GDSim).</div>
+  <section class="panel" data-tab="Help"><div class="card manual"><h1 id="gate-driver-design-studio--manual-of-operation">Gate Driver
+Design Studio — manual of operation</h1>
+<p>The Studio turns a converter specification and a power switch into a
+complete gate-drive design: driver architecture, ranked driver ICs, gate
+resistors, bias supply or bootstrap, protection settings, a schematic,
+simulated switching waveforms, a layout checklist, a thermal estimate
+and a bill of materials. It runs offline in any browser
+(<code>app/index.html</code>, one file). It follows the nine-step design
+flow of the lecture (slide “Design flow, step by step”).</p>
+<h2 id="1-quick-start-2-minutes">1. Quick start (2 minutes)</h2>
+<ol type="1">
+<li><strong>Converter</strong> (left panel, section 1): pick the
+topology, enter the DC-bus voltage, power and switching frequency. Leave
+<em>Switch peak current</em> empty to use the automatic estimate shown
+under the field.</li>
+<li><strong>Power switch</strong> (section 2): pick the technology and a
+device from the library. The data-sheet values fill in automatically;
+edit any of them, or choose <em>Custom</em> and type your own part’s
+values.</li>
+<li><strong>Gate drive targets</strong> (section 3): check the on/off
+gate voltages, the target dv/dt and how good your gate-loop layout will
+be.</li>
+<li><strong>Required features</strong> (section 4): say whether you need
+short-circuit protection (DESAT/OCP), an active Miller clamp, soft
+turn-off, a fault output or an automotive part. <em>auto</em> lets the
+Studio decide from the topology.</li>
+<li><strong>Weights</strong> (section 5): set how much you care about
+price, efficiency and size. Read the result in the
+<strong>Overview</strong> tab, click a point on the chart to try another
+driver, then go through the other tabs.</li>
+</ol>
+<p>Everything recalculates as you type. <em>Report</em> prints all tabs;
+<em>BOM (CSV)</em> downloads the bill of materials.</p>
+<h2 id="2-inputs-in-detail">2. Inputs in detail</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Topology</td>
+<td>buck, boost, flyback, half-bridge, full-bridge, 3-phase inverter,
+LLC, DAB, totem-pole PFC, Vienna …</td>
+<td>sets the number of switches, how many are floating (high side),
+duty-cycle limits and whether turn-on is soft (ZVS)</td>
+</tr>
+<tr class="even">
+<td>DC bus / blocking voltage</td>
+<td>voltage the switch blocks</td>
+<td>used for isolation, creepage, dv/dt and loss</td>
+</tr>
+<tr class="odd">
+<td>Output power, f<sub>sw</sub></td>
+<td>operating point</td>
+<td>gate power ∝ f<sub>sw</sub></td>
+</tr>
+<tr class="even">
+<td>Switch peak current</td>
+<td>current at the switching instant</td>
+<td>empty = k·P/V<sub>bus</sub> estimate (per phase for 3-phase)</td>
+</tr>
+<tr class="odd">
+<td>Safety isolation</td>
+<td><em>auto</em> uses functional isolation for bridges and basic
+isolation above 600 V or for SiC/GaN</td>
+<td>choose <em>reinforced</em> for user-accessible controllers</td>
+</tr>
+<tr class="even">
+<td>Driver architecture</td>
+<td><em>auto</em> (recommended), low-side, bootstrap half-bridge,
+isolated</td>
+<td>auto rules in section 3</td>
+</tr>
+<tr class="odd">
+<td>Q<sub>G</sub>, Q<sub>GD</sub>, C<sub>iss</sub>, C<sub>rss</sub>,
+C<sub>oss</sub>, R<sub>G,int</sub></td>
+<td>from the data sheet</td>
+<td>Q<sub>G</sub> is rescaled to your gate swing</td>
+</tr>
+<tr class="even">
+<td>V<sub>TH</sub> typ / min hot</td>
+<td>“3.5 / 2.0” format</td>
+<td>the hot minimum drives the crosstalk check</td>
+</tr>
+<tr class="odd">
+<td>V<sub>pl</sub></td>
+<td>Miller plateau voltage at your current</td>
+<td>sets the plateau gate current</td>
+</tr>
+<tr class="even">
+<td>V<sub>GS</sub> abs max + / −</td>
+<td>e.g. “19 / −8”</td>
+<td>V<sub>on</sub>/V<sub>off</sub> outside this window is an error</td>
+</tr>
+<tr class="odd">
+<td>Kelvin source pin</td>
+<td>yes / no</td>
+<td>no → common-source inductance ≈ 4 nH in the simulation</td>
+</tr>
+<tr class="even">
+<td>V<sub>on</sub> / V<sub>off</sub></td>
+<td>gate rails, e.g. “18 / −4”</td>
+<td>the technology default is filled in</td>
+</tr>
+<tr class="odd">
+<td>Target dv/dt</td>
+<td>your EMI / overshoot budget</td>
+<td>sets R<sub>G</sub> (section 3)</td>
+</tr>
+<tr class="even">
+<td>Gate-loop layout</td>
+<td>excellent 5 nH … poor 40 nH</td>
+<td>sets L<sub>G</sub> for damping and the waveforms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-how-the-design-is-computed">3. How the design is computed</h2>
+<ul>
+<li><strong>Architecture (auto):</strong> no floating switch →
+<em>low-side</em>. Bridge with V<sub>bus</sub> ≤ 600 V, dv/dt ≤ 50 V/ns,
+Si MOSFET, unipolar 0 V off and no safety isolation → <em>bootstrap
+half-bridge</em>. Everything else (SiC, IGBT, negative rail, &gt; 600 V,
+&gt; 50 V/ns, safety) → <em>isolated</em>. GaN half-bridges ≤ 650 V use
+dedicated GaN half-bridge drivers.</li>
+<li><strong>Gate resistors:</strong> plateau time t<sub>pl</sub> =
+V<sub>bus</sub>/(dv/dt); plateau current I<sub>G</sub> =
+Q<sub>GD</sub>/t<sub>pl</sub>; R<sub>G,tot,on</sub> = (V<sub>on</sub> −
+V<sub>pl</sub>)/I<sub>G</sub>, R<sub>G,tot,off</sub> = (V<sub>pl</sub> −
+V<sub>off</sub>)/I<sub>G</sub>. The external resistor is
+R<sub>G,tot</sub> − R<sub>G,int</sub> − R<sub>driver</sub>, rounded to
+E24. If this would make the gate loop under-damped (R<sub>G,tot</sub>
+&lt; 0.8·2√(L<sub>G</sub>/C<sub>iss</sub>)) R<sub>G</sub> is raised and
+a note tells you to improve the layout instead.</li>
+<li><strong>Crosstalk:</strong> the off-state gate of the complementary
+switch is simulated for the target dv/dt with the hot V<sub>TH</sub>,
+with and without an active Miller clamp. If the margin is &lt; 1 V a
+clamp is required (auto) and the alerts propose a more negative
+V<sub>off</sub>.</li>
+<li><strong>Bias:</strong> isolated designs get the cheapest library
+DC/DC that delivers 2 × (Q<sub>G</sub>ΔV f<sub>sw</sub> +
+I<sub>Q</sub>ΔV) with the right rails; bootstrap designs get
+C<sub>boot</sub> from the charge budget (TI SLUA887) and a bootstrap
+diode rated for the bus.</li>
+<li><strong>Protection:</strong> DESAT blanking ≈ 0.3 × short-circuit
+withstand time, C<sub>blk</sub> =
+I<sub>chg</sub>·t/V<sub>DESAT</sub>.</li>
+</ul>
+<h2 id="4-part-selection-weights-and-the-chart">4. Part selection,
+weights and the chart</h2>
+<p><strong>Step 1 — hard filters.</strong> A driver is excluded (and
+listed at the bottom of <em>Driver ranking</em> with the reason) if its
+category does not match the architecture, its offset/working voltage is
+below the bus, its isolation is too low, its output supply range is
+smaller than V<sub>on</sub> − V<sub>off</sub>, its UVLO is too high for
+your gate voltage, its peak current is far below what the R<sub>G</sub>
+design needs, its CMTI is too low, or it lacks a feature you marked as
+<em>required</em>.</p>
+<p><strong>Step 2 — three criteria</strong> for every feasible driver,
+each normalised to the best candidate (best = 1):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th>What is computed</th>
+<th>Normalised</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Price</strong></td>
+<td>driver IC per switch + its share of the bias supply / bootstrap
+parts + extra parts (Zener split, discrete clamp)</td>
+<td>cheapest / this</td>
+</tr>
+<tr class="even">
+<td><strong>Efficiency</strong></td>
+<td>estimated switching loss with this driver’s current capability (a
+weak driver lengthens the plateau) + driver quiescent loss, whole
+converter</td>
+<td>lowest / this</td>
+</tr>
+<tr class="odd">
+<td><strong>Size</strong></td>
+<td>board area of the driver package + its share of the bias supply +
+passives</td>
+<td>smallest / this</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3 — score</strong> = (w<sub>price</sub>·price +
+w<sub>eff</sub>·efficiency + w<sub>size</sub>·size) / (w<sub>price</sub>
++ w<sub>eff</sub> + w<sub>size</sub>). The list is sorted by score and
+the first one is selected.</p>
+<p><strong>The chart.</strong> Each dot is one feasible driver at its
+(price, loss) position — or any other pair you choose with the
+<em>x</em> and <em>y</em> selectors. Dot <strong>colour</strong> is the
+weighted score (blue = low, red = high), dot <strong>size</strong> is
+board area, a <strong>green ring</strong> marks Pareto-optimal parts (no
+other part is better in all of price, loss and size at once), the
+<strong>★</strong> is the selected driver. <strong>Click any
+dot</strong> to select it: KPIs, schematic, calculations, waveforms,
+layout, thermal and BOM all follow.</p>
+<blockquote>
+<p><strong>Why don’t the dots move when I change the weights?</strong>
+Price, loss and size are properties of each part — they do not depend on
+what you care about. The weights decide which part <em>wins</em>: the
+colours, the ranking, the ★ and the selected design change. Choose
+<em>score</em> on one axis to see the weights move the dots.</p>
+</blockquote>
+<h2 id="5-the-tabs">5. The tabs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Tab</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overview</td>
+<td>design summary and the trade-off chart</td>
+</tr>
+<tr class="even">
+<td>Driver ranking</td>
+<td>all feasible drivers with scores and features (click a row to
+select); excluded parts with the reason</td>
+</tr>
+<tr class="odd">
+<td>Schematic</td>
+<td>the circuit of one switch position with the calculated values:
+isolated driver with bias rails, Kelvin return, R<sub>GS</sub>, clamp
+and DESAT network — or the bootstrap half-bridge — or the low-side
+driver</td>
+</tr>
+<tr class="even">
+<td>Calculations</td>
+<td>every intermediate number: R<sub>G</sub>, damping, bias/bootstrap,
+crosstalk check, protection settings</td>
+</tr>
+<tr class="odd">
+<td>Waveforms</td>
+<td>simulated turn-on and turn-off with the chosen parts (same physics
+model as the lecture deck)</td>
+</tr>
+<tr class="even">
+<td>PCB layout</td>
+<td>a checklist for this design (gate loop, power loop, creepage from
+IEC 60664-1, stack-up)</td>
+</tr>
+<tr class="odd">
+<td>Thermal</td>
+<td>gate-drive power split between driver, R<sub>G</sub> and the die,
+driver T<sub>j</sub>, a 2-D board temperature map</td>
+</tr>
+<tr class="even">
+<td>BOM</td>
+<td>parts list for the whole converter with indicative prices; CSV
+export</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-parts-libraries">6. Parts libraries</h2>
+<ul>
+<li><strong>Curated drivers (60):</strong> data-sheet values for
+isolation class, working voltage, output supply range, source/sink
+current, delay, CMTI, features (DESAT, OCP, Miller clamp, soft-off,
+fault, bipolar supply) and package.</li>
+<li><strong>Mouser catalogue (≈ 450 usable parts):</strong> captured
+from the gate-driver category of mouser.com.tr on 30 Nov 2026 (27
+listing pages, 671 rows; load switches, power stages, relay and display
+drivers removed). Mouser lists price, channels, output current, supply
+range and package. <strong>Isolation class, CMTI, propagation delay,
+offset voltage and UVLO are not listed and are inferred from the part
+family</strong>; features are unknown, so these parts are excluded when
+you mark a feature as required. Hover the <em>catalogue</em> badge to
+see which values were inferred, and always open the data sheet (↗ link)
+before you commit. Untick <em>include the Mouser catalogue</em> to use
+the curated parts only.</li>
+<li>Rebuild the catalogue after adding rows to
+<code>app/data/raw/</code>:
+<code>python3 app/tools/build_catalog.py &amp;&amp; sh app/build.sh</code>.</li>
+</ul>
+<h2 id="7-worked-example-the-lectures">7. Worked example (the
+lecture’s)</h2>
+<p>400 V SiC half-bridge, 3 kW, 100 kHz → topology <em>half-bridge</em>,
+technology <em>SiC</em>, a 650 V / 60 mΩ device,
+V<sub>on</sub>/V<sub>off</sub> 18 / −4 V, dv/dt 50 V/ns, layout
+<em>good</em>. The Studio selects an isolated architecture (SiC,
+negative rail), sizes R<sub>G,on</sub> ≈ 2 Ω, checks crosstalk at the
+hot V<sub>TH</sub> and ranks the dual and single isolated drivers. Raise
+the price weight and the cheapest dual isolated driver wins; raise
+efficiency and the higher-current drivers move to the top.</p>
+<h2 id="8-limitations">8. Limitations</h2>
+<p>All numbers are engineering estimates: the switching model is a
+lumped clamped-inductive cell, prices are indicative 1-piece prices,
+catalogue specs are partly inferred. Use the result as a starting point,
+then confirm with the data sheets, the LTspice files in
+<code>simulations/ltspice/</code> and, when hardware exists, a
+double-pulse test.</p>
+</div></section>
+  <div class="foot">Gate Driver Design Studio · M. Amirkhani, EE561 METU, Fall 2026 · Engineering estimates only — validate with datasheets and simulation. Physics model shared with the lecture deck (GDSim).</div>
 </main>
 </div>
 <script>
@@ -165,7 +485,7 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
     const out = { t: [], vgs: [], vgsExt: [], vds: [], id: [], ig: [], vdrv: [], p: [], Eon: 0, Eoff: 0, p_: p };
     const n = Math.round(p.tEnd / p.dt);
     let lastD = [0,0,0,0,0];
-    function drv(t) { return (t >= p.tOn && t < p.tOff) ? p.Von : p.Voff; }
+    function drv(t) { if (p.drvFn) { const v = p.drvFn(t, p); if (v != null) return v; } return (t >= p.tOn && t < p.tOff) ? p.Von : p.Voff; }
     function rg(t, x) {
       const on = (t >= p.tOn && t < p.tOff);
       if (p.rgFn) { const r = p.rgFn(t, x, p, on); if (r != null) return r + (on ? p.RdrvOn : p.RdrvOff) + p.Rgi; }
@@ -180,7 +500,9 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
       //   iD - ic  = -Cgd dvgs + (Cds+Cgd) dvds
       const a11 = p.Cgs + cgd, a12 = -cgd, a21 = -cgd, a22 = cds + cgd;
       const det = a11 * a22 - a12 * a21;
-      const b1 = ig, b2 = iD - ic;
+      // active clamping (TVS chain drain→gate): current injected into the gate node above V_tvs
+      const itvs = p.Vtvs ? Math.max(0, (vds - p.Vtvs) / (p.Rtvs || 2)) : 0;
+      const b1 = ig + itvs, b2 = iD - ic - itvs;
       const dvgs = (b1 * a22 - a12 * b2) / det;
       const dvds = (a11 * b2 - a21 * b1) / det;
       // loops -> dig, diD
@@ -383,9 +705,11 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
 
   function sub(s) {
     s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan baseline-shift="sub" font-size="75%">$1</tspan>');
+    s = s.replace(/(^|[^A-Za-z0-9])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<tspan class="mi" font-style="italic" font-family="Source Serif 4, Georgia, serif">$2</tspan>_');
+    // dy-based subscripts (baseline-shift mis-measures text width for middle/end-anchored text in Chrome)
+    return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan dy="0.36em" font-size="72%" font-style="normal" font-family="Source Serif 4, Georgia, serif">$1</tspan><tspan dy="-0.26em">\u200B</tspan>');
   }
-  function hsub(s) { return String(s).replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
+  function hsub(s) { return String(s).replace(/(^|[^A-Za-z0-9<\/])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<i class="v">$2</i>_').replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
   function setT(t, s) { if (String(s).indexOf('_') < 0) t.textContent = s; else t.innerHTML = sub(s); }
   function plot(container, o) {
     const r = container.getBoundingClientRect();
@@ -408,9 +732,9 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
     if (Y2 && Y2.label) { const x = Wd - 12; const t = el('text', { x, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'lbl', transform: `rotate(90 ${x} ${m.t + ph / 2})` }, svg); setT(t, Y2.label); if (Y2.color) t.style.fill = css(Y2.color); }
     if (o.title) { const t = el('text', { x: m.l, y: 20, class: 'lbl' }, svg); setT(t, o.title); }
     // spans
-    (o.spans || []).forEach(s => { const rr = el('rect', { x: sx(s.x0), y: m.t, width: Math.max(0, sx(s.x1) - sx(s.x0)), height: ph, fill: css(s.color || '--soft'), opacity: s.opacity || 0.55 }, svg); if (s.label) { const t = el('text', { x: (sx(s.x0) + sx(s.x1)) / 2, y: m.t + ph - 8, 'text-anchor': 'middle', class: 'lbl' }, svg); setT(t, s.label); } });
-    (o.hlines || []).forEach(h => { const yy = (h.axis === 'y2' ? sy2 : sy)(h.y); el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: css(h.color || '--muted'), 'stroke-dasharray': '6 5', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: m.l + pw - 4, y: yy - 6, 'text-anchor': 'end' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
-    (o.vlines || []).forEach(h => { const xx = sx(h.x); el('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: css(h.color || '--muted'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: xx + 4, y: m.t + 14 + (h.dy || 0) }, svg); setT(t, h.label); } });
+    (o.spans || []).forEach(s => { const rr = el('rect', { x: sx(s.x0), y: m.t, width: Math.max(0, sx(s.x1) - sx(s.x0)), height: ph, fill: css(s.color || '--soft'), opacity: s.opacity || 0.55 }, svg); if (s.label) { const t = el('text', { x: (sx(s.x0) + sx(s.x1)) / 2, y: m.t + ph - 8, 'text-anchor': 'middle', class: 'lbl halo' }, svg); setT(t, s.label); } });
+    (o.hlines || []).forEach(h => { const yy = (h.axis === 'y2' ? sy2 : sy)(h.y); el('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: css(h.color || '--muted'), 'stroke-dasharray': '6 5', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: h.left ? m.l + 8 : m.l + pw - 10, y: yy - 7, 'text-anchor': h.left ? 'start' : 'end', class: 'lbl halo' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
+    (o.vlines || []).forEach(h => { const xx = sx(h.x); el('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: css(h.color || '--muted'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5 }, svg); if (h.label) { const t = el('text', { x: xx + 6, y: m.t + 44 + (h.dy || 0), class: 'lbl halo' }, svg); setT(t, h.label); t.style.fill = css(h.color || '--muted'); } });
     // clip
     const cid = 'c' + Math.random().toString(36).slice(2);
     const cp = el('clipPath', { id: cid }, el('defs', {}, svg)); el('rect', { x: m.l, y: m.t, width: pw, height: ph }, cp);
@@ -422,10 +746,11 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
       const p = el('path', { d, fill: 'none', stroke: css(s.color || '--c1'), 'stroke-width': s.width || 2.4, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }, g);
       if (s.animate) { const L = p.getTotalLength ? p.getTotalLength() : 3000; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.transition = `stroke-dashoffset ${s.animate}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0)); }
     });
-    (o.points || []).forEach(pt => { const yy = pt.axis === 'y2' ? sy2 : sy; el('circle', { cx: sx(pt.x), cy: yy(pt.y), r: pt.r || 5, fill: css(pt.color || '--accent') }, svg); if (pt.text) { const t = el('text', { x: sx(pt.x) + (pt.dx || 8), y: yy(pt.y) + (pt.dy || -8), class: 'lbl' }, svg); setT(t, pt.text); t.style.fill = css(pt.color || '--ink'); } });
+    (o.points || []).forEach(pt => { const yy = pt.axis === 'y2' ? sy2 : sy; el('circle', { cx: sx(pt.x), cy: yy(pt.y), r: pt.r || 5, fill: css(pt.color || '--accent') }, svg); if (pt.text) { const t = el('text', { x: sx(pt.x) + (pt.dx || 8), y: yy(pt.y) + (pt.dy || -8), class: 'lbl halo', 'text-anchor': pt.anchor || 'start' }, svg); setT(t, pt.text); t.style.fill = css(pt.color || '--ink'); } });
     if (o.legend !== false) {
-      let lx = m.l + 10, ly = m.t + 18;
+      let lx = m.l + 10, ly = m.t + 18; const lgBg = el('rect', { x: m.l + 2, y: m.t + 2, width: 10, height: 24, rx: 4, fill: css('--paper'), opacity: 0.88 }, svg);
       (o.series || []).filter(s => s.label).forEach(s => { el('line', { x1: lx, x2: lx + 22, y1: ly - 5, y2: ly - 5, stroke: css(s.color || '--c1'), 'stroke-width': 3, 'stroke-dasharray': s.dash || '' }, svg); const t = el('text', { x: lx + 28, y: ly, class: 'lbl' }, svg); setT(t, s.label); t.style.fill = css(s.color || '--c1'); lx += 36 + s.label.length * 8.6; });
+      lgBg.setAttribute('width', Math.max(0, Math.min(pw - 4, lx - m.l))); if (!(o.series || []).some(q => q.label)) lgBg.remove();
     }
     return { svg, sx, sy, sy2, m, pw, ph };
   }
@@ -446,6 +771,104 @@ canvas.heat{width:100%;image-rendering:pixelated;border-radius:8px}
     return { vals, set(id, v) { const s = spec.find(q => q.id === id); s._inp.value = v; s._upd(); } };
   }
   root.Kit = { hsub, sub, setT, plot, niceTicks, controls, css, el };
+})(this);
+
+</script>
+<script>
+/* ---- sch.js ---- */
+/* sch.js — tiny schematic-symbol library (SVG strings). All symbols use the CSS variables of the deck.
+ * Two-terminal parts are drawn between two points (horizontal or vertical); transistors return pin coordinates.
+ */
+(function (root) {
+  'use strict';
+  const sub = s => (root.Kit ? root.Kit.sub(s) : s);
+  const INK = 'var(--ink)';
+  const LW = 1.7;   // journal-style thin, uniform line weight
+  const st = (c = INK, w = LW) => `stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="square" stroke-linejoin="miter"`;
+  function wire(pts, o = {}) {
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+    return `<path d="${d}" ${st(o.c || INK, o.w || LW)} ${o.dash ? `stroke-dasharray="${o.dash}"` : ''} ${o.id ? `id="${o.id}"` : ''} ${o.cls ? `class="${o.cls}"` : ''} ${o.op != null ? `style="opacity:${o.op}"` : ''}/>`;
+  }
+  // geometry helper for 2-terminal parts: returns rotate transform so the part is drawn along +x
+  function along(x1, y1, x2, y2, bodyLen, draw) {
+    const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const s = (L - bodyLen) / 2;
+    return `<g transform="translate(${x1} ${y1}) rotate(${a})"><path d="M0 0 H${s} M${s + bodyLen} 0 H${L}" ${st()}/>${draw(s, bodyLen)}</g>`;
+  }
+  // text label. Symbols (anything with a subscript, or o.m) are set like equations: serif, italic base letter, upright subscript.
+  function lbl(x, y, t, o = {}) {
+    const math = o.m != null ? o.m : (/_/.test(String(t)) && String(t).length < 22) || /^[A-Za-z]$/.test(String(t));
+    const fam = math ? 'var(--serif)' : 'var(--font)', fs = (o.fs || 16) * (math ? 1.12 : 1);
+    return `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" style="font-size:${fs}px;font-weight:${o.b && !math ? 600 : 400};fill:${o.c || 'var(--ink)'};font-family:${fam}">${sub(t)}</text>`;
+  }
+  function partLabel(x1, y1, x2, y2, t, v, side = 1) {
+    if (!t && !v) return '';
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, horiz = Math.abs(y2 - y1) < Math.abs(x2 - x1);
+    const txt = [t, v].filter(Boolean).join(' ');
+    const o = { m: true };
+    return horiz ? lbl(mx, side > 0 ? my - 17 : my + 29, txt, o) : lbl(mx + 20 * side, my + 6, txt, Object.assign(o, { a: side > 0 ? 'start' : 'end' }));
+  }
+  function res(x1, y1, x2, y2, t, v, side) {
+    return along(x1, y1, x2, y2, 36, s => { let d = `M${s} 0 L${s + 3} -6`; for (let i = 1; i < 6; i++) d += ` L${s + 3 + i * 6} ${i % 2 ? 6 : -6}`; d += ` L${s + 36} 0`; return `<path d="${d}" stroke="${INK}" stroke-width="${LW}" fill="none" stroke-linejoin="miter"/>`; }) + partLabel(x1, y1, x2, y2, t, v, side);
+  }
+  function cap(x1, y1, x2, y2, t, v, side, o = {}) {
+    return along(x1, y1, x2, y2, 8, s => `<path d="M${s} -12 V12 M${s + 8} -12 V12" stroke="${o.c || INK}" stroke-width="2.4" fill="none"/>`) + partLabel(x1, y1, x2, y2, t, v, side);
+  }
+  function ind(x1, y1, x2, y2, t, v, side) {
+    return along(x1, y1, x2, y2, 40, s => { let d = `M${s} 0`; for (let i = 0; i < 4; i++) d += ` a5 5.5 0 0 1 10 0`; return `<path d="${d}" stroke="${INK}" stroke-width="${LW}" fill="none"/>`; }) + partLabel(x1, y1, x2, y2, t, v, side);
+  }
+  function diode(x1, y1, x2, y2, t, v, side, o = {}) {   // anode (x1,y1) → cathode (x2,y2)
+    return along(x1, y1, x2, y2, 16, s => `<path d="M${s} -8 L${s + 14} 0 L${s} 8 Z" fill="${o.open ? 'var(--paper)' : INK}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="miter"/><path d="M${s + 14} -9 V9 ${o.zener ? `M${s + 14} -9 l-4 -3 M${s + 14} 9 l4 3` : ''}" stroke="${INK}" stroke-width="2" fill="none"/>`) + partLabel(x1, y1, x2, y2, t, v, side);
+  }
+  function dot(x, y) { return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ink)"/>`; }
+  function gnd(x, y) { return `<path d="M${x} ${y} v7 M${x - 11} ${y + 7} h22 M${x - 7} ${y + 11.5} h14 M${x - 3} ${y + 16} h6" stroke="${INK}" stroke-width="${LW}" fill="none"/>`; }
+  function vsrc(x, y1, y2, t, side = -1, kind = 'dc') {   // vertical source, + at top
+    const my = (y1 + y2) / 2;
+    const body = kind === 'pulse' ? `<path d="M${x - 7} ${my + 4} h4 v-8 h6 v8 h4" ${st()}/>` : `<path d="M${x - 4} ${my - 6} h8 M${x} ${my - 10} v8 M${x - 4} ${my + 7} h8" stroke="${INK}" stroke-width="1.4"/>`;
+    return `<path d="M${x} ${y1} V${my - 15} M${x} ${my + 15} V${y2}" ${st()}/><circle cx="${x}" cy="${my}" r="15" ${st()}/>${body}` + (t ? lbl(x + 24 * side, my + 5, t, { a: side > 0 ? 'start' : 'end' }) : '');
+  }
+  // N-channel enhancement MOSFET, size factor k. (x,y) = vertical drain/source line at the channel centre.
+  // Pins: g (left, or right if flip), d (top), s (bottom), ks (Kelvin tap). o.p = P-channel arrow, o.body = body diode.
+  function nmos(x, y, o = {}) {
+    const k = o.k || 1, f = o.flip ? -1 : 1, X = v => x + v * k * f, Y = v => y + v * k;
+    const w = LW;
+    let s = `<path d="M${X(-30)} ${y} H${X(-16)} M${X(-16)} ${Y(-14)} V${Y(14)}" stroke="${INK}" stroke-width="${w}" fill="none"/>`;
+    s += `<path d="M${X(-10)} ${Y(-18)} V${Y(-9)} M${X(-10)} ${Y(-4.5)} V${Y(4.5)} M${X(-10)} ${Y(9)} V${Y(18)}" stroke="${INK}" stroke-width="2.6" fill="none"/>`;
+    s += `<path d="M${X(-10)} ${Y(-13.5)} H${x} V${Y(-34)} M${X(-10)} ${Y(13.5)} H${x} V${Y(34)} M${x} ${y} V${Y(13.5)}" stroke="${INK}" stroke-width="${w}" fill="none"/>`;
+    s += o.p ? `<path d="M${X(-3)} ${y} H${x}" stroke="${INK}" stroke-width="${w}"/><path d="M${X(-10)} ${y} L${X(-3)} ${Y(-3.5)} L${X(-3)} ${Y(3.5)} Z" fill="${INK}"/>`
+             : `<path d="M${X(-10)} ${y} H${X(-4)}" stroke="${INK}" stroke-width="${w}"/><path d="M${X(-9.5)} ${y} L${X(-2)} ${Y(-3.5)} L${X(-2)} ${Y(3.5)} Z" fill="${INK}" transform="rotate(${f > 0 ? 0 : 0})"/><path d="M${X(-2)} ${y} H${x}" stroke="${INK}" stroke-width="${w}"/>`;
+    if (o.body !== false && !o.p) { const bx = X(17); s += `<path d="M${x} ${Y(-24)} H${bx} V${Y(24)} H${x}" stroke="${INK}" stroke-width="1.3" fill="none"/><path d="M${bx - 5.5 * k} ${Y(5)} H${bx + 5.5 * k} L${bx} ${Y(-5)} Z" fill="${INK}"/><path d="M${bx - 6 * k} ${Y(-5)} H${bx + 6 * k}" stroke="${INK}" stroke-width="1.6"/>` + dot(x, Y(-24)) + dot(x, Y(24)); }
+    if (o.label) s += lbl(X(o.body === false ? 14 : 30), y + 6, o.label, { a: f > 0 ? 'start' : 'end', m: true, fs: o.fs || 16 });
+    return { svg: s, g: [X(-30), y], d: [x, Y(-34)], s: [x, Y(34)], ks: [x, Y(26)] };
+  }
+  function head(x, y, ang, c = 'var(--ink)', h = 9) {   // filled arrow head with tip at (x,y) pointing along ang (rad)
+    return `<path d="M${x} ${y} L${x - h * Math.cos(ang - 0.42)} ${y - h * Math.sin(ang - 0.42)} L${x - h * Math.cos(ang + 0.42)} ${y - h * Math.sin(ang + 0.42)} Z" fill="${c}"/>`;
+  }
+  // bipolar transistor; (x,y) circle centre. NPN: c top, e bottom (arrow out). PNP: e top (arrow in), c bottom.
+  function bjt(x, y, pnp, label) {
+    let s = `<circle cx="${x}" cy="${y}" r="21" ${st(INK, 1.5)}/><path d="M${x - 32} ${y} H${x - 8} M${x - 8} ${y - 13} V${y + 13}" ${st(INK, 2.6)}/>`;
+    s += `<path d="M${x - 8} ${y - 6} L${x + 7} ${y - 17} V${y - 36} M${x - 8} ${y + 6} L${x + 7} ${y + 17} V${y + 36}" ${st()}/>`;
+    const a = Math.atan2(11, 15);
+    s += pnp ? head(x - 3, y - 10, Math.PI - a) : head(x + 6, y + 16, a);
+    if (label) s += lbl(x + 28, y + 5, label, { a: 'start', fs: 14 });
+    return { svg: s, b: [x - 32, y], top: [x + 7, y - 36], bot: [x + 7, y + 36] };
+  }
+  function hop(x, y) { return `<path d="M${x - 7} ${y} H${x + 7}" stroke="var(--paper)" stroke-width="5"/><path d="M${x - 6} ${y} a6 6 0 0 1 12 0" stroke="${INK}" stroke-width="${LW}" fill="none"/>`; }
+  function box(x, y, w, h, t, o = {}) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 3}" fill="${o.fill || 'var(--paper)'}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}" ${o.dash ? `stroke-dasharray="${o.dash}"` : ''}/>` + (t ? lbl(x + w / 2, y + h / 2 + 5, t, { b: 1, fs: o.fs || 15 }) : '');
+  }
+  // subsystem frame, journal style: tinted fill, dashed coloured border, title at the top-left
+  function group(x, y, w, h, t, c = 'var(--c1)') {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="1.4" stroke-dasharray="6 4"/>` + (t ? `<text x="${x + 8}" y="${y + 17}" style="font-size:13px;font-weight:600;fill:${c};font-family:var(--font);letter-spacing:.02em">${sub(t)}</text>` : '');
+  }
+  function arrow(x1, y1, x2, y2, c = 'var(--muted)', w = 1.6) {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 9;
+    return `<path d="M${x1} ${y1} L${x2} ${y2}" ${st(c, w)}/><path d="M${x2} ${y2} L${x2 - h * Math.cos(a - 0.4)} ${y2 - h * Math.sin(a - 0.4)} L${x2 - h * Math.cos(a + 0.4)} ${y2 - h * Math.sin(a + 0.4)} Z" fill="${c}"/>`;
+  }
+  // highlighted current path (animated dashes); hidden until toggled
+  function flow(pts, color, id, op = 0) { return wire(pts, { c: color, w: 5, id, cls: 'flow', op }); }
+  function svg(w, h, body, o = {}) { return `<svg class="sch" viewBox="${o.x0 || 0} ${o.y0 || 0} ${w} ${h}" style="width:100%;height:${o.h || 'auto'};max-height:${o.mh || 'none'}">${body}</svg>`; }
+  root.Sch = { head, hop, wire, res, cap, ind, diode, dot, gnd, vsrc, nmos, bjt, box, group, lbl, arrow, flow, svg, LW };
 })(this);
 
 </script>
@@ -525,7 +948,7 @@ window.DRIVERS = [
   // ---------- isolated dual-channel
   ['UCC21520', 'TI', 'ISO2', 2, 'reinf', 5.7, 1500, 25, 9.2, 4, 6, 19, 100, 'IN', 'SOIC-16W', 105, 70, 2.80, 1, 8],
   ['UCC21540', 'TI', 'ISO2', 2, 'reinf', 5.0, 1200, 25, 9.2, 4, 6, 33, 125, 'IN', 'SOIC-14W', 95, 70, 2.40, 1, 8],
-  ['UCC21530', 'TI', 'ISO2', 2, 'reinf', 5.7, 1500, 25, 13.5, 4, 6, 19, 100, 'IN', 'SOIC-14W', 95, 70, 2.90, 1, 12.5],
+  ['UCC21530', 'TI', 'ISO2', 2, 'reinf', 5.7, 1500, 25, 13.5, 4, 6, 33, 125, 'IN', 'SOIC-14W', 95, 70, 2.90, 1, 12.5],
   ['UCC21222', 'TI', 'ISO2', 2, 'basic', 3.0, 990, 18, 5.5, 4, 6, 28, 125, 'IN', 'SOIC-16', 60, 90, 1.90, 1, 5],
   ['2EDF7275F', 'Infineon', 'ISO2', 2, 'func', 1.5, 510, 20, 4.5, 4, 8, 37, 150, 'PIG', 'DSO-16', 60, 90, 1.90, 0, 4],
   ['2EDS8265H', 'Infineon', 'ISO2', 2, 'reinf', 5.7, 1420, 20, 4.5, 1, 2, 37, 150, 'PI', 'DSO-16W', 105, 80, 2.30, 0, 4],
@@ -599,6 +1022,466 @@ window.BIAS = [
 
 </script>
 <script>
+/* ---- catalog.js ---- */
+/* catalog.js — generated by tools/build_catalog.py from Mouser TR gate-driver listings (Nov 2026). Do not edit by hand.
+ * Fields as in DRIVERS (db.js) + "inferred": which values come from family rules, not from the listing. */
+const CATALOG_COLS = ["pn", "mk", "cat", "ch", "iso", "viso", "vwork", "vddmax", "vddmin", "isrc", "isnk", "tpd", "cmti", "feats", "pkg", "area", "tja", "price", "aec", "uvlo", "inferred"];
+const CATALOG = [
+["TC4432VOA713", "Microchip", "HS", 1, "none", 0, 0, 30.0, 4.5, 1.5, 1.5, 60, 0, "", "SOIC-8", 30, 120, 3.12, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27289D", "TI", "HB", 2, "none", 0, 100, 16.0, 8.0, 3.5, 3.5, 120, 0, "", "SOIC-8", 30, 120, 2.4, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27423QDGNRQ1", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "MSOP-PowerPad-8", 15, 150, 1.03, 1, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27516DRSR", "TI", "LS", 1, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "WSON-6", 4, 90, 0.799, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27531DBVT", "TI", "HB", 1, "none", 0, 100, 35.0, 10.0, 5.0, 5.0, 120, 0, "", "SOT-23-6", 9, 200, 1.58, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["DGD2005S8-13", "Diodes", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 0.79, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["DGD2104MS8-13", "Diodes", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.6, 0.6, 120, 0, "", "SOIC-8", 30, 120, 1.24, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["Si823H2AB-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.53, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["Si823H7BB-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.53, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["2EDN7434RXTMA1", "Infineon", "LS", 2, "none", 0, 0, 20.0, 4.5, 4.0, 4.0, 25, 0, "", "TSSOP-8", 20, 150, 1.06, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4340NTR", "IXYS", "LS", 2, "none", 0, 0, 20.0, 5.0, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.07, 0, 4.5, "UVLO ≈ V_min; delay"],
+["IXDF604PI", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 4.0, 4.0, 25, 0, "", "DIP-8", 95, 100, 1.6, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MC33151DG", "onsemi", "LS", 2, "none", 0, 0, 18.0, 6.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.42, 0, 5.9, "UVLO ≈ V_min; delay"],
+["NCV5703ADR2G", "onsemi", "HB", 1, "none", 0, 100, 20.0, 4.5, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 1.34, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["2SP0115T2C0-17", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 25, 13, 15.0, 15.0, 60, 100, "", "-", 30, 120, 81.09, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["LM5110-2MX/NOPB", "TI", "LS", 2, "none", 0, 0, 14.0, 3.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 2.28, 0, 3.5, "UVLO ≈ V_min; delay"],
+["IR2135JTRPBF", "Infineon", "3PH", 6, "none", 0, 600, 20.0, 10.0, 0.2, 0.2, 300, 0, "", "PLCC-32", 160, 70, 7.11, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["EL7457CSZ-T7", "Renesas", "HB", 4, "none", 0, 100, 18.0, 4.5, 2.0, 2.0, 120, 0, "", "SOIC-16", 60, 90, 7.46, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["EL7457CUZ-T13", "Renesas", "HB", 4, "none", 0, 100, 16.5, 4.5, 2.0, 2.0, 120, 0, "", "QSOP-16", 40, 100, 6.65, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["HIP4080AIBZ", "Renesas", "HB", 2, "none", 0, 100, 15.0, 9.5, 2.5, 2.5, 120, 0, "", "SOIC-20", 120, 70, 6.69, 0, 8.6, "offset voltage; UVLO ≈ V_min; delay"],
+["MIC4600YML-TR", "Microchip", "HB", 2, "none", 0, 100, 28.0, 4.5, 0.02, 0.02, 120, 0, "", "QFN-16", 25, 45, 1.15, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MASTERGAN1", "ST", "HB", 2, "none", 0, 600, 9.5, 4.75, 10.0, 10.0, 120, 0, "", "QFN-31", 25, 45, 11.85, 0, 4.3, "offset voltage; UVLO ≈ V_min; delay"],
+["TD310ID", "ST", "LS", 3, "none", 0, 0, 16.0, 4.0, 0.6, 0.6, 25, 0, "", "SOIC-16", 60, 90, 3.36, 0, 3.6, "UVLO ≈ V_min; delay"],
+["FAN3224TUMX-F085", "onsemi", "LS", 2, "none", 0, 0, 18.0, 9.5, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.61, 1, 8.6, "UVLO ≈ V_min; delay"],
+["TC428EOA713", "Microchip", "LS", 2, "none", 0, 0, 16.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.69, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4427VPA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "PDIP-8", 95, 100, 1.58, 0, 4.0, "UVLO ≈ V_min; delay"],
+["DRV8714HQRHARQ1", "TI", "3PH", 4, "none", 0, 37, 37.0, 4.9, 0.5, 0.5, 300, 0, "", "VQFN-40", 25, 45, 6.3, 1, 4.4, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["LM5114AMF/S7003109", "TI", "LS", 1, "none", 0, 0, 12.6, 4.0, 7.6, 7.6, 25, 0, "", "SOT-23-6", 9, 200, 1.86, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TPS2812DR", "TI", "LS", 2, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 2.66, 0, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27288D", "TI", "HB", 2, "none", 0, 100, 16.0, 8.0, 3.5, 3.5, 120, 0, "", "SOIC-8", 30, 120, 2.43, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27423MDREP", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 19.83, 0, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27523DGN", "TI", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "MSOP-PowerPad-8", 15, 150, 2.28, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27538DBVR", "TI", "HB", 1, "none", 0, 100, 35.0, 10.0, 5.0, 5.0, 120, 0, "", "SOT-23-6", 9, 200, 1.28, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IXDF602D2TR", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 1.0, 1.0, 25, 0, "", "DFN-8", 9, 60, 1.51, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDI602SI", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 2.25, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDI609YI", "IXYS", "LS", 1, "none", 0, 0, 35.0, 4.5, 9.0, 9.0, 25, 0, "", "TO-263-5", 160, 60, 3.54, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MC33152PG", "onsemi", "LS", 2, "none", 0, 0, 18.0, 6.1, 1.5, 1.5, 25, 0, "", "PDIP-8", 95, 100, 1.64, 0, 5.5, "UVLO ≈ V_min; delay"],
+["NCD5703BDR2G", "onsemi", "HB", 1, "none", 0, 100, 30.0, 20.0, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 2.25, 0, 18.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCP51513ABMNTWG", "onsemi", "ISO1", 1, "basic", 5.0, 700, 19.0, 6, 0.5, 0.5, 60, 100, "", "DFN-10", 9, 60, 1.23, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["NCV51511PDR2G", "onsemi", "HB", 2, "none", 0, 600, 16.0, 8.0, 6.0, 6.0, 120, 0, "", "SOIC-8", 30, 120, 2.97, 1, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["NCV5702DR2G", "onsemi", "HB", 1, "none", 0, 100, 20.0, 4.5, 4.0, 4.0, 120, 0, "", "SOIC-16", 60, 90, 2.59, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5101CMAX/NOPB", "TI", "HB", 2, "none", 0, 100, 14.0, 9.0, 1.0, 1.0, 120, 0, "", "SOIC-8", 30, 120, 3.47, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5110-1SD/NOPB", "TI", "LS", 2, "none", 0, 0, 14.0, 3.5, 5.0, 5.0, 25, 0, "", "WSON-10", 9, 60, 2.2, 0, 3.5, "UVLO ≈ V_min; delay"],
+["IR25603STRPBF", "Infineon", "HB", 2, "none", 0, 600, 16.8, 10.0, 0.26, 0.26, 120, 0, "", "SOIC-8", 30, 120, 1.7, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IRS2109STRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.29, 0.29, 120, 0, "", "SOIC-8", 30, 120, 1.07, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["2SP0115T2A0-FF450R12ME4", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 25, 13, 15.0, 15.0, 60, 100, "", "-", 30, 120, 79.96, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["SI82E89AGC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.56, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["TC4420EMF", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "DFN-8", 9, 60, 1.23, 0, 4.0, "UVLO ≈ V_min; delay"],
+["L6498DTR", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 2.5, 2.5, 120, 0, "", "SOIC-8", 30, 120, 1.72, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["L6574D013TR", "ST", "HB", 2, "none", 0, 600, 16.6, 10.0, 0.45, 0.45, 120, 0, "", "SOIC-16", 60, 90, 2.26, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN3214TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.41, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3226TMPX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "MLP-8", 9, 60, 1.47, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0151T-E/CH", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOT-23-6", 9, 200, 0.808, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A1202T-E/MNY", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "TDFN-8", 9, 60, 2.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428COA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TPS2814PWR", "TI", "LS", 2, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 25, 0, "", "TSSOP-8", 20, 150, 2.22, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TPS28226DR", "TI", "HB", 2, "none", 0, 100, 8.0, 6.8, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 1.33, 0, 6.1, "offset voltage; UVLO ≈ V_min; delay"],
+["UC3710N", "TI", "LS", 1, "none", 0, 0, 18.0, 4.7, 6.0, 6.0, 25, 0, "", "PDIP-8", 95, 100, 15.59, 0, 4.2, "UVLO ≈ V_min; delay"],
+["UCC27200DDAR", "TI", "HB", 2, "none", 0, 100, 20.0, 8.0, 3.0, 3.0, 120, 0, "", "SO-PowerPad-8", 30, 120, 2.24, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27200DR", "TI", "HB", 2, "none", 0, 100, 17.0, 8.0, 3.0, 3.0, 120, 0, "", "SOIC-8", 30, 120, 2.53, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27425QDRQ1", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.96, 1, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27524DGN", "TI", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "MSOP-PowerPad-8", 15, 150, 2.28, 0, 4.0, "UVLO ≈ V_min; delay"],
+["DGD2136MS28-13", "Diodes", "3PH", 3, "none", 0, 600, 20.0, 10.0, 0.35, 0.35, 300, 0, "", "SOIC-28", 120, 70, 2.08, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["1EDI3031ASXUMA1", "Infineon", "ISO1", 1, "basic", 5.0, 1200, 25, 6, 20.0, 20.0, 60, 100, "", "-", 30, 120, 4.43, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["2ED21091S06FXUMA1", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.29, 0.29, 120, 0, "", "DSO-8", 30, 120, 1.1, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IX4340NE", "IXYS", "LS", 2, "none", 0, 0, 20.0, 5.0, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.01, 0, 4.5, "UVLO ≈ V_min; delay"],
+["IX4426NTR", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.04, 0, 4.0, "UVLO ≈ V_min; delay"],
+["NCP51561BBDWR2G", "onsemi", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.36, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["NCV5104DR2G", "onsemi", "HB", 2, "none", 0, 600, 20.0, 4.5, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 2.08, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCV57090ADWR2G", "onsemi", "ISO1", 1, "basic", 5.0, 1200, 20.0, 6, 6.5, 6.5, 60, 100, "", "SOIC-8", 30, 120, 2.36, 1, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["LM27222MX/NOPB", "TI", "HB", 2, "none", 0, 100, 6.85, 4.0, 4.5, 4.5, 120, 0, "", "SOIC-8", 30, 120, 3.0, 0, 3.6, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5101CSD/NOPB", "TI", "HB", 2, "none", 0, 100, 14.0, 9.0, 1.0, 1.0, 120, 0, "", "WSON-10", 9, 60, 3.47, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5110-2SD/NOPB", "TI", "LS", 2, "none", 0, 0, 14.0, 3.5, 5.0, 5.0, 25, 0, "", "WSON-10", 9, 60, 2.49, 0, 3.5, "UVLO ≈ V_min; delay"],
+["LM5111-2MY/NOPB", "TI", "LS", 2, "none", 0, 0, 14.0, 3.5, 5.0, 5.0, 25, 0, "", "MSOP-PowerPad-8", 15, 150, 3.0, 0, 3.5, "UVLO ≈ V_min; delay"],
+["HIP2100EIBZ", "Renesas", "HB", 2, "none", 0, 100, 14.0, 9.0, 2.0, 2.0, 120, 0, "", "SOIC-8", 30, 120, 5.64, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["ISL2111ABZ", "Renesas", "HB", 2, "none", 0, 100, 14.0, 8.0, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 7.5, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["TLE9189QVWXUMA1", "Infineon", "HB", 1, "none", 0, 60, 18, 4.5, 0.5, 0.5, 120, 0, "", "-", 30, 120, 4.45, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["L6390D", "ST", "HB", 2, "none", 0, 600, 20.0, 12.5, 0.43, 0.43, 120, 0, "", "-", 30, 120, 3.22, 0, 11.2, "offset voltage; UVLO ≈ V_min; delay"],
+["L6393D", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.43, 0.43, 120, 0, "", "SOIC-14", 60, 90, 3.35, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["L6494LDTR", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 2.0, 2.0, 120, 0, "", "-", 30, 120, 2.01, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7081MX-GF085", "onsemi", "HB", 1, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.74, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7083MX-GF085", "onsemi", "HB", 1, "none", 0, 600, 20.0, 10.0, 0.4, 0.4, 120, 0, "", "SOIC-8", 30, 120, 1.79, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN73912MX", "onsemi", "HB", 2, "none", 0, 600, 20.0, 3.0, 3.0, 3.0, 120, 0, "", "SOIC-16", 60, 90, 3.69, 0, 3.5, "offset voltage; UVLO ≈ V_min; delay"],
+["TC4432EOA713", "Microchip", "HS", 1, "none", 0, 0, 30.0, 4.5, 1.5, 1.5, 60, 0, "", "SOIC-8", 30, 120, 3.41, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TPS2811DR", "TI", "LS", 2, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 4.14, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TPS2817DBVR", "TI", "HS", 1, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 60, 0, "", "SOT-23-5", 9, 200, 2.56, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TPS28225TDRQ1", "TI", "HB", 2, "none", 0, 100, 8.0, 4.5, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 2.04, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["Si823H2BD-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-14", 60, 90, 6.07, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["2EDN7534RXTMA1", "Infineon", "LS", 2, "none", 0, 0, 20.0, 4.5, 5.0, 5.0, 25, 0, "", "TSSOP-8", 20, 150, 1.06, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MC33152DG", "onsemi", "LS", 2, "none", 0, 0, 18.0, 6.1, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.31, 0, 5.5, "UVLO ≈ V_min; delay"],
+["NCD57091ADWR2G", "onsemi", "ISO1", 1, "basic", 5.0, 1200, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 2.62, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["NCP51530BMNTWG", "onsemi", "ISO2", 2, "basic", 5.0, 700, 17.0, 6, 3.5, 3.5, 60, 100, "", "DFN-10", 9, 60, 1.47, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["MCP14A0901T-E/MS", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "MSOP-8", 15, 150, 1.64, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0902T-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "SOIC-8", 30, 120, 1.64, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A1202-E/MS", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "MSOP-8", 15, 150, 1.91, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4123YML-TR", "Microchip", "LS", 2, "none", 0, 0, 20.0, 4.5, 3.0, 3.0, 25, 0, "", "MLF-8", 9, 60, 1.98, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0901-E/MS", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "MSOP-8", 15, 150, 1.64, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1410EUA713", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 0.5, 0.5, 25, 0, "", "MSOP-8", 15, 150, 0.426, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412CPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "PDIP-8", 95, 100, 1.83, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412NEPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "PDIP-8", 95, 100, 1.92, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4425CPA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "PDIP-8", 95, 100, 3.03, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4427VMF", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "DFN-8", 9, 60, 1.15, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4429ZM", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "SOIC-8", 30, 120, 1.83, 0, 4.0, "UVLO ≈ V_min; delay"],
+["2ED1322S12MXUMA1", "Infineon", "HB", 1, "none", 0, 1200, 20.0, 13.0, 2.3, 2.3, 120, 0, "", "DSO-16", 60, 90, 3.31, 0, 11.7, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A1201-E/MS", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "MSOP-8", 15, 150, 1.91, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411NVPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "PDIP-8", 95, 100, 1.7, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412EUA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "MSOP-8", 15, 150, 1.72, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1413COA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-8", 30, 120, 1.68, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4403CPA", "Microchip", "HS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 60, 0, "", "PDIP-8", 95, 100, 3.37, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4425EPA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "PDIP-8", 95, 100, 2.27, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4429VAT", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "TO-220-5", 160, 60, 3.98, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4421AYN", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "PDIP-8", 95, 100, 2.85, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4421AZM", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "SOIC-8", 30, 120, 2.05, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0601-E/SN", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "SOIC-8", 30, 120, 1.35, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4469CPD", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "PDIP-14", 95, 100, 4.93, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4225YM-TR", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 2.47, 0, 4.0, "UVLO ≈ V_min; delay"],
+["SI8241BB-D-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.19, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["IRS2817DSTRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.35, 0.35, 120, 0, "", "SOIC-8", 30, 120, 1.11, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IXDN630MCI", "IXYS", "LS", 1, "none", 0, 0, 35.0, 9.0, 30.0, 30.0, 25, 0, "", "TO-220-5", 160, 60, 9.08, 0, 8.1, "UVLO ≈ V_min; delay"],
+["NCV5703CDR2G", "onsemi", "HB", 1, "none", 0, 100, 20.0, 4.5, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 1.93, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCV57091CDWR2G", "onsemi", "ISO1", 1, "basic", 5.0, 1200, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 3.05, 1, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["LM5110-2M/NOPB", "TI", "LS", 2, "none", 0, 0, 14.0, 3.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 3.05, 0, 3.5, "UVLO ≈ V_min; delay"],
+["ISL89163FRTAZ", "Renesas", "HB", 2, "none", 0, 100, 16.0, 4.5, 6.0, 6.0, 120, 0, "", "TDFN-8", 9, 60, 4.08, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MIC4426ZM-TR", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.16, 0, 4.0, "UVLO ≈ V_min; delay"],
+["A4919GLPTR-3-T", "Allegro", "3PH", 6, "none", 0, 50, 50.0, 5.5, 0.5, 0.5, 300, 0, "", "TSSOP-28", 40, 100, 3.12, 0, 5.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["A4926KLPTR-T", "Allegro", "HB", 2, "none", 0, 60, 18, 4.5, 0.5, 0.5, 120, 0, "", "LP-20", 25, 45, 2.82, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["FAN3216TMX-F085", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.41, 1, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0455T-E/MNY", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "TDFN-8", 9, 60, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27528DSDR", "TI", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "WSON-8", 9, 60, 1.32, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27712QDQ1", "TI", "HB", 2, "none", 0, 600, 20.0, 10.0, 2.8, 2.8, 120, 0, "", "SOIC-8", 30, 120, 2.88, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["DGD0503FN-7", "Diodes", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.6, 0.6, 120, 0, "", "DFN-10", 9, 60, 0.87, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IX4340N", "IXYS", "LS", 2, "none", 0, 0, 20.0, 5.0, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.07, 0, 4.5, "UVLO ≈ V_min; delay"],
+["IXDF602PI", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 2.0, 2.0, 25, 0, "", "DIP-8", 95, 100, 1.39, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDN602D2TR", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 2.0, 2.0, 25, 0, "", "DFN-8", 9, 60, 1.51, 0, 4.0, "UVLO ≈ V_min; delay"],
+["LM5100AM/NOPB", "TI", "HB", 2, "none", 0, 100, 14.0, 9.0, 3.0, 3.0, 120, 0, "", "SOIC-8", 30, 120, 4.04, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["IRS2807DSTRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.35, 0.35, 120, 0, "", "-", 30, 120, 1.11, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["DRV8334QPHPRQ1", "TI", "3PH", 6, "none", 0, 60, 60.0, 4.5, 0.5, 0.5, 300, 0, "", "HTQFP-48", 150, 50, 7.81, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["UCC21351CQDWKRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.0, 4.0, 60, 100, "", "SOIC-14", 60, 90, 2.66, 1, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["UCC21351DQDWKRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.0, 4.0, 60, 100, "", "SOIC-14", 60, 90, 2.66, 1, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["UCC27212DR", "TI", "HB", 2, "none", 0, 100, 17.0, 7.0, 3.7, 3.7, 120, 0, "", "SOIC-8", 30, 120, 1.64, 0, 6.3, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27614QDGNRQ1", "TI", "GLS", 1, "none", 0, 0, 26.0, 4.5, 10.0, 10.0, 10, 0, "", "HVSSOP-8", 15, 150, 1.64, 1, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27614QDRQ1", "TI", "GLS", 1, "none", 0, 0, 26.0, 4.5, 10.0, 10.0, 10, 0, "", "SOIC-8", 30, 120, 1.64, 1, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27624VDR", "TI", "LS", 1, "none", 0, 0, 26.0, 9.5, 0.5, 0.5, 25, 0, "", "SOIC-8", 30, 120, 1.12, 0, 8.6, "UVLO ≈ V_min; delay; output current"],
+["DRV8300DPWR", "TI", "3PH", 3, "none", 0, 20, 20.0, 5.0, 0.75, 0.75, 300, 0, "", "TSSOP-20", 40, 100, 0.924, 0, 4.5, "offset voltage; UVLO ≈ V_min; delay"],
+["DRV8300DPWRQ1", "TI", "3PH", 3, "none", 0, 20, 20.0, 5.0, 0.5, 0.5, 300, 0, "", "TSSOP-20", 40, 100, 1.36, 1, 4.5, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["DRV8300DRGER", "TI", "3PH", 3, "none", 0, 20, 20.0, 5.0, 0.75, 0.75, 300, 0, "", "VQFN-24", 25, 45, 0.737, 0, 4.5, "offset voltage; UVLO ≈ V_min; delay"],
+["DRV8300NRGER", "TI", "3PH", 3, "none", 0, 20, 20.0, 5.0, 0.75, 0.75, 300, 0, "", "VQFN-24", 25, 45, 0.675, 0, 4.5, "offset voltage; UVLO ≈ V_min; delay"],
+["DRV8323RHRGZR", "TI", "3PH", 6, "none", 0, 60, 60.0, 6.0, 1.0, 1.0, 300, 0, "", "VQFN-48", 25, 45, 4.56, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["DRV8328CRUYR", "TI", "3PH", 6, "none", 0, 60, 60.0, 4.5, 2.0, 2.0, 300, 0, "", "WQFN-28", 25, 45, 2.84, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["LM25101CMY/NOPB", "TI", "HB", 2, "none", 0, 100, 18.0, 9.0, 1.0, 1.0, 120, 0, "", "MSOP-PowerPad-8", 15, 150, 4.59, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LMG5200MOFR", "TI", "HB", 1, "none", 0, 100, 5.25, 4.75, 10.0, 10.0, 120, 0, "", "QFM-9", 30, 120, 11.58, 0, 4.3, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5114BMF/S7003110", "TI", "LS", 1, "none", 0, 0, 12.6, 4.0, 7.6, 7.6, 25, 0, "", "SOT-23-6", 9, 200, 1.86, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TPS2812D", "TI", "LS", 2, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 3.07, 0, 3.6, "UVLO ≈ V_min; delay"],
+["IR2011SPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 1.0, 1.0, 120, 0, "", "SOIC-8", 30, 120, 2.24, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IR2118SPBF", "Infineon", "HB", 1, "none", 0, 600, 20.0, 10.0, 0.2, 0.2, 120, 0, "", "SOIC-8", 30, 120, 2.34, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["TC1410CPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 0.5, 0.5, 25, 0, "", "PDIP-8", 95, 100, 2.11, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411COA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "SOIC-8", 30, 120, 1.29, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411EUA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "MSOP-8", 15, 150, 1.43, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411VPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "PDIP-8", 95, 100, 1.7, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412EPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "PDIP-8", 95, 100, 1.92, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428AEMF", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "DFN-8", 9, 60, 1.08, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428AVUA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "MSOP-8", 15, 150, 2.15, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0454T-E/SNVAO", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "SOIC-8", 30, 120, 1.45, 1, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0303T-E/MS", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "MSOP-8", 15, 150, 1.01, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4103YM", "Microchip", "HB", 2, "none", 0, 100, 16.0, 9.0, 3.0, 3.0, 120, 0, "", "SOIC-8", 30, 120, 1.42, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["MIC4468YWM", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-16", 60, 90, 4.51, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411VOA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "SOIC-8", 30, 120, 1.29, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4423EOE", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-16", 60, 90, 3.15, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4421AZN", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "PDIP-8", 95, 100, 2.85, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4469ZWM", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-16", 60, 90, 4.51, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14E8-E/P", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "PDIP-8", 95, 100, 2.3, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1410NCOA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 0.5, 0.5, 25, 0, "", "SOIC-8", 30, 120, 1.89, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411NVOA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "SOIC-8", 30, 120, 1.29, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412EOA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.68, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412NCPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "PDIP-8", 95, 100, 1.83, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1412NEUA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 2.0, 2.0, 25, 0, "", "MSOP-8", 15, 150, 1.72, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1413NEUA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 3.0, 3.0, 25, 0, "", "MSOP-8", 15, 150, 1.8, 0, 4.0, "UVLO ≈ V_min; delay"],
+["NCV81071BZR2G", "onsemi", "LS", 1, "none", 0, 0, 20.0, 4.5, 6.0, 6.0, 25, 0, "", "MSOP-8", 15, 150, 1.58, 1, 4.0, "UVLO ≈ V_min; delay"],
+["A89103KETSR-3", "Allegro", "3PH", 5, "none", 0, 85, 85.0, 4.5, 0.5, 0.5, 300, 0, "", "QFN-28", 25, 45, 4.48, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["A89103KEVSR-3", "Allegro", "3PH", 5, "none", 0, 85, 85.0, 4.5, 0.5, 0.5, 300, 0, "", "QFN-28", 25, 45, 4.49, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["UCC21330BQDRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 6.0, 6.0, 60, 100, "", "SOIC-16", 60, 90, 2.18, 1, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["FAN7171MX-F085-1", "onsemi", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 2.1, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["NCP51752DBDR2G", "onsemi", "ISO1", 1, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 2.17, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["NCV51152BADR2G", "onsemi", "ISO1", 1, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 2.18, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["NCV51152CADR2G", "onsemi", "ISO1", 1, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 2.18, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["NCV51752CBDR2G", "onsemi", "ISO1", 1, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-8", 30, 120, 2.39, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["MP1918GQE-Z", "MPS", "GHB", 2, "none", 0, 100, 5.5, 3.7, 5.0, 5.0, 30, 0, "", "QFN-14", 25, 45, 2.42, 0, 3.5, "offset voltage; UVLO ≈ V_min; delay"],
+["IR2110PBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 2.5, 2.5, 120, 0, "", "PDIP-14", 95, 100, 3.46, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["RT9624DGQWA", "Richtek", "HB", 2, "none", 0, 100, 13.2, 4.5, 0.1, 0.1, 120, 0, "", "WDFN-8", 9, 60, 0.533, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["SI82E39BEC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.56, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["L6389ED", "ST", "HB", 2, "none", 0, 600, 17.0, 4.5, 0.65, 0.65, 120, 0, "", "SOIC-8", 30, 120, 1.19, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["2EDN7533RXTMA1", "Infineon", "LS", 2, "none", 0, 0, 20.0, 4.5, 5.0, 5.0, 25, 0, "", "TSSOP-8", 20, 150, 1.06, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TLE92104131QXXUMA1", "Infineon", "3PH", 4, "none", 0, 28, 28.0, 6.0, 0.1, 0.1, 300, 0, "", "-", 30, 120, 2.91, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["LF2110BTR", "IXYS", "HB", 2, "none", 0, 600, 20.0, 3.3, 0.5, 0.5, 120, 0, "", "SOIC-16", 60, 90, 2.53, 0, 3.5, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["IRS2005MTRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.6, 0.6, 120, 0, "", "MLPQ-16", 25, 45, 1.08, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["Si823H3AB-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.53, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["Si823H4AB-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.53, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["MP1906DS-LF-P", "MPS", "HB", 2, "none", 0, 100, 16.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.17, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["MIC4429ZT", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "TO-220", 160, 60, 2.76, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4431VPA", "Microchip", "HS", 1, "none", 0, 0, 30.0, 4.5, 1.5, 1.5, 60, 0, "", "PDIP-8", 95, 100, 3.81, 0, 4.0, "UVLO ≈ V_min; delay"],
+["RT9612BZS", "Richtek", "HB", 2, "none", 0, 100, 13.5, 4.5, 2.2, 2.2, 120, 0, "", "SOP-8", 30, 120, 0.586, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MP1921HQ-A-LF-P", "MPS", "HB", 2, "none", 0, 100, 18.0, 9.0, 2.5, 2.5, 120, 0, "", "QFN-8", 25, 45, 2.02, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0901T-E/MNY", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "TDFN-8", 9, 60, 1.78, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0901T-E/MNYVAO", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "TDFN-8", 9, 60, 1.86, 1, 4.0, "UVLO ≈ V_min; delay"],
+["1EDI3041ASXUMA1", "Infineon", "ISO1", 1, "basic", 5.0, 1200, 25, 6, 20.0, 20.0, 60, 100, "", "LFDSO-36", 30, 120, 5.05, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["2EDL6014ACG2DXTMA1", "Infineon", "GHB", 2, "none", 0, 100, 5.5, 2.97, 6.0, 6.0, 30, 0, "", "WQFN-11", 25, 45, 1.18, 0, 3.5, "offset voltage; UVLO ≈ V_min; delay"],
+["TLE9186QVWXUMA1", "Infineon", "3PH", 1, "none", 0, 29, 29.0, 8.0, 0.5, 0.5, 300, 0, "", "VQFN-32", 25, 45, 4.23, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["1EBN1001AE", "Infineon", "HS", 1, "none", 0, 0, 18.0, 13.0, 15.0, 15.0, 60, 0, "", "DSO-14", 60, 90, 3.48, 0, 11.7, "UVLO ≈ V_min; delay"],
+["STDRIVE121TR", "ST", "HB", 2, "none", 0, 28, 28.0, 6.0, 0.12, 0.12, 120, 0, "", "-", 30, 120, 2.3, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVE141TR", "ST", "HB", 2, "none", 0, 28, 28.0, 6.0, 0.12, 0.12, 120, 0, "", "-", 30, 120, 2.42, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVE181TR", "ST", "3PH", 8, "none", 0, 28, 28.0, 6.0, 0.12, 0.12, 300, 0, "", "VQFN-48", 25, 45, 2.47, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVE631NTR", "ST", "HB", 3, "none", 0, 600, 20.0, 9.5, 0.5, 0.5, 120, 0, "", "SO-28", 120, 70, 2.68, 0, 8.6, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["STDRIVE631PTR", "ST", "HB", 3, "none", 0, 600, 20.0, 9.5, 0.5, 0.5, 120, 0, "", "SO-28", 120, 70, 2.68, 0, 8.6, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["UCC27624DGKR", "TI", "LS", 2, "none", 0, 0, 26.0, 4.5, 5.0, 5.0, 25, 0, "", "VSSOP-8", 15, 150, 1.27, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27624QDDARQ1", "TI", "LS", 2, "none", 0, 0, 26.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.26, 1, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27624QDGKRQ1", "TI", "LS", 2, "none", 0, 0, 26.0, 4.5, 5.0, 5.0, 25, 0, "", "VSSOP-8", 15, 150, 1.27, 1, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27624VDDAR", "TI", "LS", 2, "none", 0, 0, 26.0, 9.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.24, 0, 8.6, "UVLO ≈ V_min; delay"],
+["UCC27624VDGKR", "TI", "LS", 2, "none", 0, 0, 26.0, 9.5, 5.0, 5.0, 25, 0, "", "VSSOP-8", 15, 150, 1.3, 0, 8.6, "UVLO ≈ V_min; delay"],
+["UCC27624VQDGKRQ1", "TI", "LS", 2, "none", 0, 0, 26.0, 9.5, 5.0, 5.0, 25, 0, "", "VSSOP-8", 15, 150, 1.27, 1, 8.6, "UVLO ≈ V_min; delay"],
+["2EDF7258GXTMA1", "Infineon", "ISO1", 1, "basic", 5.0, 700, 17.0, 6, 0.5, 0.5, 60, 100, "", "VSON-14", 30, 120, 1.68, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["IR2110SPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 2.5, 2.5, 120, 0, "", "SOIC-16", 60, 90, 5.27, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["2SC0108T2H0-17", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 8.0, 8.0, 60, 100, "", "-", 30, 120, 47.21, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["2SC0435T2F1-17", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 35.0, 35.0, 60, 100, "", "-", 30, 120, 88.54, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["MIC4416YM4-TR", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOT-143", 6, 220, 1.07, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4417YM4-TR", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOT-143", 6, 220, 1.07, 0, 4.0, "UVLO ≈ V_min; delay"],
+["PM8834", "ST", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.94, 0, 4.0, "UVLO ≈ V_min; delay"],
+["PWD5F60", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 3.5, 3.5, 120, 0, "", "VFQFPN-15", 25, 45, 4.72, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["LTC4444EMS8E-5#PBF", "ADI", "HB", 2, "none", 0, 100, 13.5, 7.2, 3.0, 3.0, 120, 0, "", "MSOP-8", 15, 150, 3.71, 0, 6.5, "offset voltage; UVLO ≈ V_min; delay"],
+["LTC4444EMS8E-5#TRPBF", "ADI", "HB", 2, "none", 0, 100, 13.5, 7.2, 3.0, 3.0, 120, 0, "", "MSOP-8", 15, 150, 3.71, 0, 6.5, "offset voltage; UVLO ≈ V_min; delay"],
+["MAX5064BATC+T", "ADI", "HB", 2, "none", 0, 100, 12.6, 8.0, 2.0, 2.0, 120, 0, "", "TQFN-12", 25, 45, 3.44, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["MAX5078BATT+T", "ADI", "LS", 1, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "TDFN-6", 4, 90, 15.37, 0, 3.6, "UVLO ≈ V_min; delay"],
+["STDRIVE102BP", "ST", "3PH", 3, "none", 0, 50, 50.0, 6.0, 2.0, 2.0, 300, 0, "", "VQFPN-48", 30, 120, 2.54, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVE102P", "ST", "3PH", 3, "none", 0, 50, 50.0, 6.0, 2.0, 2.0, 300, 0, "", "VQFPN-40", 30, 120, 2.43, 0, 5.4, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVEG210Q", "ST", "GHB", 2, "none", 0, 100, 18.0, 9.2, 2.4, 2.4, 30, 0, "", "QFN-18", 25, 45, 2.65, 0, 8.3, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVEG211Q", "ST", "GHB", 2, "none", 0, 100, 20.0, 3.3, 2.4, 2.4, 30, 0, "", "QFN-18", 25, 45, 2.65, 0, 3.5, "offset voltage; UVLO ≈ V_min; delay"],
+["STDRIVEG212QTR", "ST", "GHB", 2, "none", 0, 100, 18.0, 10.3, 1.8, 1.8, 30, 0, "", "QFN-18", 25, 45, 2.63, 0, 9.3, "offset voltage; UVLO ≈ V_min; delay"],
+["NCV51313ADR2G", "onsemi", "HB", 1, "none", 0, 600, 19.0, 8.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.3, 1, 7.2, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["NCV51313AMNWTWG", "onsemi", "HB", 1, "none", 0, 600, 19.0, 8.0, 0.5, 0.5, 120, 0, "", "DFNW-6", 30, 120, 1.6, 1, 7.2, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["NCV5703DDR2G", "onsemi", "HB", 1, "none", 0, 100, 36.0, 4.5, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.73, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["SI82F39ABE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 2.5, 2.5, 60, 100, "", "SOIC-14", 60, 90, 4.4, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["MPQ1918GQE-AEC1-P", "MPS", "GHB", 1, "none", 0, 100, 5.5, 4.5, 5.0, 5.0, 30, 0, "", "FCQFN-14", 25, 45, 3.0, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["SID1182K-TL", "Power Integrations", "ISO1", 1, "basic", 5.0, 1200, 22.0, 6, 8.0, 8.0, 60, 100, "", "eSOP-R16B", 80, 90, 5.42, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["FAN3111ESX", "onsemi", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.0, 1.0, 25, 0, "", "SOT-23-5", 9, 200, 0.63, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3224TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3227TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.41, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3278TMX", "onsemi", "HB", 2, "none", 0, 100, 27.0, 8.0, 1.5, 1.5, 120, 0, "", "SOIC-8", 30, 120, 1.26, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0902T-E/MNY", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "TDFN-8", 9, 60, 1.78, 0, 4.0, "UVLO ≈ V_min; delay"],
+["DRV8353FSRTAR", "TI", "3PH", 6, "none", 0, 100, 100.0, 9.0, 1.0, 1.0, 300, 0, "", "WQFN-40", 25, 45, 7.7, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LMG1025QDEETQ1", "TI", "GLS", 1, "none", 0, 0, 5.25, 4.75, 7.0, 7.0, 10, 0, "", "WSON-6", 4, 90, 11.77, 1, 4.3, "UVLO ≈ V_min; delay"],
+["UCC27211DRMR", "TI", "HB", 2, "none", 0, 100, 17.0, 8.0, 4.0, 4.0, 120, 0, "", "VSON-8", 9, 60, 2.35, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27322TDGKREP", "TI", "LS", 1, "none", 0, 0, 15.0, 4.0, 9.0, 9.0, 25, 0, "", "VSSOP-8", 15, 150, 15.33, 0, 3.6, "UVLO ≈ V_min; delay"],
+["TC4426EPA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "PDIP-8", 95, 100, 1.58, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4427VOA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428ACOA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.23, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428AEOA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428AEUA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "MSOP-8", 15, 150, 1.94, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4452VMF713", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "DFN-8", 9, 60, 1.38, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4452VOA713", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "SOIC-8", 30, 120, 2.25, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4469COE", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-16", 60, 90, 4.72, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27512MDRSTEP", "TI", "LS", 1, "none", 0, 0, 18.0, 4.5, 8.0, 8.0, 25, 0, "", "WSON-6", 4, 90, 3.65, 0, 4.0, "UVLO ≈ V_min; delay"],
+["1SP0335V2M1-65", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 26.5, 13, 35.0, 35.0, 60, 100, "", "-", 30, 120, 248.46, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["1SP0635V2M1-33", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 15.5, 13, 35.0, 35.0, 60, 100, "", "-", 30, 120, 276.84, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["2SP0115T2C0-12", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 15.0, 15.0, 60, 100, "", "-", 30, 120, 85.24, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["MIC4120YME-TR", "Microchip", "LS", 1, "none", 0, 0, 20.0, 4.5, 6.0, 6.0, 25, 0, "", "SOIC-8", 30, 120, 1.39, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4124YME", "Microchip", "LS", 2, "none", 0, 0, 20.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-8", 30, 120, 1.78, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4127YML-TR", "Microchip", "LS", 2, "none", 0, 0, 20.0, 4.5, 1.5, 1.5, 25, 0, "", "MLF-8", 9, 60, 0.977, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4128YML-TR", "Microchip", "LS", 2, "none", 0, 0, 20.0, 4.5, 1.5, 1.5, 25, 0, "", "MLF-8", 9, 60, 1.08, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3100TSX", "onsemi", "LS", 1, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOT-23-5", 9, 200, 0.852, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3122TMPX", "onsemi", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "MLP-8", 9, 60, 1.76, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3180TSX", "onsemi", "LS", 1, "none", 0, 0, 18.0, 5.0, 2.0, 2.0, 25, 0, "", "SOT-23-5", 9, 200, 1.12, 0, 4.5, "UVLO ≈ V_min; delay"],
+["FAN3217TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.23, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3227CMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.9, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3227TMPX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "MLP-8", 9, 60, 1.43, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3227TMX-F085", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.47, 1, 4.0, "UVLO ≈ V_min; delay"],
+["FAN7080MX-GF085", "onsemi", "HB", 2, "none", 0, 600, 20.0, 5.5, 0.3, 0.3, 120, 0, "", "SOIC-8", 30, 120, 2.31, 1, 5.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7085MX-GF085", "onsemi", "HB", 1, "none", 0, 600, 20.0, 4.5, 0.45, 0.45, 120, 0, "", "SOIC-8", 30, 120, 2.34, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7171MX-F085", "onsemi", "HB", 1, "none", 0, 600, 20.0, 10.0, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 2.1, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7382MX", "onsemi", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.65, 0.65, 120, 0, "", "SOP-8", 30, 120, 1.19, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN73832MX", "onsemi", "HB", 2, "none", 0, 600, 20.0, 15.0, 0.65, 0.65, 120, 0, "", "SOP-8", 30, 120, 1.22, 0, 13.5, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7383MX", "onsemi", "HB", 1, "none", 0, 600, 20.0, 15.0, 0.65, 0.65, 120, 0, "", "SOP-14", 60, 90, 1.33, 0, 13.5, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN7388MX", "onsemi", "3PH", 3, "none", 0, 600, 20.0, 10.0, 0.65, 0.65, 300, 0, "", "SOIC-20", 120, 70, 2.77, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["TC1413CPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 3.0, 3.0, 25, 0, "", "PDIP-8", 95, 100, 1.92, 0, 4.0, "UVLO ≈ V_min; delay"],
+["NCP81071AZR2G", "onsemi", "LS", 2, "none", 0, 0, 20.0, 4.5, 5.0, 5.0, 25, 0, "", "MSOP-8", 15, 150, 1.35, 0, 4.0, "UVLO ≈ V_min; delay"],
+["2SP0320V2A0-FF1000R17IE4", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 20.0, 20.0, 60, 100, "", "-", 30, 120, 182.46, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["2SP0320T2A0-FF1000R17IE4", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 25, 13, 20.0, 20.0, 60, 100, "", "-", 30, 120, 161.82, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["MCP14A0455-E/SNVAO", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "SOIC-8", 30, 120, 1.63, 1, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0901-E/MSVAO", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "MSOP-8", 15, 150, 1.86, 1, 4.0, "UVLO ≈ V_min; delay"],
+["2EDL2582F65XUMA1", "Infineon", "HB", 2, "none", 0, 600, 25.0, 4.5, 2.5, 2.5, 120, 0, "", "DSO-8", 30, 120, 1.86, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0455-E/MSVAO", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "MSOP-8", 15, 150, 2.26, 1, 4.0, "UVLO ≈ V_min; delay"],
+["TC4421AVOA713-VAO", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "SOIC-8", 30, 120, 2.18, 1, 4.0, "UVLO ≈ V_min; delay"],
+["2SP0320T2A0-FF650R17IE4D_B2", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 20.0, 20.0, 60, 100, "", "-", 30, 120, 161.82, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["1SP0635D2S1-FZ3600R17HP4", "Power Integrations", "ISO1", 1, "basic", 5.0, 1700, 25, 13, 35.0, 35.0, 60, 100, "", "-", 30, 120, 126.01, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["1EBN1001AEXUMA1", "Infineon", "HS", 1, "none", 0, 0, 18.0, 13.0, 15.0, 15.0, 60, 0, "", "SOIC-14", 60, 90, 3.35, 0, 11.7, "UVLO ≈ V_min; delay"],
+["1EDN7126GXTMA1", "Infineon", "HS", 1, "none", 0, 0, 11.0, 4.2, 1.5, 1.5, 60, 0, "", "VSON-10", 9, 60, 0.693, 0, 3.8, "UVLO ≈ V_min; delay"],
+["2ED1321S12MXUMA1", "Infineon", "3PH", 1, "none", 0, 1200, 20.0, 13.0, 2.3, 2.3, 300, 0, "", "DSO-16", 60, 90, 3.9, 0, 11.7, "offset voltage; UVLO ≈ V_min; delay"],
+["IR2010PBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 3.0, 3.0, 120, 0, "", "PDIP-14", 95, 100, 4.64, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IRS2003STRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.13, 0.13, 120, 0, "", "SOIC-8", 30, 120, 1.24, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["BD2320EFJ-LAE2", "ROHM", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.5, 4.5, 60, 100, "", "HTSOP-8", 9, 200, 2.33, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["FAN3122TMX-F085", "onsemi", "LS", 1, "none", 0, 0, 18.0, 4.5, 9.0, 9.0, 25, 0, "", "SOIC-8", 30, 120, 2.07, 1, 4.0, "UVLO ≈ V_min; delay"],
+["A89103KETSR-5", "Allegro", "3PH", 5, "none", 0, 85, 85.0, 4.5, 0.5, 0.5, 300, 0, "", "QFN-28", 25, 45, 4.48, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["A89103KEVSR-5", "Allegro", "3PH", 5, "none", 0, 85, 85.0, 4.5, 0.5, 0.5, 300, 0, "", "QFN-28", 25, 45, 4.49, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["STDRIVEG610QTR", "ST", "GHB", 2, "none", 0, 600, 18, 4.5, 0.5, 0.5, 30, 0, "", "QFN", 25, 45, 3.0, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["LM2005DR", "TI", "HB", 2, "none", 0, 100, 18.0, 9.0, 0.65, 0.65, 120, 0, "", "SOIC-8", 30, 120, 0.63, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LM2104DR", "TI", "HB", 2, "none", 0, 100, 18.0, 9.0, 0.8, 0.8, 120, 0, "", "SOIC-8", 30, 120, 0.932, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC21330AQDRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25.0, 6, 4.0, 4.0, 60, 100, "", "SOIC-16", 60, 90, 2.22, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["UCC21330BDR", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.0, 4.0, 60, 100, "", "SOIC-16", 60, 90, 1.88, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["UCC21330CQDRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25.0, 6, 4.0, 4.0, 60, 100, "", "SOIC-16", 60, 90, 2.22, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["UCC21331CDR", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.0, 4.0, 60, 100, "", "SOIC-16", 60, 90, 1.48, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["UCC21331CQDRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 25, 6, 4.0, 4.0, 60, 100, "", "SOIC-16", 60, 90, 1.76, 1, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["UCC21530DQDWKRQ1", "TI", "ISO2", 2, "basic", 5.0, 700, 18.0, 6, 4.0, 4.0, 60, 100, "", "SOIC-14", 60, 90, 7.17, 1, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["UCC27624DGNR", "TI", "LS", 2, "none", 0, 0, 26.0, 4.5, 5.0, 5.0, 25, 0, "", "HVSSOP-8", 15, 150, 1.52, 0, 4.0, "UVLO ≈ V_min; delay"],
+["6EDL04I065PTXUMA1", "Infineon", "3PH", 6, "none", 0, 600, 25.0, 10.0, 0.165, 0.165, 300, 0, "", "DSO-28", 120, 70, 2.42, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IX4341N", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4341NE", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4341UE", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "MSOP-8", 15, 150, 1.08, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4342N", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4342NE", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.09, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4342NETR", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "SOIC-8", 30, 120, 1.26, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IX4342UE", "IXYS", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "MSOP-8", 15, 150, 1.46, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MGD3160AM535EKT", "NXP", "ISO1", 1, "basic", 5.0, 1200, 25, 6, 15.0, 15.0, 60, 100, "", "SOIC-32", 30, 120, 8.91, 0, 12, "isolation class; working voltage; CMTI; output supply range; UVLO; delay"],
+["NGD4300DD-Q100J", "Nexperia", "HB", 1, "none", 0, 100, 17.0, 8.0, 4.0, 4.0, 120, 0, "", "HSO-8", 30, 120, 1.3, 1, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["FAD7171MX", "onsemi", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.63, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["NCP51105ASNT1G", "onsemi", "HB", 1, "none", 0, 600, 25.0, 12.7, 0.5, 0.5, 120, 0, "", "TSOP-6", 9, 200, 0.924, 0, 11.4, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["SI82E29ABE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-14", 60, 90, 4.08, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E29AEE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-14", 60, 90, 4.08, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E39AGC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.42, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E39BBC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.42, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E89ABE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-14", 60, 90, 4.08, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E99ABC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 3.42, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82E99ABE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 0.5, 0.5, 60, 100, "", "SOIC-14", 60, 90, 3.9, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["SI82F29ABC-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 2.5, 2.5, 60, 100, "", "SOIC-16", 60, 90, 3.75, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["SI82F29ABE-IS3", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 20.0, 6, 2.5, 2.5, 60, 100, "", "SOIC-14", 60, 90, 4.4, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["IRS21364DSTRPBFXUMA1", "Infineon", "3PH", 6, "none", 0, 600, 25.0, 10.0, 0.165, 0.165, 300, 0, "", "DSO-28", 120, 70, 2.14, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCV81071AZR2G", "onsemi", "LS", 2, "none", 0, 0, 20.0, 4.5, 6.0, 6.0, 25, 0, "", "MSOP-8", 15, 150, 1.62, 1, 4.0, "UVLO ≈ V_min; delay"],
+["IX4427NETR", "IXYS", "LS", 2, "none", 0, 0, 30.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.22, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP1416RT-E/OTVAO", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOT-23-5", 9, 200, 0.506, 1, 4.0, "UVLO ≈ V_min; delay"],
+["DRV8353SMRTAT", "TI", "3PH", 6, "none", 0, 100, 100.0, 9.0, 1.0, 1.0, 300, 0, "", "WQFN-40", 25, 45, 35.17, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["TPS2818DBVR", "TI", "LS", 1, "none", 0, 0, 14.0, 4.0, 2.0, 2.0, 25, 0, "", "SOT-23-5", 9, 200, 2.58, 0, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27516DRST", "TI", "LS", 1, "none", 0, 0, 18.0, 4.5, 4.0, 4.0, 25, 0, "", "WSON-6", 4, 90, 0.986, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IRS2005STRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.6, 0.6, 120, 0, "", "SOIC-8", 30, 120, 0.835, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["HIP4086ABZT", "Renesas", "3PH", 6, "none", 0, 100, 15.0, 7.0, 0.5, 0.5, 300, 0, "", "SOIC-24", 120, 70, 9.21, 0, 6.3, "offset voltage; UVLO ≈ V_min; delay"],
+["ISL83202IBZ", "Renesas", "HB", 4, "none", 0, 100, 15.0, 8.5, 1.0, 1.0, 120, 0, "", "SOIC-16", 60, 90, 5.38, 0, 7.7, "offset voltage; UVLO ≈ V_min; delay"],
+["6ED2231S12TXUMA1", "Infineon", "3PH", 3, "none", 0, 1200, 20.0, 13.0, 0.65, 0.65, 300, 0, "", "DSO-24", 120, 70, 8.84, 0, 11.7, "offset voltage; UVLO ≈ V_min; delay"],
+["IXDF602SIATR", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.38, 0, 4.0, "UVLO ≈ V_min; delay"],
+["AUIRS21271STR", "Infineon", "HB", 1, "none", 0, 600, 20.0, 10.0, 0.29, 0.29, 120, 0, "", "SOIC-8", 30, 120, 3.21, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN3100CSX", "onsemi", "LS", 1, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOT-23-5", 9, 200, 0.897, 0, 4.0, "UVLO ≈ V_min; delay"],
+["1EDN7511BXUSA1", "Infineon", "LS", 1, "none", 0, 0, 20.0, 4.5, 8.0, 8.0, 25, 0, "", "SOT-23-6", 9, 200, 0.613, 0, 4.0, "UVLO ≈ V_min; delay"],
+["LF21844NTR", "IXYS", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-14", 60, 90, 2.12, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["IX4427N", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 0.977, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDN609SIATR", "IXYS", "LS", 1, "none", 0, 0, 35.0, 4.5, 9.0, 9.0, 25, 0, "", "SOIC-8", 30, 120, 1.47, 0, 4.0, "UVLO ≈ V_min; delay"],
+["NCP5106ADR2G", "onsemi", "HB", 2, "none", 0, 600, 20.0, 4.5, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.18, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IR2302STRPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 5.0, 0.35, 0.35, 120, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.5, "offset voltage; UVLO ≈ V_min; delay"],
+["HIP4086ABZ", "Renesas", "3PH", 6, "none", 0, 100, 15.0, 7.0, 0.5, 0.5, 300, 0, "", "SOIC-24", 120, 70, 7.76, 0, 6.3, "offset voltage; UVLO ≈ V_min; delay"],
+["L6491DTR", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 4.0, 4.0, 120, 0, "", "SOIC-14", 60, 90, 1.92, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCD57090CDWR2G", "onsemi", "ISO1", 1, "basic", 5.0, 1200, 20.0, 6, 6.5, 6.5, 60, 100, "", "SOIC-8", 30, 120, 2.33, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["NCP51705MNTXG", "onsemi", "ISO1", 1, "basic", 5.0, 700, 22.0, 6, 6.0, 6.0, 60, 100, "", "QFN-24", 25, 45, 3.55, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["L6385ED", "ST", "HB", 2, "none", 0, 600, 17.0, 4.5, 0.65, 0.65, 120, 0, "", "-", 30, 120, 2.7, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IX4310TTR", "IXYS", "LS", 1, "none", 0, 0, 24.0, 5.0, 2.0, 2.0, 25, 0, "", "SOT-23-5", 9, 200, 0.817, 0, 4.5, "UVLO ≈ V_min; delay"],
+["IX4428NTR", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 0.95, 0, 4.0, "UVLO ≈ V_min; delay"],
+["AUIRS21811STR", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 1.9, 1.9, 120, 0, "", "SOIC-8", 30, 120, 2.56, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["EL7457CLZ-T7", "Renesas", "HB", 4, "none", 0, 100, 18.0, 4.5, 2.0, 2.0, 120, 0, "", "QFN EP", 25, 45, 7.1, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCP5901BDR2G", "onsemi", "HB", 2, "none", 0, 100, 13.2, 4.5, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 0.462, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["ISL6700IBZ-T", "Renesas", "HB", 2, "none", 0, 100, 15.0, 9.0, 1.25, 1.25, 120, 0, "", "SOIC-8", 30, 120, 4.23, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["2SP0115T2A0-FF600R17ME4", "Power Integrations", "ISO2", 2, "basic", 5.0, 1700, 15.5, 13, 15.0, 15.0, 60, 100, "", "-", 30, 120, 81.86, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["IR2183SPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 1.9, 1.9, 120, 0, "", "SOIC-8", 30, 120, 3.61, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["TC1411NEUA713", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "MSOP-8", 15, 150, 1.43, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4426AVPA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "PDIP-8", 95, 100, 1.94, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4428ACOA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4469EOE", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-16", 60, 90, 4.88, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAD6263M1X", "onsemi", "HB", 2, "none", 0, 600, 22.0, 10.0, 3.0, 3.0, 120, 0, "", "SOIC-16", 60, 90, 2.65, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MIC4420ZM-TR", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "SOIC-8", 30, 120, 1.43, 0, 4.0, "UVLO ≈ V_min; delay"],
+["A4919GLPTR-T", "Allegro", "3PH", 6, "none", 0, 50, 50.0, 5.5, 0.5, 0.5, 300, 0, "", "TSSOP-28", 40, 100, 3.29, 0, 5.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["MCP14A0452T-E/SN", "Microchip", "HS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 60, 0, "", "SOIC-8", 30, 120, 1.27, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14E8-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.69, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1411NEOA713", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 1.0, 1.0, 25, 0, "", "SOIC-8", 30, 120, 1.39, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4426COA", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4452VMF", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 12.0, 12.0, 25, 0, "", "DFN-8", 9, 60, 2.49, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4120YML-TR", "Microchip", "LS", 1, "none", 0, 0, 20.0, 4.5, 6.0, 6.0, 25, 0, "", "MLF-8", 9, 60, 1.39, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IR2010SPBF", "Infineon", "HB", 2, "none", 0, 600, 20.0, 10.0, 3.0, 3.0, 120, 0, "", "SOIC-16", 60, 90, 3.69, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0451-E/MS", "Microchip", "HS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 60, 0, "", "MSOP-8", 15, 150, 1.19, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1413NCPA", "Microchip", "LS", 1, "none", 0, 0, 16.0, 4.5, 3.0, 3.0, 25, 0, "", "PDIP-8", 95, 100, 1.87, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC4426COA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.44, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4428YMM-TR", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "MSOP-8", 15, 150, 1.02, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0301T-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-8", 30, 120, 0.932, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0455T-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "SOIC-8", 30, 120, 0.993, 0, 4.0, "UVLO ≈ V_min; delay"],
+["A89500KEJSR", "Allegro", "HB", 2, "none", 0, 15, 15.0, 8.0, 0.5, 0.5, 120, 0, "", "DFN-10", 9, 60, 2.07, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["MIC4604YM-TR", "Microchip", "HB", 1, "none", 0, 100, 16.0, 5.5, 1.5, 1.5, 120, 0, "", "SOIC-8", 30, 120, 0.844, 0, 5.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0152T-E/MAY", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "DFN-6", 4, 90, 0.879, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN7382M1X", "onsemi", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.65, 0.65, 120, 0, "", "SOP-14", 60, 90, 1.78, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP14A0302T-E/SN", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-8", 30, 120, 0.932, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0601-E/MS", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "MSOP-8", 15, 150, 1.35, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4427ZM-TR", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.07, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4429YMM", "Microchip", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "MSOP-8", 15, 150, 1.83, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IR2156STRPBF", "Infineon", "HB", 2, "none", 0, 600, 25.0, 10.0, 0.4, 0.4, 120, 0, "", "SOIC-14", 60, 90, 2.16, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MCP1404T-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 25, 0, "", "SOIC-8", 30, 120, 2.33, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0304T-E/SN", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 3.0, 3.0, 25, 0, "", "SOIC-8", 30, 120, 1.01, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0451-E/SN", "Microchip", "HS", 2, "none", 0, 0, 18.0, 4.5, 4.5, 4.5, 60, 0, "", "SOIC-8", 30, 120, 1.27, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MIC4468YWM-TR", "Microchip", "LS", 4, "none", 0, 0, 18.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-16", 60, 90, 4.51, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IR2233SPbF", "Infineon", "3PH", 6, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 300, 0, "", "SOIC-28", 120, 70, 9.47, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["SI8261BBC-C-IS", "Skyworks", "ISO1", 1, "basic", 5.0, 700, 30.0, 6, 4.0, 4.0, 60, 100, "", "SOIC-8", 30, 120, 2.83, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["SI8261BBC-C-ISR", "Skyworks", "ISO1", 1, "basic", 5.0, 700, 30.0, 6, 4.0, 4.0, 60, 100, "", "SOIC-8", 30, 120, 2.36, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["MAX4427ESA+", "ADI", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 6.77, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MAX4429ESA+", "ADI", "LS", 1, "none", 0, 0, 18.0, 4.5, 6.0, 6.0, 25, 0, "", "SOIC-8", 30, 120, 5.25, 0, 4.0, "UVLO ≈ V_min; delay"],
+["NCP81074BMNTBG", "onsemi", "LS", 1, "none", 0, 0, 20.0, 4.5, 10.0, 10.0, 25, 0, "", "-", 30, 120, 1.73, 0, 4.0, "UVLO ≈ V_min; delay"],
+["FAN3226TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 0.924, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCC27201DRMR", "TI", "HB", 2, "none", 0, 100, 17.0, 8.0, 3.0, 3.0, 120, 0, "", "VSON-8", 9, 60, 2.95, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27424QDRQ1", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.96, 1, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27425P", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "PDIP-8", 95, 100, 2.08, 0, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27532QDBVRQ1", "TI", "HB", 1, "none", 0, 100, 35.0, 10.0, 5.0, 5.0, 120, 0, "", "SOT-23-6", 9, 200, 1.62, 1, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["SI8261ABD-C-ISR", "Skyworks", "ISO1", 1, "basic", 5.0, 700, 30.0, 6, 0.5, 0.5, 60, 100, "", "SDIP-6", 95, 100, 3.36, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay; output current"],
+["2EDL05I06PF", "Infineon", "HB", 1, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.2, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["6EDL04I06NTXUMA1", "Infineon", "3PH", 6, "none", 0, 600, 17.5, 13.0, 0.165, 0.165, 300, 0, "", "DSO-28", 120, 70, 2.85, 0, 11.7, "offset voltage; UVLO ≈ V_min; delay"],
+["BM60212FV-CE2", "ROHM", "HB", 2, "none", 0, 1200, 24.0, 10.0, 5.0, 5.0, 120, 0, "", "SSOP-20", 40, 100, 4.32, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IXDD609CI", "IXYS", "LS", 1, "none", 0, 0, 35.0, 4.5, 9.0, 9.0, 25, 0, "", "TO-220-5", 160, 60, 3.26, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDI630MCI", "IXYS", "LS", 1, "none", 0, 0, 35.0, 9.0, 30.0, 30.0, 25, 0, "", "TO-220-5", 160, 60, 9.08, 0, 8.1, "UVLO ≈ V_min; delay"],
+["NCP5111DR2G", "onsemi", "HB", 2, "none", 0, 600, 20.0, 4.5, 0.5, 0.5, 120, 0, "", "SOIC-8", 30, 120, 1.12, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCP51530BDR2G", "onsemi", "ISO2", 2, "basic", 5.0, 700, 17.0, 6, 3.5, 3.5, 60, 100, "", "SOIC-8", 30, 120, 1.25, 0, 8, "isolation class; working voltage; CMTI; UVLO; delay"],
+["NCV5705BDR2G", "onsemi", "HB", 1, "none", 0, 100, 20.0, 4.5, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 1.39, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["IRS23364DSTRPBF", "Infineon", "3PH", 6, "none", 0, 600, 20.0, 11.5, 0.2, 0.2, 300, 0, "", "SOIC-28", 120, 70, 2.88, 0, 10.3, "offset voltage; UVLO ≈ V_min; delay"],
+["ISL78434AVEZ-T7A", "Renesas", "HB", 2, "none", 0, 100, 18.0, 8.0, 4.0, 4.0, 120, 0, "", "HTSSOP-14", 40, 100, 4.53, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["L6395D", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.43, 0.43, 120, 0, "", "-", 30, 120, 3.27, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["L6395DTR", "ST", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.43, 0.43, 120, 0, "", "SOIC-8", 30, 120, 1.47, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN3216TMX", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.36, 0, 4.0, "UVLO ≈ V_min; delay"],
+["MCP14A0155T-E/MNY", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "TDFN-8", 9, 60, 1.08, 0, 4.0, "UVLO ≈ V_min; delay"],
+["TC1428COA713", "Microchip", "LS", 2, "none", 0, 0, 16.0, 4.5, 1.2, 1.2, 25, 0, "", "SOIC-8", 30, 120, 1.32, 0, 4.0, "UVLO ≈ V_min; delay"],
+["LM5114BMFX/S7003094", "TI", "LS", 1, "none", 0, 0, 12.6, 4.0, 7.6, 7.6, 25, 0, "", "SOT-23-6", 9, 200, 1.57, 0, 3.6, "UVLO ≈ V_min; delay"],
+["DRV8328BRUYR", "TI", "HB", 1, "none", 0, 60, 18, 4.5, 0.5, 0.5, 120, 0, "", "WQFN-28", 25, 45, 2.72, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["TPS59603QDSGRQ1", "TI", "HB", 2, "none", 0, 100, 5.5, 4.5, 3.3, 3.3, 120, 0, "", "-", 30, 120, 3.44, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27200ADRMR", "TI", "HB", 2, "none", 0, 100, 17.0, 8.0, 3.0, 3.0, 120, 0, "", "VSON-8", 9, 60, 2.25, 0, 7.2, "offset voltage; UVLO ≈ V_min; delay"],
+["UCC27324QDRQ1", "TI", "LS", 2, "none", 0, 0, 15.0, 4.0, 4.0, 4.0, 25, 0, "", "SOIC-8", 30, 120, 1.31, 1, 3.6, "UVLO ≈ V_min; delay"],
+["UCC27525DSDR", "TI", "LS", 2, "none", 0, 0, 18.0, 4.5, 5.0, 5.0, 25, 0, "", "WSON-8", 9, 60, 1.4, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCD7100PWPR", "TI", "LS", 1, "none", 0, 0, 15.0, 4.5, 4.0, 4.0, 25, 0, "", "HTSSOP-14", 40, 100, 3.25, 0, 4.0, "UVLO ≈ V_min; delay"],
+["UCD7201PWP", "TI", "LS", 2, "none", 0, 0, 15.0, 4.5, 4.0, 4.0, 25, 0, "", "HTSSOP-14", 40, 100, 4.73, 0, 4.0, "UVLO ≈ V_min; delay"],
+["DGD2304S8-13", "Diodes", "HB", 2, "none", 0, 600, 20.0, 10.0, 0.6, 0.6, 120, 0, "", "SOIC-8", 30, 120, 1.0, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["ZXGD3107N8TC", "Diodes", "LS", 1, "none", 0, 0, 40.0, 4.5, 7.0, 7.0, 25, 0, "", "SOIC-8", 30, 120, 0.968, 0, 4.0, "UVLO ≈ V_min; delay"],
+["Si823H3CB-IS1", "Skyworks", "ISO2", 2, "basic", 5.0, 700, 25, 6, 0.5, 0.5, 60, 100, "", "SOIC-16", 60, 90, 5.53, 0, 8, "isolation class; working voltage; CMTI; output supply range; UVLO; delay; output current"],
+["1EDN7116GXTMA1", "Infineon", "HS", 1, "none", 0, 0, 11.0, 4.2, 2.0, 2.0, 60, 0, "", "VSON-10", 9, 60, 0.781, 0, 3.8, "UVLO ≈ V_min; delay"],
+["IXDN602SI", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 2.25, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDN604PI", "IXYS", "LS", 2, "none", 0, 0, 35.0, 4.5, 4.0, 4.0, 25, 0, "", "DIP-8", 95, 100, 1.94, 0, 4.0, "UVLO ≈ V_min; delay"],
+["IXDN630YI", "IXYS", "LS", 1, "none", 0, 0, 35.0, 12.5, 30.0, 30.0, 25, 0, "", "TO-263-5", 160, 60, 9.16, 0, 11.2, "UVLO ≈ V_min; delay"],
+["NCD5701ADR2G", "onsemi", "HB", 1, "none", 0, 100, 30.0, 20.0, 4.0, 4.0, 120, 0, "", "SOIC-8", 30, 120, 1.85, 0, 18.0, "offset voltage; UVLO ≈ V_min; delay"],
+["NCD57090BDWR2G", "onsemi", "ISO1", 1, "basic", 5.0, 1200, 20.0, 6, 6.5, 6.5, 60, 100, "", "SOIC-8", 30, 120, 2.85, 0, 12, "isolation class; working voltage; CMTI; UVLO; delay"],
+["NCP81151BMNTBG", "onsemi", "HB", 2, "none", 0, 100, 5.5, 4.5, 0.5, 0.5, 120, 0, "", "DFN-8", 9, 60, 0.346, 0, 4.0, "offset voltage; UVLO ≈ V_min; delay; output current"],
+["NCV5700DR2G", "onsemi", "HB", 1, "none", 0, 100, 24.0, 4.5, 7.8, 7.8, 120, 0, "", "SOIC-16", 60, 90, 1.52, 1, 4.0, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5100AMR/NOPB", "TI", "HB", 2, "none", 0, 100, 14.0, 9.0, 3.0, 3.0, 120, 0, "", "SO-PowerPad-8", 30, 120, 4.04, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["LM5101ASD/NOPB", "TI", "HB", 2, "none", 0, 100, 14.0, 9.0, 3.0, 3.0, 120, 0, "", "WSON-10", 9, 60, 4.23, 0, 8.1, "offset voltage; UVLO ≈ V_min; delay"],
+["IR2233JTRPBF", "Infineon", "3PH", 6, "none", 0, 600, 20.0, 10.0, 0.5, 0.5, 300, 0, "", "PLCC-32", 160, 70, 10.0, 0, 9.0, "offset voltage; UVLO ≈ V_min; delay"],
+["MIC4426YMM-TR", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "MSOP-8", 15, 150, 1.16, 0, 4.0, "UVLO ≈ V_min; delay"],
+["L6391D", "ST", "HB", 2, "none", 0, 600, 20.0, 12.5, 0.43, 0.43, 120, 0, "", "SOIC-14", 60, 90, 3.9, 0, 11.2, "offset voltage; UVLO ≈ V_min; delay"],
+["FAN3217TMX-F085", "onsemi", "LS", 2, "none", 0, 0, 18.0, 4.5, 2.0, 2.0, 25, 0, "", "SOIC-8", 30, 120, 1.33, 1, 4.0, "UVLO ≈ V_min; delay"],
+["TC4427VOA713", "Microchip", "LS", 2, "none", 0, 0, 18.0, 4.5, 1.5, 1.5, 25, 0, "", "SOIC-8", 30, 120, 1.34, 0, 4.0, "UVLO ≈ V_min; delay"]];
+const CATALOG_INFO = {"source": "mouser.com.tr gate-driver category, 27 listing pages", "captured": "2026-11-30", "rows_raw": 671, "unique": 671, "kept": 451, "excluded": 220};
+
+</script>
+<script>
 /* ---- app.js ---- */
 /* app.js — Gate Driver Design Studio logic. Depends on GDSim (gdsim.js), Kit (kit.js), db.js. */
 (function () {
@@ -607,19 +1490,25 @@ window.BIAS = [
   const E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
   const e24 = x => { if (!(x > 0)) return 0; const d = Math.pow(10, Math.floor(Math.log10(x))); let best = E24[0] * d; for (const m of E24.concat([10])) if (Math.abs(m * d - x) < Math.abs(best - x)) best = m * d; return +best.toPrecision(3); };
   const H = s => K.hsub(s);
-  const DRV = DRIVERS.map(r => ({ pn: r[0], mk: r[1], cat: r[2], ch: r[3], iso: r[4], viso: r[5], vwork: r[6], vddMax: r[7], vddMin: r[8], isrc: r[9], isnk: r[10], tpd: r[11], cmti: r[12], f: r[13], pkg: r[14], area: r[15], tja: r[16], price: r[17], aec: !!r[18], uvlo: r[19] }));
+  const CUR = DRIVERS.map(r => ({ pn: r[0], mk: r[1], cat: r[2], ch: r[3], iso: r[4], viso: r[5], vwork: r[6], vddMax: r[7], vddMin: r[8], isrc: r[9], isnk: r[10], tpd: r[11], cmti: r[12], f: r[13], pkg: r[14], area: r[15], tja: r[16], price: r[17], aec: !!r[18], uvlo: r[19], src: 'C', inf: '' }));
+  const curKeys = CUR.map(d => d.pn.toUpperCase());
+  const CAT = (typeof CATALOG !== 'undefined' ? CATALOG : []).map(r => ({ pn: r[0], mk: r[1], cat: r[2], ch: r[3], iso: r[4], viso: r[5], vwork: r[6], vddMax: r[7], vddMin: r[8], isrc: r[9], isnk: r[10], tpd: r[11], cmti: r[12], f: r[13], pkg: r[14], area: r[15], tja: r[16], price: r[17], aec: !!r[18], uvlo: r[19], src: 'M', inf: r[20] }))
+    .filter(d => !curKeys.some(k => d.pn.toUpperCase().startsWith(k)));
+  const DRV = CUR.concat(CAT);
   const has = (d, c) => d.f.indexOf(c) >= 0;
   const ISO_RANK = { none: 0, func: 1, basic: 2, reinf: 3 };
 
   /* ------------------------------------------------------------ UI setup */
-  const WEIGHTS = [['price', 'Price', 3], ['perf', 'Performance', 3], ['eff', 'Efficiency', 2], ['size', 'Size', 1], ['robust', 'Robustness', 3]];
+  const WEIGHTS = [['price', 'Price', 3], ['eff', 'Efficiency', 3], ['size', 'Size', 2]];
   function setupUI() {
     $('topo').innerHTML = Object.entries(TOPO).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
     $('tech').innerHTML = Object.entries(TECH).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
     $('weights').innerHTML = WEIGHTS.map(([k, n, v]) => `<div class="wt"><span>${n}</span><input type="range" min="0" max="5" step="1" value="${v}" id="w_${k}"><span class="mono" id="wv_${k}">${v}</span></div>`).join('');
     $('topo').value = 'hb'; $('tech').value = 'sic';
     fillDevices(); loadDevice();
+    $('nCat').textContent = CAT.length; $('libInfo').innerHTML = `Libraries: ${CUR.length} curated drivers (data-sheet values) + ${CAT.length} Mouser catalogue drivers (captured ${typeof CATALOG_INFO !== 'undefined' ? CATALOG_INFO.captured : ''}; isolation, CMTI, delay, offset voltage and UVLO inferred from the part family), ${SWITCHES.length} switches, ${BIAS.length} bias supplies. Prices: indicative 1-pc EUR.`;
     document.querySelectorAll('aside input, aside select').forEach(e => e.addEventListener('input', ev => {
+      if (/^w_/.test(ev.target.id)) { WEIGHTS.forEach(([k]) => $('wv_' + k).textContent = $('w_' + k).value); render(false); return; }
       if (ev.target.id === 'tech') { fillDevices(); loadDevice(); }
       else if (ev.target.id === 'dev') loadDevice();
       WEIGHTS.forEach(([k]) => $('wv_' + k).textContent = $('w_' + k).value);
@@ -628,6 +1517,8 @@ window.BIAS = [
     const tabs = Array.from(document.querySelectorAll('.panel')).map(p => p.dataset.tab);
     $('tabs').innerHTML = tabs.map((t, i) => `<button class="tab ${i ? '' : 'on'}" data-t="${t}">${t}</button>`).join('');
     document.querySelectorAll('.panel')[0].classList.add('on');
+    $('bHelp').onclick = () => document.querySelector('.tab[data-t="Help"]').click();
+    ['axX', 'axY'].forEach(id => $(id).onchange = () => render(true));
     $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.tab === b.dataset.t)); render(true); };
     $('bTheme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render(true); };
     $('bPrint').onclick = () => { document.querySelectorAll('.panel').forEach(p => p.classList.add('on')); render(true); setTimeout(() => window.print(), 300); };
@@ -663,7 +1554,7 @@ window.BIAS = [
     const w = {}; WEIGHTS.forEach(([k]) => w[k] = +$('w_' + k).value);
     return { topoKey: $('topo').value, topo, tech, T, sw, Vbus, P, fsw, Ipk, IpkAuto, Ta: num('Ta'), isoReq: $('isoReq').value, arch: $('arch').value,
       Von, Voff, dvdt: num('dvdt') * 1e9, Lg: num('layout') * 1e-9 + (tech.endsWith('mod') ? 10e-9 : 0), layoutQ: num('layout'),
-      req: { desat: $('rDesat').value, clamp: $('rClamp').value, soft: $('rSoft').checked, fault: $('rFault').checked, aec: $('rAec').checked }, w };
+      req: { desat: $('rDesat').value, clamp: $('rClamp').value, soft: $('rSoft').checked, fault: $('rFault').checked, aec: $('rAec').checked }, w, useCat: $('useCat').checked, catPen: +$('catPen').value };
   }
 
   /* ------------------------------------------------------------ engineering */
@@ -719,7 +1610,7 @@ window.BIAS = [
       const severe = xtC.ishPeak > 0.2 * S.Ipk;
       if (d.xtMarginC >= 1.0) d.warn.push(`dv/dt-induced turn-on: off-state v_GS peaks at ${xt.peak.toFixed(1)} V vs V_TH,min ${sw.VthMin} V. An active Miller clamp brings it to ${xtC.peak.toFixed(1)} V.`);
       else if (topo.soft) d.info.push(`Soft-switched topology: the off-state v_GS may reach ≈ ${xtC.peak.toFixed(1)} V during the ZVS transition (V_TH,min ${sw.VthMin} V). The complementary switch is also off then, so this is not a shoot-through path — but keep R_G,off low and check the gate in the lab.`);
-      else (severe ? d.err : d.warn).push(`dv/dt-induced turn-on risk (off-state v_GS ≈ ${xtC.peak.toFixed(1)} V with clamp vs V_TH,min ${sw.VthMin} V at ${(S.dvdt / 1e9).toFixed(0)} V/ns; partial shoot-through ≈ ${xtC.ishPeak.toFixed(1)} A).${alt} Options: more negative V_off, lower dv/dt, Kelvin-source package; verify the OFF-device gate in a DPT.`);
+      else (severe ? d.err : d.warn).push(`dv/dt-induced turn-on risk (off-state v_GS ≈ ${xtC.peak.toFixed(1)} V with clamp vs V_TH,min ${sw.VthMin} V at ${(S.dvdt / 1e9).toFixed(0)} V/ns; partial shoot-through ≈ ${xtC.ishPeak.toFixed(1)} A).${alt} Options: more negative V_off, lower dv/dt, Kelvin-source package; verify the OFF-device gate in simulation (LTspice 03_crosstalk_miller_clamp.cir).`);
     }
     if (arch === 'HB' && S.Voff < 0) d.warn.push('Bootstrap HVICs give a unipolar 0 V off-state; V_off < 0 needs an isolated bipolar supply.');
     if (topo.soft) d.info.push(`${topo.name}: zero-voltage turn-on — turn-on loss and turn-on dv/dt stress are small; size R_G,on for damping, R_G,off for the ZVS transition.`);
@@ -742,12 +1633,14 @@ window.BIAS = [
     for (const dr of DRV) {
       const why = [];
       if (!cats.includes(dr.cat)) { continue; }
+      if (dr.src === 'M' && !S.useCat) continue;
       if (dr.cat === '3PH' && S.topoKey !== 'inv3') continue;
       if (d.arch !== 'LS' && dr.vwork < S.Vbus) why.push(`${dr.cat.startsWith('ISO') ? 'working' : 'offset'} voltage ${dr.vwork} V < ${S.Vbus} V`);
       if (ISO_RANK[dr.iso] < ISO_RANK[d.isoMin]) why.push(`isolation ${dr.iso} < ${d.isoMin}`);
       if (dr.vddMax < dV) why.push(`output supply max ${dr.vddMax} V < swing ${dV} V`);
       if (dr.uvlo > S.Von - 0.8 && !(S.Voff < 0 && dr.uvlo <= dV - 0.8)) why.push(`UVLO ${dr.uvlo} V too high for V_on`);
       if (S.tech === 'gan' && dr.uvlo > 5) why.push('UVLO too high for a 5–6 V GaN gate');
+      if (/sic|igbt/.test(S.tech) && S.Von >= 14 && dr.uvlo < 10) why.push(`UVLO ${dr.uvlo} V too low for ${S.tech === 'igbt' ? 'an IGBT' : 'SiC'} (device would run half-on below ≈ 10–12 V)`);
       if (dr.isrc < 0.6 * d.IreqSrc) why.push(`source ${dr.isrc} A ≪ ${d.IreqSrc.toFixed(1)} A needed`);
       if (dr.isnk < 0.6 * d.IreqSnk) why.push(`sink ${dr.isnk} A ≪ ${d.IreqSnk.toFixed(1)} A needed`);
       if (dr.cmti && dr.cmti < d.cmtiReq / 2 && d.arch !== 'LS') why.push(`CMTI ${dr.cmti} V/ns < ${(d.cmtiReq / 2).toFixed(0)} V/ns`);
@@ -766,39 +1659,23 @@ window.BIAS = [
       const clampDisc = (d.needClamp && !has(dr, 'C')) ? (S.Voff < 0 ? 0 : 0.3) : 0;                          // discrete clamp MOSFET
       const cost = dr.price * icsPerSw + (bias ? bias.price * biasPerSw : 0) + bootCost + extraNeg + clampDisc + 0.15;
       const area = dr.area * icsPerSw + (bias ? bias.area * biasPerSw : 0) + (d.arch === 'HB' ? 12 : 0) + 8;
-      // performance
+      // efficiency: estimated device switching loss with this driver (driver-limited plateau current) + driver quiescent loss
       const Rdrv = dV / Math.max(dr.isrc, 0.05), RdrvOff = dV / Math.max(dr.isnk, 0.05);
-      const mS = Math.min(1, dr.isrc / d.IreqSrc), mK = Math.min(1, dr.isnk / d.IreqSnk);
-      const cmS = d.arch === 'LS' ? 1 : Math.min(1, (dr.cmti || 50) / d.cmtiReq);
-      const perf = 0.55 * (0.5 * mS + 0.5 * mK) + 0.2 / (1 + dr.tpd / 60) * 1.0 + 0.25 * cmS;
-      // efficiency: estimated device switching loss with this driver (driver-limited plateau current)
       const IgOn = Math.min(d.Ig, dr.isrc * 0.6), IgOff = Math.min(d.Ig, dr.isnk * 0.6);
       const tOn = sw.Qgd / IgOn, tOff = sw.Qgd / IgOff;
       const Esw = 0.5 * S.Vbus * S.Ipk * ((S.topo.soft ? 0 : tOn) + tOff) * 1.3;
-      const Psw = Esw * S.fsw * S.topo.n;
-      // robustness
-      let rb = 0;
-      if (d.needDesat || S.T.desat) rb += (has(dr, 'D') ? 0.25 : has(dr, 'O') ? 0.18 : 0); else rb += 0.15;
-      rb += has(dr, 'C') ? 0.15 : (S.Voff < 0 ? 0.1 : 0);
-      rb += (has(dr, 'S') || has(dr, 'T')) ? 0.08 : 0;
-      rb += has(dr, 'F') ? 0.08 : 0;
-      rb += d.arch === 'LS' ? 0.1 : Math.min(0.1, 0.1 * (dr.vwork / S.Vbus - 1) / 0.5);
-      rb += d.arch === 'LS' ? 0.14 : 0.14 * Math.min(1, (dr.cmti || 50) / d.cmtiReq);
-      const uvloIdeal = S.tech === 'gan' ? 4 : (/sic|igbt/.test(S.tech) ? 0.72 * S.Von : 0.6 * S.Von);
-      rb += 0.12 * Math.max(0, 1 - Math.abs(dr.uvlo - uvloIdeal) / uvloIdeal);
-      rb += dr.aec ? 0.04 : 0; rb += ISO_RANK[dr.iso] >= 3 ? 0.04 : 0;
-      out.push({ dr, why, cost, area, perf, Psw, rb: Math.min(1, rb), Rdrv, RdrvOff, bias });
+      const Psw = Esw * S.fsw * S.topo.n + 0.003 * dV * S.topo.n;
+      out.push({ dr, why, cost, area, Psw, Rdrv, RdrvOff, bias });
     }
     const ok = out.filter(o => !o.why.length);
     if (ok.length) {
       const cMin = Math.min(...ok.map(o => o.cost)), aMin = Math.min(...ok.map(o => o.area)), pMin = Math.min(...ok.map(o => o.Psw));
-      const pMax = Math.max(...ok.map(o => o.perf)), rMax = Math.max(...ok.map(o => o.rb));
-      const W = S.w, sumW = Math.max(1e-9, W.price + W.perf + W.eff + W.size + W.robust);
-      ok.forEach(o => { o.s = { price: cMin / o.cost, perf: o.perf / pMax, eff: pMin / o.Psw, size: aMin / o.area, robust: o.rb / rMax };
-        o.score = (W.price * o.s.price + W.perf * o.s.perf + W.eff * o.s.eff + W.size * o.s.size + W.robust * o.s.robust) / sumW;
-        o.tech = (o.s.perf + o.s.eff + o.s.robust) / 3; });
-      ok.sort((a, b) => b.score - a.score);
-      ok.forEach(o => o.pareto = !ok.some(q => q !== o && q.cost <= o.cost && q.tech >= o.tech && (q.cost < o.cost || q.tech > o.tech)));
+      const W = S.w, sumW = Math.max(1e-9, W.price + W.eff + W.size);
+      ok.forEach(o => { o.s = { price: cMin / o.cost, eff: pMin / o.Psw, size: aMin / o.area };
+        o.score = (W.price * o.s.price + W.eff * o.s.eff + W.size * o.s.size) / sumW * (o.dr.src === 'M' ? 1 - S.catPen : 1); });
+      ok.sort((a, b) => b.score - a.score || (a.dr.src === 'C' ? -1 : 1));
+      // Pareto front in all three objectives (independent of the weights)
+      ok.forEach(o => o.pareto = !ok.some(q => q !== o && q.cost <= o.cost && q.Psw <= o.Psw && q.area <= o.area && (q.cost < o.cost || q.Psw < o.Psw || q.area < o.area)));
     }
     return { ok, bad: out.filter(o => o.why.length) };
   }
@@ -863,13 +1740,13 @@ window.BIAS = [
     const r = c ? design(S, d, c) : null; state.r = r;
     renderKPI(S, d, c, r); renderAlerts(d, ev);
     renderSummary(S, d, c, r); renderPareto(ev, c); renderRank(ev, c);
-    if (c) { renderSchematic(S, d, c, r); renderCalc(S, d, c, r); renderPCB(S, d, c, r); renderThermal(S, d, c, r); renderBOM(S, d, c, r); }
+    if (c) { try { renderConverter(S, d, c, r); } catch (e) { console.error(e); } renderSchematic(S, d, c, r); renderCalc(S, d, c, r); renderPCB(S, d, c, r); renderThermal(S, d, c, r); renderBOM(S, d, c, r); }
     const wPanel = document.querySelector('.panel[data-tab="Waveforms"]');
     if (c && wPanel.classList.contains('on')) renderWave(S, d, c, r);
   }
   function kpi(k, v, s) { return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`; }
   function renderKPI(S, d, c, r) {
-    $('kpis').innerHTML = kpi('Architecture', d.arch, d.archText) + kpi('Top driver', c ? c.dr.pn : '—', c ? `${c.dr.mk} · score ${(100 * c.score).toFixed(0)}` : 'no candidate')
+    $('kpis').innerHTML = kpi('Architecture', d.arch, d.archText) + kpi(sel ? 'Selected driver' : 'Top driver', c ? c.dr.pn : '—', c ? `${c.dr.mk} · score ${(100 * c.score).toFixed(0)}${c.dr.src === 'M' ? ' · catalogue' : ''}` : 'no candidate')
       + kpi('R<sub>G,on</sub> / R<sub>G,off</sub>', r ? `${r.RgOn} / ${r.RgOff} Ω` : '—', `R<sub>G,int</sub> ${S.sw.Rgi} Ω · ζ ${r ? r.zeta.toFixed(2) : '—'}`)
       + kpi('Gate power / switch', E(d.Pg, 'W'), `${E(d.Qg, 'C')} × ${S.Von - S.Voff} V × ${E(S.fsw, 'Hz')}`)
       + kpi('Bias / switch', d.arch === 'HB' && r ? E(r.boot.Crec, 'F') : (c && c.bias ? c.bias.pn : (d.arch === 'LS' ? 'V_DD rail' : '—')), d.arch === 'HB' ? 'bootstrap capacitor' : (c && c.bias ? `${c.bias.rails}, C_iso ${c.bias.ciso} pF` : ''))
@@ -893,82 +1770,297 @@ window.BIAS = [
       ['Driver T<sub>j</sub>', `${r.Tj.toFixed(0)} °C at T<sub>a</sub> = ${S.Ta} °C (θ<sub>JA</sub> ≈ ${c.dr.tja} K/W)`]];
     $('summary').innerHTML = `<table>${rows.map(([a, b]) => `<tr><th style="width:120px">${a}</th><td>${b}</td></tr>`).join('')}</table>`;
   }
+  const AX = { cost: ['driver cost per switch incl. bias (€)', o => o.cost], loss: ['est. loss: switching + driver, whole converter (W)', o => o.Psw], area: ['board area per switch (mm²)', o => o.area], score: ['weighted score (0–100)', o => 100 * o.score] };
+  function scoreCol(v) { const a = [[31, 78, 156], [122, 63, 176], [200, 16, 46]]; const t = Math.max(0, Math.min(1, v)), k = t < 0.5 ? 0 : 1, f = t < 0.5 ? t * 2 : (t - 0.5) * 2; const c = a[k].map((x, i) => Math.round(x + (a[k + 1][i] - x) * f)); return `rgb(${c.join(',')})`; }
   function renderPareto(ev, c) {
-    const el = $('pareto'); if (!ev.ok.length) { el.innerHTML = ''; return; }
+    const el = $('pareto'); if (!ev.ok.length) { el.innerHTML = '<p class="muted">No feasible driver.</p>'; return; }
     if (!el.clientWidth) return;
-    const xs = ev.ok.map(o => o.cost), ys = ev.ok.map(o => o.tech);
-    const pts = ev.ok.map(o => ({ x: o.cost, y: o.tech, color: o === c ? '--accent' : (o.pareto ? '--c3' : '--muted'), r: o === c ? 8 : (o.pareto ? 6 : 4), text: (o.pareto || o === c) ? (o === c ? '★ ' : '') + o.dr.pn : '' }));
-    const fr = ev.ok.filter(o => o.pareto).sort((a, b) => a.cost - b.cost);
-    K.plot(el, { x: { min: 0, max: Math.max(...xs) * 1.15, label: 'driver cost per switch incl. bias (€)' }, y: { min: Math.max(0, Math.min(...ys) - 0.1), max: 1.05, label: 'technical score' },
-      series: [{ x: fr.map(o => o.cost), y: fr.map(o => o.tech), color: '--c3', dash: '5 4', width: 1.5 }], points: pts, legend: false });
+    const kx = $('axX').value, ky = $('axY').value, fx = AX[kx][1], fy = AX[ky][1];
+    const xs = ev.ok.map(fx), ys = ev.ok.map(fy);
+    const pad = (lo, hi) => { const d = (hi - lo) || Math.abs(hi) || 1; return [Math.max(0, lo - 0.08 * d), hi + 0.12 * d]; };
+    const q = (a, f) => { const b = a.slice().sort((u, v) => u - v); return b[Math.min(b.length - 1, Math.floor(f * (b.length - 1)))]; };
+    const cap = a => { const hi = Math.max(...a), p = q(a, 0.85); return hi > 3 * p && a.length > 6 ? 1.6 * p : hi; };
+    const xc = cap(xs), yc = cap(ys);
+    const [x0, x1] = pad(Math.min(...xs), xc), [y0, y1] = pad(Math.min(...ys), yc);
+    const fr = ev.ok.filter(o => o.pareto).sort((a, b) => fx(a) - fx(b));
+    const P = K.plot(el, { x: { min: x0, max: x1, label: AX[kx][0] }, y: { min: y0, max: y1, label: AX[ky][0] }, series: kx !== 'score' && ky !== 'score' ? [{ x: fr.map(fx), y: fr.map(fy), color: '--c3', dash: '5 4', width: 1.5, label: 'Pareto front (price · loss · size)' }] : [], legend: kx !== 'score' && ky !== 'score' });
+    const sMin = Math.min(...ev.ok.map(o => o.score)), sMax = Math.max(...ev.ok.map(o => o.score));
+    const aMax = Math.max(...ev.ok.map(o => o.area));
+    const order = ev.ok.map((o, i) => i).sort((a, b) => ev.ok[a].score - ev.ok[b].score);
+    let nOut = 0;
+    order.forEach(i => { const o = ev.ok[i]; const out = fx(o) > x1 || fy(o) > y1; if (out) nOut++;
+      const cx = P.sx(Math.min(fx(o), x1)), cy = P.sy(Math.min(fy(o), y1));
+      const r = 4 + 7 * Math.sqrt(o.area / aMax), isSel = o === c;
+      const g = K.el('g', { class: 'pt', 'data-i': i, style: 'cursor:pointer' }, P.svg);
+      K.el('circle', { cx, cy, r: r + (isSel ? 4 : 0), fill: isSel ? 'none' : scoreCol((o.score - sMin) / Math.max(1e-9, sMax - sMin)), 'fill-opacity': isSel ? 0 : 0.78, stroke: isSel ? 'var(--accent)' : (o.pareto ? 'var(--c3)' : 'var(--paper)'), 'stroke-width': isSel ? 3 : (o.pareto ? 2.2 : 1) }, g);
+      if (isSel) K.el('circle', { cx, cy, r, fill: scoreCol((o.score - sMin) / Math.max(1e-9, sMax - sMin)) }, g);
+      const t = K.el('title', {}, g); t.textContent = `${o.dr.pn} (${o.dr.mk})${o.dr.src === 'M' ? ' · catalogue' : ''}\n€${o.cost.toFixed(2)}/switch · ${E(o.Psw, 'W')} · ${o.area.toFixed(0)} mm² · score ${(100 * o.score).toFixed(0)}`;
+      if (isSel || i === 0) { const tx = K.el('text', { x: cx + r + 6, y: cy - r - 2, style: 'font-weight:700;fill:var(--ink);font-size:12px' }, g); tx.textContent = (isSel ? '★ ' : '1st ') + o.dr.pn; }
+      g.onclick = () => { sel = i; render(true); };
+    });
+    $('paretoNote').innerHTML = (nOut ? `${nOut} outlier(s) drawn at the edge of the chart (e.g. plug-and-play module drivers) · ` : '') + `${ev.ok.length} feasible drivers · colour = weighted score (<span style="color:${scoreCol(0)}">●</span> low → <span style="color:${scoreCol(1)}">●</span> high) · size = board area · green ring = Pareto-optimal · <b>click a point to select it</b>. Weights change the colours and the ranking, not the positions.`;
   }
   function pill(ok, t) { return `<span class="pill ${ok ? 'y' : ''}">${t}</span>`; }
   function renderRank(ev, c) {
     const bar = v => `<div class="bar"><i style="width:${(100 * v).toFixed(0)}%"></i></div>`;
-    let h = `<tr><th>#</th><th>Driver</th><th>Type</th><th class="right">Src/Snk A</th><th class="right">t<sub>pd</sub></th><th class="right">CMTI</th><th>Features</th><th class="right">€/sw</th><th>Price</th><th>Perf</th><th>Eff</th><th>Size</th><th>Robust</th><th>Score</th></tr>`;
+    let h = `<tr><th>#</th><th>Driver</th><th>Type</th><th class="right">Src/Snk A</th><th class="right">t<sub>pd</sub></th><th class="right">CMTI</th><th>Features</th><th class="right">€/sw</th><th class="right">loss</th><th class="right">mm²</th><th>Price</th><th>Eff.</th><th>Size</th><th>Score</th></tr>`;
     ev.ok.forEach((o, i) => { const dr = o.dr;
-      h += `<tr class="rank ${o === c ? 'sel' : ''}" data-i="${i}"><td>${i + 1}${o.pareto ? ' <span title="Pareto-optimal" style="color:var(--c3)">◆</span>' : ''}</td><td><b>${dr.pn}</b><br><span class="muted">${dr.mk} · ${dr.pkg}</span> <a href="https://www.mouser.com.tr/c/?q=${encodeURIComponent(dr.pn)}" target="_blank" title="search Mouser">↗</a></td>
+      h += `<tr class="rank ${o === c ? 'sel' : ''}" data-i="${i}"><td>${i + 1}${o.pareto ? ' <span title="Pareto-optimal" style="color:var(--c3)">◆</span>' : ''}</td><td><b>${dr.pn}</b> ${dr.src === 'M' ? `<span class="pill" title="Mouser catalogue part — inferred: ${dr.inf}">catalogue</span>` : '<span class="pill y" title="curated: data-sheet values">curated</span>'}<br><span class="muted">${dr.mk} · ${dr.pkg}</span> <a href="https://www.mouser.com.tr/c/?q=${encodeURIComponent(dr.pn)}" target="_blank" title="search Mouser">↗</a></td>
       <td>${dr.cat}<br><span class="muted">${dr.iso}${dr.viso ? ' ' + dr.viso + ' kV' : ''}</span></td><td class="right mono">${dr.isrc}/${dr.isnk}</td><td class="right mono">${dr.tpd}</td><td class="right mono">${dr.cmti || '—'}</td>
       <td>${pill(has(dr, 'D'), 'DESAT')}${pill(has(dr, 'O'), 'OCP')}${pill(has(dr, 'C'), 'clamp')}${pill(has(dr, 'S') || has(dr, 'T'), 'soft-off')}${pill(has(dr, 'F'), 'fault')}${pill(has(dr, 'N'), '±V')}${pill(dr.aec, 'AEC')}</td>
-      <td class="right mono">${o.cost.toFixed(2)}</td><td>${bar(o.s.price)}</td><td>${bar(o.s.perf)}</td><td>${bar(o.s.eff)}</td><td>${bar(o.s.size)}</td><td>${bar(o.s.robust)}</td><td class="mono"><b>${(100 * o.score).toFixed(0)}</b></td></tr>`; });
-    ev.bad.forEach(o => { h += `<tr class="excl"><td>✕</td><td>${o.dr.pn}<br><span class="muted">${o.dr.mk}</span></td><td>${o.dr.cat}</td><td colspan="11">${H(o.why.join('; '))}</td></tr>`; });
+      <td class="right mono">${o.cost.toFixed(2)}</td><td class="right mono">${E(o.Psw, 'W')}</td><td class="right mono">${o.area.toFixed(0)}</td><td>${bar(o.s.price)}</td><td>${bar(o.s.eff)}</td><td>${bar(o.s.size)}</td><td class="mono"><b>${(100 * o.score).toFixed(0)}</b></td></tr>`; });
+    ev.bad.slice(0, 150).forEach(o => { h += `<tr class="excl"><td>✕</td><td>${o.dr.pn}<br><span class="muted">${o.dr.mk}${o.dr.src === 'M' ? ' · catalogue' : ''}</span></td><td>${o.dr.cat}</td><td colspan="11">${H(o.why.join('; '))}</td></tr>`; });
+    if (ev.bad.length > 150) h += `<tr class="excl"><td></td><td colspan="13">… and ${ev.bad.length - 150} more excluded parts</td></tr>`;
     $('rank').innerHTML = h;
     $('rank').querySelectorAll('tr.rank').forEach(tr => tr.onclick = () => { sel = +tr.dataset.i; render(true); });
   }
 
-  /* ---------- schematic */
-  function renderSchematic(S, d, c, r) {
-    const dr = c.dr, iso = d.arch === 'ISO', hb = d.arch === 'HB';
-    const v = (x, y, t, a = 'start') => `<text x="${x}" y="${y}" class="v" text-anchor="${a}">${t}</text>`;
-    const t = (x, y, s, a = 'start', st = '') => `<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${s}</text>`;
-    const R = (x, y, w = 50) => `<rect x="${x}" y="${y - 8}" width="${w}" height="16" class="w" fill="var(--paper)"/>`;
-    const Cv = (x, y) => `<line class="w" x1="${x - 14}" y1="${y}" x2="${x + 14}" y2="${y}"/><line class="w" x1="${x - 14}" y1="${y + 8}" x2="${x + 14}" y2="${y + 8}"/>`;
-    const fet = (x, y, lbl) => `<path class="w" d="M${x} ${y - 40} V${y - 18} M${x - 20} ${y - 22} V${y + 22} M${x - 14} ${y - 26} V${y + 26} M${x - 14} ${y - 18} H${x} M${x - 14} ${y + 18} H${x} V${y + 40}"/><text x="${x + 10}" y="${y + 5}" style="font-weight:700">${lbl}</text>`;
-    let h = `<svg class="sch" viewBox="0 0 1100 520">`;
-    if (iso) {
-      h += `<rect x="20" y="150" width="130" height="90" rx="8" class="box"/>${t(85, 190, 'MCU / PWM', 'middle', 'font-weight:700')}${t(85, 212, '3.3/5 V', 'middle')}`;
-      h += `<rect x="230" y="110" width="250" height="250" rx="10" class="box"/>${t(355, 140, dr.pn, 'middle', 'font-weight:700;font-size:15px')}${t(355, 160, `${dr.mk} · ${dr.iso} ${dr.viso || ''} kV · CMTI ${dr.cmti} V/ns`, 'middle', 'font-size:11px')}`;
-      h += `<line x1="330" y1="170" x2="330" y2="360" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>${t(334, 352, 'isolation barrier', 'start', 'font-size:11px;fill:var(--accent)')}`;
-      h += `<path class="w" d="M150 195 H230"/>${t(236, 200, 'IN', 'start', 'font-size:11px')}${t(236, 250, 'VCC1, GND1', 'start', 'font-size:11px')}${t(236, 290, has(dr, 'F') ? 'FLT/RDY →' : '', 'start', 'font-size:11px')}`;
-      const pins = [['VDD', 150], [has(dr, 'P') ? 'OUTH' : 'OUT', 190], [has(dr, 'P') ? 'OUTL' : '', 230], [has(dr, 'C') ? 'CLAMP' : '', 265], [has(dr, 'D') ? 'DESAT' : (has(dr, 'O') ? 'OC' : ''), 300], [has(dr, 'N') ? 'VEE' : 'VSS', 335]];
-      pins.forEach(([n, y]) => { if (n) h += t(474, y + 4, n, 'end', 'font-size:11px') + `<path class="w" d="M480 ${y} H520"/>`; });
-      // bias supply
-      h += `<rect x="520" y="20" width="200" height="60" rx="8" class="box"/>${t(620, 45, c.bias ? c.bias.pn : 'isolated DC/DC', 'middle', 'font-weight:700')}${t(620, 65, c.bias ? c.bias.rails + ', ' + c.bias.P + ' W' : '', 'middle', 'font-size:11px')}`;
-      h += `<path class="w" d="M520 150 H560 V80"/>${t(566, 110, `+${S.Von} V`)}${Cv(600, 150)}<path class="w" d="M560 150 H600 M600 158 V175 H640"/>${v(616, 145, E(r.Cbyp, 'F'))}`;
-      if (S.Voff < 0) h += `<path class="w" d="M520 335 H660 V80"/>${t(666, 300, `${S.Voff} V`)}`;
-      // gate network
-      h += R(560, 190) + v(560, 178, `R<tspan baseline-shift="sub" font-size="9">G,on</tspan> ${r.RgOn} Ω`) + `<path class="w" d="M610 190 H760"/>`;
-      if (has(dr, 'P')) h += `<path class="w" d="M520 230 H560"/>` + R(560, 230) + v(560, 252, `R<tspan baseline-shift="sub" font-size="9">G,off</tspan> ${r.RgOff} Ω`) + `<path class="w" d="M610 230 H700 V190"/>`;
-      else h += `<path class="w" d="M540 190 V230 H560"/>` + R(560, 230) + `<path class="w" d="M610 230 H640"/><path d="M640 222 V238 L656 230 Z" class="w"/><line class="w" x1="656" y1="222" x2="656" y2="238"/><path class="w" d="M656 230 H700 V190"/>` + v(560, 262, `R<tspan baseline-shift="sub" font-size="9">G,off</tspan> ${r.RgOff} Ω + Schottky`);
-      if (has(dr, 'C')) h += `<path class="w" d="M520 265 H740 V190"/>${t(600, 280, 'clamp at the gate pin', 'start', 'font-size:11px')}`;
-      if (r.Cblk) h += `<path class="w" d="M520 300 H600"/>` + R(600, 300, 40) + v(600, 290, '1 kΩ') + `<path class="w" d="M640 300 H690"/><path d="M690 292 V308 L706 300 Z" class="w"/><line class="w" x1="706" y1="292" x2="706" y2="308"/><path class="w" d="M706 300 H900 V90"/>` + v(714, 318, `${r.nDiode}× HV fast diode`) + Cv(580, 310) + v(520, 345, `C<tspan baseline-shift="sub" font-size="9">blk</tspan> ${E(r.Cblk, 'F')} C0G`);
-      // device
-      h += fet(900, 190, S.sw.pn) + `<path class="w" d="M880 190 H760"/><path class="w" d="M900 150 V60"/>${t(906, 70, 'D (to load / V_bus)')}`;
-      h += `<path class="w" d="M900 230 V420 H520 V335"/>${t(906, 300, S.sw.kelvin ? 'Kelvin source' : 'source')}`;
-      h += R(800, 300, 16).replace('width="16" height="16"', 'width="16" height="40"') ;
-      h += `<path class="w" d="M808 190 V292 M808 332 V420"/>${v(820, 320, 'R_GS 10 kΩ')}`;
-      if (S.tech === 'gan' || S.Von > S.sw.VgsMax - 3) h += `${t(760, 460, 'add a bidirectional TVS / Zener gate clamp (G–KS) at the device', 'start', 'font-size:12px;fill:var(--warn)')}`;
-    } else {
-      // HB or LS
-      const hs = hb;
-      h += `<rect x="20" y="200" width="130" height="80" rx="8" class="box"/>${t(85, 236, 'PWM', 'middle', 'font-weight:700')}${t(85, 258, hs ? 'HI / LI' : 'IN', 'middle')}`;
-      h += `<rect x="260" y="120" width="220" height="260" rx="10" class="box"/>${t(370, 150, dr.pn, 'middle', 'font-weight:700;font-size:15px')}${t(370, 170, `${dr.mk} · ${dr.cat === 'GHB' ? 'GaN half-bridge' : (hs ? 'HVIC ' + dr.vwork + ' V' : 'low-side')}`, 'middle', 'font-size:11px')}`;
-      h += `<path class="w" d="M150 240 H260"/>`;
-      h += `<path class="w" d="M120 330 V420 H260"/>${t(100, 450, `V_DD = ${S.Von} V`)}` + Cv(200, 400) + v(214, 395, E(r.Cbyp, 'F'));
-      if (hs) {
-        h += t(474, 194, 'HB', 'end', 'font-size:11px') + t(474, 224, 'HO', 'end', 'font-size:11px') + t(474, 254, 'HS', 'end', 'font-size:11px') + t(474, 330, 'LO', 'end', 'font-size:11px');
-        h += `<path class="w" d="M480 190 H540 V200"/>` + Cv(540, 208) + `<path class="w" d="M540 216 V250 H480"/>` + v(556, 214, `C<tspan baseline-shift="sub" font-size="9">boot</tspan> ${E(r.boot.Crec, 'F')}`);
-        h += `<path class="w" d="M540 190 V100 H300 V120"/><path d="M400 92 V108 L384 100 Z" class="w"/><line class="w" x1="384" y1="92" x2="384" y2="108"/>${v(300, 90, r.Dboot)}`;
-        h += `<path class="w" d="M480 220 H600"/>` + R(600, 220) + v(600, 208, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 220 H880"/>`;
-        h += fet(900, 220, 'Q_H') + `<path class="w" d="M900 180 V60"/>${t(906, 70, `V_bus ${S.Vbus} V`)}<path class="w" d="M900 260 V280 H1000"/>${t(1006, 285, 'SW')}<path class="w" d="M540 250 V280 H900"/>`;
-        h += `<path class="w" d="M480 330 H600"/>` + R(600, 330) + v(600, 318, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 330 H880"/>` + fet(900, 330, 'Q_L') + `<path class="w" d="M900 290 V280 M900 370 V470 H260 V420"/>`;
-      } else {
-        h += t(474, 244, 'OUT', 'end', 'font-size:11px') + `<path class="w" d="M480 240 H600"/>` + R(600, 240) + v(600, 228, `R<tspan baseline-shift="sub" font-size="9">G</tspan> ${r.RgOn}/${r.RgOff} Ω`) + `<path class="w" d="M650 240 H880"/>` + fet(900, 240, S.sw.pn) + `<path class="w" d="M900 200 V80"/>${t(906, 90, 'to inductor / transformer')}<path class="w" d="M900 280 V470 H260 V420"/>`;
-      }
-      h += `${t(560, 500, 'Place V_DD bypass and the gate loop within a few mm of the device; separate R_G,on/R_G,off with a Schottky if the driver has a single output.', 'start', 'font-size:12px;fill:var(--muted)')}`;
+  /* ---------- schematic (drawn with the deck's symbol library Sch) */
+  /* ------------------------------------------------------------ whole converter: power stage + one driver per switch */
+  function renderConverter(S, d, c, r) {
+    const Y = window.Sch, W = Y.wire, L = Y.lbl, dr = c.dr, MU = 'var(--muted)', A2 = 'var(--accent2)';
+    const key = S.topoKey, short = (dr.pn || 'driver').replace(/\s.*$/, '').slice(0, 12);
+    let h = '', n = 0; const U = [];
+    const T = 90, B = 450;                                    // DC rails
+    const note = (x, y, t, o = {}) => L(x, y, t, Object.assign({ fs: 13, c: MU, m: false }, o));
+    // ---- a switch with its own driver block. side: -1 driver on the left, +1 on the right
+    function Q(x, y, name, hs, side = -1, o = {}) {
+      const m = Y.nmos(x, y, { k: 1, flip: side > 0, body: S.tech !== 'igbt' && S.tech !== 'gan' ? undefined : false });
+      let g = m.svg + (side < 0 ? L(x + 26, y - 30, name, { a: 'start', fs: 15, m: true }) : L(x - 32, y + 6, name, { a: 'end', fs: 15, m: true }));
+      n++; const id = 'U' + n, bw = 80, bh = 42, gx = m.g[0], bx = side < 0 ? gx - 44 - bw : gx + 44, by = y - bh / 2;
+      const kind = d.arch === 'ISO' || (d.arch === 'LS' && hs) ? 'ISO' : d.arch === 'HB' ? (hs ? 'HO' : 'LO') : 'LS';
+      const col = kind === 'ISO' ? 'var(--c5)' : kind === 'HO' ? 'var(--c2)' : 'var(--c1)';
+      g += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="1.5"/>`;
+      if (kind === 'ISO') g += `<path d="M${side < 0 ? bx + 22 : bx + bw - 22} ${by + 3} V${by + bh - 3}" stroke="${col}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+      g += L(bx + bw / 2 + (kind === 'ISO' ? (side < 0 ? 11 : -11) : 0), by + 17, id, { fs: 13, b: 1, m: false }) + L(bx + bw / 2 + (kind === 'ISO' ? (side < 0 ? 11 : -11) : 0), by + 33, kind === 'ISO' ? 'iso' : kind, { fs: 11, c: col, m: false });
+      const ex = side < 0 ? bx + bw : bx;
+      g += Y.res(ex, y, gx, y, '', '', 1);
+      // gate return (Kelvin / source) — its own trace back to the driver reference
+      const rx = side < 0 ? bx + bw - 10 : bx + 10;
+      g += W([[rx, by + bh], [rx, m.s[1]], [x, m.s[1]]], { c: col, w: 1.3 }) + Y.dot(x, m.s[1]);
+      g += note(side < 0 ? bx - 6 : bx + bw + 6, y + 5, 'PWM', { a: side < 0 ? 'end' : 'start', fs: 11 });
+      h += g;
+      U.push({ id, name, kind, hs });
+      return m;
     }
-    h += `</svg>`;
-    $('sch').innerHTML = h.replace(/(V|R|I|C|Q)_(bus|DD|GS|H|L|G)/g, '$1<tspan baseline-shift="sub" font-size="9">$2</tspan>');
+    // a half-bridge leg between rails yt/yb; returns mid node
+    function leg(x, names, side = -1, yt = T, yb = B) {
+      const ym = (yt + yb) / 2, qh = Q(x, yt + (yb - yt) * 0.26, names[0], 1, side), ql = Q(x, yt + (yb - yt) * 0.74, names[1], 0, side);
+      h += W([[x, yt], [x, qh.d[1]]]) + W([[x, qh.s[1]], [x, ql.d[1]]]) + W([[x, ql.s[1]], [x, yb]]) + Y.dot(x, yt) + Y.dot(x, yb);
+      return { x, ym, qh, ql };
+    }
+    const vin = (x, lab = 'V_in') => Y.vsrc(x, T, B, lab, -1, 'dc');
+    const ac = (x, y1, y2, lab = 'v_ac') => { const m = (y1 + y2) / 2; return W([[x, y1], [x, m - 18]]) + W([[x, m + 18], [x, y2]]) + `<circle cx="${x}" cy="${m}" r="18" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.7"/><path d="M${x - 10} ${m} c3 -9 7 -9 10 0 s7 9 10 0" fill="none" stroke="var(--ink)" stroke-width="1.5"/>` + L(x - 26, m + 5, lab, { a: 'end', m: true }); };
+    const capV = (x, y1, y2, lab, side = 1) => { const m = (y1 + y2) / 2; return W([[x, y1], [x, m - 14]]) + Y.cap(x, m - 14, x, m + 14 - 6, lab, '', side) + W([[x, m + 8], [x, y2]]); };
+    const loadV = (x, y1, y2, lab = 'R_L') => { const m = (y1 + y2) / 2; return W([[x, y1], [x, m - 25]]) + Y.res(x, m - 25, x, m + 25, lab, '', 1) + W([[x, m + 25], [x, y2]]); };
+    const hop = (x, y) => `<path d="M${x - 7} ${y} a7 7 0 0 1 14 0" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;   // horizontal wire jumps a vertical one
+    const vhop = (x, y) => `<path d="M${x} ${y + 7} a7 7 0 0 1 0 -14" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;
+    // transformer: vertical windings at x-14 / x+14 between y1, y2, dots at the top
+    const xfmr = (x, y1, y2, lab = 'T', fly) => W([[x - 14, y1], [x - 14, y1 + 10]]) + Y.ind(x - 14, y1 + 10, x - 14, y2 - 10, '', '', -1) + W([[x - 14, y2 - 10], [x - 14, y2]]) + W([[x + 14, y1], [x + 14, y1 + 10]]) + Y.ind(x + 14, y2 - 10, x + 14, y1 + 10, '', '', 1) + W([[x + 14, y2 - 10], [x + 14, y2]]) +
+      `<path d="M${x - 3} ${y1 + 8} V${y2 - 8} M${x + 3} ${y1 + 8} V${y2 - 8}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x - 24}" cy="${y1 + 12}" r="2.6" fill="var(--ink)"/><circle cx="${x + 24}" cy="${fly ? y2 - 12 : y1 + 12}" r="2.6" fill="var(--ink)"/>` + L(x, y1 - 8, lab, { m: true, fs: 15 });
+    // diode-bridge rectifier + output filter on the secondary (two terminals at (x0,ya),(x0,yb))
+    function rectOut(x0, ya, yb, xo) {
+      const xa = x0 + 40, xb = x0 + 110, yt = ya - 60, ybt = yb + 60;
+      let g = W([[x0, ya], [xa, ya]]) + W([[x0, yb], [xa - 7, yb]]) + hop(xa, yb) + W([[xa + 7, yb], [xb, yb]]);
+      g += Y.diode(xa, ya, xa, yt, '', '', 1) + Y.diode(xa, ybt, xa, ya, '', '', 1) + Y.diode(xb, yb, xb, yt, '', '', 1) + Y.diode(xb, ybt, xb, yb, '', '', 1);
+      g += Y.dot(xa, ya) + Y.dot(xb, yb) + Y.dot(xb, yt) + Y.dot(xb, ybt) + W([[xa, yt], [xb + 20, yt]]) + Y.ind(xb + 20, yt, xb + 90, yt, 'L_o', '', 1) + W([[xb + 90, yt], [xo + 60, yt]]) + W([[xa, ybt], [xo + 60, ybt]]);
+      g += capV(xo, yt, ybt, 'C_o') + loadV(xo + 60, yt, ybt, 'R_L') + Y.dot(xo, yt) + Y.dot(xo, ybt) + note(xa - 8, ybt + 22, 'diode bridge', { a: 'start', fs: 11 });
+      return g;
+    }
+    let title = TOPO[key].name, vb = [1200, 540], foot = '';
+    if (key === 'buck') {
+      h += vin(60) + capV(150, T, B, 'C_in') + W([[60, T], [420, T]]) + W([[60, B], [800, B]]);
+      const g = leg(420, ['Q_1', 'Q_2']);
+      h += W([[420, g.ym], [520, g.ym]]) + Y.dot(420, g.ym) + note(430, g.ym - 8, 'SW', { a: 'start' }) + Y.ind(520, g.ym, 600, g.ym, 'L', '', 1) + W([[600, g.ym], [800, g.ym]]) + capV(680, g.ym, B, 'C_o') + loadV(800, g.ym, B) + Y.dot(680, g.ym) + Y.dot(680, B);
+      vb = [880, 520];
+    } else if (key === 'boost' || key === 'flyback') {
+      h += vin(60) + capV(150, T, B, 'C_in') + W([[60, T], [150, T]]) + W([[60, B], [440, B]]) + Y.dot(150, T) + Y.dot(150, B);
+      const q = Q(440, 340, 'Q_1', 0);
+      h += W([[440, q.s[1]], [440, B]]);
+      if (key === 'boost') {
+        h += W([[150, T], [220, T]]) + Y.ind(220, T, 320, T, 'L', '', 1) + W([[320, T], [500, T]]) + W([[440, T], [440, q.d[1]]]) + Y.dot(440, T) + Y.diode(500, T, 580, T, 'D', '', 1) + W([[580, T], [800, T]]) + capV(680, T, B, 'C_o') + loadV(800, T, B) + W([[440, B], [800, B]]) + Y.dot(680, T) + Y.dot(680, B);
+        vb = [880, 520];
+      } else {
+        h += W([[150, T], [526, T]]) + xfmr(540, T, 250, 'T  n:1', 1) + W([[526, 250], [360, 250]]) + W([[440, 250], [440, q.d[1]]]) + Y.dot(440, 250);
+        // RCD clamp across the primary
+        h += W([[360, T], [360, 120]]) + Y.dot(360, T) + note(352, 108, 'RCD clamp', { a: 'end', fs: 11 }) + Y.cap(330, 120, 330, 160, '', '', -1) + Y.res(390, 120, 390, 160, '', '', 1) + W([[330, 120], [390, 120]]) + W([[330, 160], [390, 160]]) + Y.diode(360, 250, 360, 160, '', '', -1) + Y.dot(360, 250) + Y.dot(360, 160);
+        h += W([[554, T], [600, T]]) + Y.diode(600, T, 680, T, 'D_o', '', 1) + W([[680, T], [840, T]]) + W([[554, 250], [554, 300], [840, 300]]) + capV(740, T, 300, 'C_o') + loadV(840, T, 300) + Y.dot(740, T) + Y.dot(740, 300);
+        foot = 'secondary ground is isolated from the primary ground';
+        vb = [920, 520];
+      }
+    } else if (key === 'forward') {
+      h += Y.vsrc(40, T, 470, 'V_in', -1, 'dc') + capV(110, T, 470, 'C_in') + W([[40, T], [380, T]]) + W([[40, 470], [420, 470]]) + Y.dot(110, T) + Y.dot(110, 470);
+      const q1 = Q(300, 170, 'Q_1', 1), q2 = Q(420, 400, 'Q_2', 0);
+      h += W([[300, T], [300, q1.d[1]]]) + W([[300, q1.s[1]], [300, 240]]) + W([[230, 240], [373, 240]]) + hop(380, 240) + W([[387, 240], [486, 240]]);
+      h += W([[380, 340], [486, 340]]) + W([[420, 340], [420, q2.d[1]]]) + W([[420, q2.s[1]], [420, 470]]) + xfmr(500, 240, 340, 'T');
+      h += Y.diode(230, 470, 230, 240, 'D_1', '', -1) + Y.dot(300, 240) + Y.dot(230, 470) + Y.dot(420, 340) + Y.diode(380, 340, 380, T, 'D_2', '', -1) + Y.dot(380, T);
+      h += W([[514, 240], [560, 240]]) + Y.diode(560, 240, 630, 240, 'D_3', '', 1) + W([[630, 240], [700, 240]]) + Y.diode(680, 390, 680, 240, 'D_4', '', -1) + Y.dot(680, 240) + Y.ind(700, 240, 780, 240, 'L_o', '', 1) + W([[780, 240], [940, 240]]) + W([[514, 340], [514, 390], [940, 390]]) + capV(840, 240, 390, 'C_o') + loadV(940, 240, 390) + Y.dot(840, 240) + Y.dot(840, 390) + Y.dot(680, 390);
+      vb = [1010, 520];
+    } else if (key === 'hb' || key === 'llc') {
+      h += vin(60) + W([[60, T], [400, T]]) + W([[60, B], [400, B]]);
+      const g = leg(400, ['Q_1', 'Q_2']);
+      h += Y.dot(400, g.ym) + note(410, g.ym - 10, 'SW', { a: 'start' });
+      if (key === 'hb') {
+        h += W([[400, T], [800, T]]) + W([[400, B], [800, B]]) + capV(800, T, g.ym, 'C_1') + capV(800, g.ym, B, 'C_2') + Y.dot(800, g.ym);
+        h += W([[400, g.ym], [470, g.ym]]) + Y.ind(470, g.ym, 550, g.ym, 'L', '', 1) + W([[550, g.ym], [600, g.ym]]) + Y.res(600, g.ym, 680, g.ym, 'load', '', 1) + W([[680, g.ym], [800, g.ym]]);
+        foot = 'load (or transformer primary) between the switch node and the split-capacitor mid-point';
+        vb = [880, 520];
+      } else {
+        h += W([[400, g.ym], [460, g.ym]]) + Y.cap(460, g.ym, 500, g.ym, 'C_r', '', 1) + W([[500, g.ym], [520, g.ym]]) + Y.ind(520, g.ym, 590, g.ym, 'L_r', '', 1) + W([[590, g.ym], [636, g.ym]]) + xfmr(650, g.ym, g.ym + 110, 'T (L_m)') + W([[636, g.ym + 110], [636, B], [400, B]]);
+        h += rectOut(664, g.ym, g.ym + 110, 960);
+        vb = [1080, 540];
+      }
+    } else if (key === 'fb' || key === 'psfb' || key === 'dab') {
+      const dab = key === 'dab';
+      const xA = dab ? 320 : 360, xB = dab ? 540 : 580;
+      h += vin(dab ? 50 : 60) + capV(dab ? 120 : 150, T, B, 'C_in') + W([[dab ? 50 : 60, T], [xB, T]]) + W([[dab ? 50 : 60, B], [xB, B]]) + Y.dot(dab ? 120 : 150, T) + Y.dot(dab ? 120 : 150, B);
+      const a = leg(xA, ['Q_1', 'Q_2']), b = leg(xB, ['Q_3', 'Q_4']);
+      const ya = a.ym - 40, yb = b.ym + 40;
+      h += Y.dot(xA, ya) + Y.dot(xB, yb) + W([[xA, ya], [xB - 7, ya]]) + hop(xB, ya) + W([[xB + 7, ya], [xB + 60, ya]]) + W([[xB, yb], [xB + 60, yb]]);
+      if (key === 'fb') {
+        h += W([[xB + 60, ya], [xB + 90, ya]]) + Y.ind(xB + 90, ya, xB + 170, ya, 'L', '', 1) + W([[xB + 170, ya], [xB + 200, ya]]) + Y.res(xB + 200, ya, xB + 200, yb, 'load', '', 1) + W([[xB + 60, yb], [xB + 200, yb]]);
+        vb = [xB + 290, 520];
+      } else {
+        h += W([[xB + 60, ya], [xB + 80, ya]]) + Y.ind(xB + 80, ya, xB + 150, ya, dab ? 'L_k' : 'L_r', '', 1) + W([[xB + 150, ya], [xB + 186, ya]]) + W([[xB + 60, yb], [xB + 186, yb]]) + xfmr(xB + 200, ya, yb, 'T');
+        if (!dab) { h += rectOut(xB + 214, ya, yb, xB + 520); vb = [xB + 640, 540]; }
+        else {
+          const xC = xB + 380, xD = xB + 600;  // secondary bridge, drivers on the right
+          const cc = leg(xC, ['Q_5', 'Q_6'], 1), dd = leg(xD, ['Q_7', 'Q_8'], 1);
+          h += W([[xC, T], [xD, T]]) + W([[xC, B], [xD, B]]);
+          h += W([[xB + 214, ya], [xC - 7, ya]]) + hop(xC, ya) + W([[xC + 7, ya], [xD, ya]]) + Y.dot(xD, ya) + W([[xB + 214, yb], [xC, yb]]) + Y.dot(xC, yb);
+          h += W([[xD, T], [xD + 160, T]]) + W([[xD, B], [xD + 160, B]]) + capV(xD + 160, T, B, 'C_2') + note(xD + 175, T + 20, 'V_2', { a: 'start', m: true, fs: 15, c: 'var(--ink)' });
+          vb = [xD + 230, 540];
+        }
+      }
+    } else if (key === 'tppfc') {
+      h += ac(90, 270, 490) + W([[90, 270], [150, 270]]) + Y.ind(150, 270, 240, 270, 'L', '', 1) + W([[240, 270], [400, 270]]);
+      leg(400, ['Q_1', 'Q_2']); leg(600, ['Q_3', 'Q_4'], 1);
+      h += Y.dot(400, 270) + W([[400, T], [600, T]]) + W([[400, B], [600, B]]) + W([[90, 490], [560, 490], [560, B + 7]]) + vhop(560, B) + W([[560, B - 7], [560, 300], [600, 300]]) + Y.dot(600, 300);
+      h += W([[600, T], [900, T]]) + W([[600, B], [900, B]]) + capV(800, T, B, 'C_o') + loadV(900, T, B) + Y.dot(800, T) + Y.dot(800, B);
+      foot = 'Q_1/Q_2: fast (switching-frequency) leg · Q_3/Q_4: slow line-frequency leg';
+      vb = [980, 540];
+    } else if (key === 'inv3') {
+      h += vin(50) + capV(120, T, B, 'C_dc') + W([[50, T], [790, T]]) + W([[50, B], [790, B]]);
+      const xs = [330, 560, 790], ys = [248, 270, 292], ph = ['a', 'b', 'c'];
+      xs.forEach((x, i) => { leg(x, ['Q_' + (2 * i + 1), 'Q_' + (2 * i + 2)]); });
+      xs.forEach((x, i) => {
+        let w = [[x, ys[i]]]; h += Y.dot(x, ys[i]);
+        let px = x;
+        xs.slice(i + 1).forEach(xx => { h += W([[px, ys[i]], [xx - 7, ys[i]]]) + hop(xx, ys[i]); px = xx + 7; });
+        h += W([[px, ys[i]], [880, ys[i]]]) + Y.ind(880, ys[i], 950, ys[i], '', '', 1) + W([[950, ys[i]], [990, ys[i]]]) + note(870, ys[i] - 6, ph[i], { a: 'end', m: true, fs: 14 });
+      });
+      h += W([[990, ys[0]], [990, ys[2]]]) + Y.dot(990, ys[1]) + note(1000, ys[1] + 5, 'motor (star)', { a: 'start' });
+      vb = [1100, 520];
+    } else if (key === 'npc') {
+      const x = 540, yN = 270;
+      h += Y.vsrc(60, T - 20, B + 20, 'V_dc', -1, 'dc') + W([[60, T - 20], [x, T - 20]]) + W([[60, B + 20], [x, B + 20]]) + capV(220, T - 20, yN, 'C_1') + capV(220, yN, B + 20, 'C_2') + Y.dot(220, T - 20) + Y.dot(220, B + 20);
+      const ys = [128, 214, 326, 412], q = ys.map((y, i) => Q(x, y, 'Q_' + (i + 1), i < 2 ? 1 : 0, 1));
+      h += W([[x, T - 20], [x, q[0].d[1]]]) + W([[x, q[0].s[1]], [x, q[1].d[1]]]) + W([[x, q[1].s[1]], [x, q[2].d[1]]]) + W([[x, q[2].s[1]], [x, q[3].d[1]]]) + W([[x, q[3].s[1]], [x, B + 20]]);
+      const y12 = (q[0].s[1] + q[1].d[1]) / 2, y34 = (q[2].s[1] + q[3].d[1]) / 2;
+      h += W([[220, yN], [440, yN]]) + Y.dot(220, yN) + Y.dot(440, yN) + note(230, yN - 8, 'N', { a: 'start', m: true, c: 'var(--ink)' });
+      h += Y.diode(440, yN, 440, y12, 'D_5', '', -1) + W([[440, y12], [x, y12]]) + Y.dot(x, y12) + Y.diode(440, y34, 440, yN, 'D_6', '', -1) + W([[440, y34], [x, y34]]) + Y.dot(x, y34);
+      h += Y.dot(x, yN) + W([[x, yN], [700, yN]]) + Y.ind(700, yN, 780, yN, 'L_f', '', 1) + W([[780, yN], [830, yN]]) + note(840, yN + 5, 'phase a (×3)', { a: 'start' });
+      foot = 'one phase shown; the other two phases are identical (12 drivers in total)';
+      vb = [960, 540];
+    } else if (key === 'vienna') {
+      const xn = 800, xc = 860, xl = 960;
+      h += ac(80, 270, 490) + W([[80, 270], [140, 270]]) + Y.ind(140, 270, 220, 270, 'L', '', 1) + W([[220, 270], [300, 270]]) + Y.dot(300, 270);
+      h += W([[80, 490], [xn, 490], [xn, B + 7]]) + vhop(xn, B) + W([[xn, B - 7], [xn, 270], [xc, 270]]);
+      h += Y.diode(300, 270, 300, T, 'D_1', '', -1) + Y.diode(300, B, 300, 270, 'D_2', '', -1) + W([[300, T], [xl, T]]) + W([[300, B], [xl, B]]);
+      const qa = Q(480, 190, 'Q_1a', 0, 1);
+      const qb = Y.nmos(480, 350, { k: 1, flip: true });
+      h += `<g transform="translate(0 700) scale(1 -1)">${qb.svg}</g>` + L(448, 356, 'Q_1b', { a: 'end', fs: 15, m: true });
+      h += W([[300, 270], [400, 270], [400, 130], [480, 130], [480, qa.d[1]]]) + W([[480, qa.s[1]], [480, 700 - qb.s[1]]]);
+      h += Y.res(554, 350, qb.g[0], 350, '', '', 1) + W([[554, 350], [594, 350], [594, 211]]);
+      h += W([[480, 700 - qb.d[1]], [480, 420], [xn, 420]]) + Y.dot(xn, 420);
+      h += capV(xc, T, 270, 'C_1') + capV(xc, 270, B, 'C_2') + Y.dot(xc, T) + Y.dot(xc, B) + Y.dot(xc, 270) + loadV(xl, T, B) + note(xc - 12, 262, 'N', { a: 'end', m: true, c: 'var(--ink)' });
+      foot = 'one phase shown (×3) · back-to-back switch Q_1a/Q_1b with a common source; both gates are driven by the same isolated driver U1';
+      vb = [1040, 540];
+    }
+    const kindTxt = { ISO: 'isolated driver + isolated bias', HO: 'high-side (bootstrap) channel', LO: 'low-side channel', LS: 'low-side driver' };
+    const sup = k => k === 'ISO' ? (c.bias ? `${c.bias.pn}${/any/.test(c.bias.rails || '') ? '' : ' ' + c.bias.rails}, isolated` : 'isolated DC/DC') : k === 'HO' ? `bootstrap ${E(r.boot.Crec, 'F')}` : `V_DD ${S.Von} V`;
+    const shared = d.arch === 'HB' ? ' (one dual-channel IC per leg)' : '';
+    $('conv').innerHTML = `<div class="conv-h"><b>${H(title)}</b> · ${U.length} switch${U.length > 1 ? 'es' : ''} · ${H(d.archText)}${shared} · ${H(dr.pn)}</div>` + Y.svg(vb[0] + 50, vb[1], h, { mh: '620px', x0: -50 }) +
+      (foot ? `<div class="muted small">${H(foot)}</div>` : '') +
+      `<table class="conv-t"><tr><th>block</th><th>switch</th><th>channel</th><th>driver</th><th>supply</th><th>R<sub>G,on</sub> / R<sub>G,off</sub></th></tr>${U.map(u => `<tr><td><b>${u.id}</b></td><td>${Kit.hsub(u.name)}</td><td>${kindTxt[u.kind]}</td><td>${H(dr.pn)}</td><td>${Kit.hsub(sup(u.kind))}</td><td class="mono">${r.RgOn} / ${r.RgOff} Ω</td></tr>`).join('')}</table>`;
+  }
+
+  function renderSchematic(S, d, c, r) {
+    const Y = window.Sch, W = Y.wire, L = Y.lbl, dr = c.dr;
+    const val = (x, y, t, a = 'middle') => L(x, y, t, { a, fs: 14, b: 1, c: 'var(--accent2)' });
+    const pin = (x, y, n, a) => L(x, y + 5, n, { a, fs: 12, c: 'var(--muted)' });
+    const net = (x, y, t, dir = 1) => `<path d="M${x} ${y} l${8 * dir} -8 h${(t.length * 7 + 10) * dir} v16 h${-(t.length * 7 + 10) * dir} Z" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.4"/>` + L(x + dir * (t.length * 3.5 + 13), y + 5, t, { fs: 12, b: 1 });
+    const gateNet = (x0, y, xg, two) => {   // R_G,on / R_G,off network from (x0,y) to gate x
+      let h = '';
+      if (two) { h += Y.res(x0 + 20, y - 18, x0 + 80, y - 18, '', '', 1) + Y.res(x0 + 20, y + 18, x0 + 80, y + 18, '', '', -1) + W([[x0, y - 18], [x0 + 20, y - 18]]) + W([[x0, y + 18], [x0 + 20, y + 18]]); }
+      else { h += W([[x0, y], [x0 + 10, y], [x0 + 10, y - 18], [x0 + 20, y - 18]]) + Y.res(x0 + 20, y - 18, x0 + 80, y - 18, '', '', 1) + W([[x0 + 10, y], [x0 + 10, y + 18], [x0 + 14, y + 18]]) + Y.diode(x0 + 44, y + 18, x0 + 14, y + 18, '', '', 1) + Y.res(x0 + 44, y + 18, x0 + 84, y + 18, '', '', -1) + Y.dot(x0 + 10, y); }
+      h += W([[x0 + (two ? 80 : 80), y - 18], [x0 + 100, y - 18], [x0 + 100, y + 18], [x0 + (two ? 80 : 84), y + 18]]) + W([[x0 + 100, y], [xg, y]]) + Y.dot(x0 + 100, y);
+      h += val(x0 + 50, y - 36, `R_G,on ${r.RgOn} Ω`) + val(x0 + 52, y + 54, `R_G,off ${r.RgOff} Ω${two ? '' : ' + D'}`);
+      return h;
+    };
+    let h = '';
+    if (d.arch === 'ISO') {
+      const m = Y.nmos(880, 230, { k: 1.4, body: S.tech !== 'gan' && S.tech !== 'igbt' }), split = has(dr, 'P');
+      h += Y.box(20, 175, 130, 90, '', {}) + L(85, 212, 'MCU / PWM', { b: 1, fs: 15 }) + L(85, 236, '3.3 / 5 V', { fs: 13, c: 'var(--muted)' });
+      h += `<rect x="220" y="90" width="250" height="330" rx="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><rect x="313" y="94" width="14" height="322" fill="var(--c5)" opacity=".15"/><path d="M320 94 V416" stroke="var(--c5)" stroke-width="2" stroke-dasharray="7 5"/>`;
+      h += L(345, 80, `${dr.pn} · ${dr.mk}`, { b: 1, fs: 15 }) + L(345, 440, `${dr.iso} isolation${dr.viso ? ' ' + dr.viso + ' kV_rms' : ''} · CMTI ${dr.cmti || '?'} V/ns · ${dr.isrc}/${dr.isnk} A`, { fs: 12, c: 'var(--muted)' });
+      [['VCC1', 120], ['IN', 210], [has(dr, 'F') ? 'FLT' : '', 260], ['GND1', 380]].forEach(([n, y]) => { if (n) h += pin(228, y, n, 'start'); });
+      h += W([[150, 210], [220, 210]]) + W([[220, 120], [190, 120]]) + net(190, 120, '3.3 V', -1) + W([[220, 380], [190, 380]]) + Y.gnd(190, 380);
+      if (has(dr, 'F')) h += Y.arrow(220, 260, 150, 260, 'var(--c4)') + L(185, 252, 'fault', { fs: 12, c: 'var(--c4)' });
+      const pins = [[has(dr, 'D') ? 'DESAT' : has(dr, 'O') ? 'OC' : '', 120], [split ? 'OUTH' : 'OUT', split ? 180 : 230], [split ? 'OUTL' : '', 280], [has(dr, 'C') ? 'CLAMP' : '', 330], ['VDD', 360], [S.Voff < 0 ? 'VEE' : 'VEE/COM', 400]];
+      pins.forEach(([n, y]) => { if (n) h += pin(462, y, n, 'end'); });
+      // gate network
+      if (split) { h += W([[470, 180], [520, 180]]) + Y.res(520, 180, 580, 180, '', '', 1) + W([[580, 180], [640, 180], [640, 230]]) + W([[470, 280], [520, 280]]) + Y.res(520, 280, 580, 280, '', '', -1) + W([[580, 280], [640, 280], [640, 230]]) + W([[640, 230], [m.g[0], 230]]) + Y.dot(640, 230) + val(550, 160, `R_G,on ${r.RgOn} Ω`) + val(550, 312, `R_G,off ${r.RgOff} Ω`); }
+      else h += gateNet(470, 230, m.g[0], false);
+      if (has(dr, 'C')) h += W([[470, 330], [700, 330], [700, 230]]) + Y.dot(700, 230) + L(585, 322, 'clamp: short trace to the gate', { fs: 12, c: 'var(--c3)', b: 1 });
+      // device
+      h += m.svg + W([[880, m.d[1]], [880, 50]]) + L(892, 62, 'D → load / V_bus', { a: 'start', fs: 13 }) + W([[880, m.s[1]], [880, 460]]) + L(892, 455, 'to DC−', { a: 'start', fs: 13 });
+      h += W([[880, 300], [770, 300]]) + Y.dot(880, 300) + L(892, 305, S.sw.kelvin ? 'Kelvin source' : 'source pin root', { a: 'start', fs: 13, c: 'var(--c3)', b: 1 });
+      h += Y.res(770, 230, 770, 300, '', '', -1) + Y.dot(770, 230) + Y.dot(770, 300) + val(756, 270, 'R_GS 10 kΩ', 'end');
+      h += W([[770, 300], [770, 380], [560, 380]]);
+      // supply rails and bypass caps (COM = Kelvin)
+      if (S.Voff < 0) {
+        h += W([[470, 360], [540, 360]]) + W([[470, 400], [540, 400]]) + Y.cap(540, 360, 540, 380, '', '', 1) + Y.cap(540, 380, 540, 400, '', '', 1) + W([[540, 380], [560, 380]]) + Y.dot(540, 380);
+        h += L(585, 345, `VDD +${S.Von} V · VEE ${S.Voff} V`, { a: 'start', fs: 13 }) + val(585, 368, `${E(r.Cbyp, 'F')} + 100 nF / rail`, 'start') + L(660, 396, 'COM = Kelvin', { fs: 12, c: 'var(--c3)', b: 1 });
+      } else {
+        h += W([[470, 360], [540, 360]]) + W([[470, 400], [540, 400], [540, 380]]) + Y.cap(540, 360, 540, 380, '', '', 1) + W([[540, 380], [560, 380]]);
+        h += L(585, 345, `VDD +${S.Von} V`, { a: 'start', fs: 13 }) + val(585, 368, `${E(r.Cbyp, 'F')} + 100 nF`, 'start') + L(660, 396, 'VEE = COM = Kelvin', { fs: 12, c: 'var(--c3)', b: 1 });
+      }
+      if (r.Cblk && !has(dr, 'D') && !has(dr, 'O')) h += L(480, 112, 'no DESAT pin: add shunt/Rogowski OCP → EN/DIS', { a: 'start', fs: 13, c: 'var(--c4)', b: 1 });
+      if (r.Cblk && (has(dr, 'D') || has(dr, 'O'))) { h += W([[470, 120], [500, 120]]) + Y.res(500, 120, 560, 120, '', '', 1) + Y.diode(580, 120, 650, 120, '', '', 1) + W([[560, 120], [580, 120]]) + W([[650, 120], [880, 120]]) + Y.dot(880, 120);
+        h += Y.cap(490, 120, 490, 160, '', '', -1) + Y.dot(490, 120) + L(478, 150, '', {}) + val(605, 100, `1 kΩ + ${r.nDiode}× HV diode, C_blk ${E(r.Cblk, 'F')}`); h += W([[490, 160], [490, 168]]) + net(490, 168, 'COM', 1); }
+      // bias supply block
+      const b = c.bias || {};
+      h += Y.box(500, 412, 300, 52, '', { fill: 'var(--soft)' }) + L(650, 434, `bias: ${b.pn || 'isolated DC/DC'}`, { b: 1, fs: 14 }) + L(650, 454, `${b.rails || ''} · C_iso ${b.ciso || '?'} pF`, { fs: 12, c: 'var(--muted)' });
+      if (S.tech === 'gan' || S.Von > S.sw.VgsMax - 3) h += L(640, 30, 'add a bidirectional TVS (G–K) at the device: small V_GS margin', { fs: 12, c: 'var(--warn)', b: 1 });
+    } else if (d.arch === 'HB') {
+      const qh = Y.nmos(840, 150, { k: 1.3, label: 'Q_H' }), ql = Y.nmos(840, 340, { k: 1.3, label: 'Q_L' });
+      h += Y.box(20, 175, 130, 110, '', {}) + L(85, 215, 'MCU / PWM', { b: 1, fs: 15 }) + L(85, 240, 'HIN / LIN', { fs: 13, c: 'var(--muted)' });
+      h += Y.box(260, 90, 220, 330, '', {}) + L(370, 330, `${dr.pn} · ${dr.mk}`, { b: 1, fs: 15 }) + L(370, 440, `${dr.cat === 'GHB' ? 'GaN half-bridge driver' : 'bootstrap HVIC'} · offset ${dr.vwork} V · ${dr.isrc}/${dr.isnk} A`, { fs: 12, c: 'var(--muted)' });
+      [['VCC', 120], ['HIN', 210], ['LIN', 260], ['COM', 400]].forEach(([n, y]) => h += pin(268, y, n, 'start'));
+      [['VB', 110], ['HO', 150], ['VS', 245], ['LO', 340]].forEach(([n, y]) => h += pin(472, y, n, 'end'));
+      h += W([[150, 210], [260, 210]]) + W([[150, 260], [260, 260]]);
+      h += W([[260, 120], [230, 120], [230, 50], [300, 50]]) + Y.diode(300, 50, 380, 50, '', '', 1) + Y.res(390, 50, 440, 50, '', '', 1) + W([[380, 50], [390, 50]]) + W([[440, 50], [520, 50], [520, 110]]) + W([[480, 110], [520, 110]]);
+      h += val(340, 34, 'D_boot') + val(415, 34, 'R_boot 2.2 Ω') + L(345, 82, (r.Dboot || '').split(' (')[0], { fs: 12, c: 'var(--muted)' });
+      h += Y.dot(230, 120) + W([[230, 120], [200, 120]]) + net(200, 120, `V_DD ${S.Von} V`, -1) + Y.cap(215, 135, 215, 170, '', '', -1) + W([[215, 120], [215, 135]]) + Y.gnd(215, 170) + Y.dot(215, 120);
+      h += Y.cap(520, 110, 520, 245, '', '', 1, { c: 'var(--c2)' }).replace(/<g transform/, '<g transform') + val(532, 200, `C_boot ${E(r.boot.Crec, 'F')}`, 'start');
+      h += W([[480, 150], [560, 150]]) + Y.hop(520, 150) + Y.res(600, 150, 660, 150, '', '', 1) + W([[560, 150], [600, 150]]) + W([[660, 150], [qh.g[0], 150]]) + val(630, 132, `R_G ${r.RgOn}/${r.RgOff} Ω`);
+      h += W([[480, 245], [840, 245]]) + Y.dot(520, 245) + Y.dot(840, 245) + L(852, 250, 'SW', { a: 'start', b: 1 });
+      h += W([[480, 340], [600, 340]]) + Y.res(600, 340, 660, 340, '', '', 1) + W([[660, 340], [ql.g[0], 340]]) + val(630, 322, `R_G ${r.RgOn}/${r.RgOff} Ω`);
+      h += W([[840, qh.s[1]], [840, ql.d[1]]]) + W([[840, qh.d[1]], [840, 40]]) + L(852, 50, `V_bus ${S.Vbus} V`, { a: 'start', fs: 13 }) + W([[840, ql.s[1]], [840, 440]]) + W([[480, 400], [560, 400], [560, 430], [840, 430]]) + Y.dot(840, 430) + qh.svg + ql.svg;
+      h += L(560, 470, 'COM to the source of Q_L by its own trace; C_boot at the VB–VS pins', { a: 'start', fs: 12, c: 'var(--muted)' });
+    } else {
+      const m = Y.nmos(840, 230, { k: 1.4, label: S.sw.pn.slice(0, 14) });
+      h += Y.box(20, 190, 130, 80, '', {}) + L(85, 228, 'PWM', { b: 1, fs: 15 }) + L(85, 250, 'controller', { fs: 13, c: 'var(--muted)' });
+      h += Y.box(260, 130, 200, 220, '', {}) + L(360, 120, `${dr.pn} · ${dr.mk}`, { b: 1, fs: 15 }) + L(360, 372, `low-side · ${dr.isrc}/${dr.isnk} A · ${dr.pkg}`, { fs: 12, c: 'var(--muted)' });
+      [['VDD', 160], ['IN', 230], ['GND', 320]].forEach(([n, y]) => h += pin(268, y, n, 'start')); h += pin(452, 230, 'OUT', 'end');
+      h += W([[150, 230], [260, 230]]) + W([[260, 160], [220, 160]]) + net(220, 160, `V_DD ${S.Von} V`, -1) + Y.cap(235, 175, 235, 215, '', '', -1) + W([[235, 160], [235, 175]]) + Y.gnd(235, 215) + Y.dot(235, 160) + val(225, 200, E(r.Cbyp, 'F'), 'end');
+      h += gateNet(460, 230, m.g[0], false) + m.svg;
+      h += W([[840, m.d[1]], [840, 60]]) + L(852, 70, 'D → inductor / transformer', { a: 'start', fs: 13 }) + W([[840, m.s[1]], [840, 420]]) + W([[260, 320], [230, 320], [230, 400], [840, 400]]) + Y.dot(840, 400) + Y.gnd(840, 420);
+      h += Y.res(760, 230, 760, 400, '', '', -1) + Y.dot(760, 230) + Y.dot(760, 400) + val(748, 320, 'R_GS 10 kΩ', 'end');
+      h += L(300, 450, 'driver GND to the source pin by its own trace (not through the power-ground plane)', { a: 'start', fs: 12, c: 'var(--muted)' });
+    }
+    $('sch').innerHTML = Y.svg(1000, 480, h, { mh: '560px' });
   }
 
   /* ---------- calculations */
@@ -1025,7 +2117,7 @@ window.BIAS = [
     if (d.arch === 'HB') { L.push('<b>Bootstrap:</b> C<sub>boot</sub> across HB–HS at the pins, D<sub>boot</sub> and R<sub>boot</sub> close; HS trace to the switch-node at the source of Q<sub>H</sub>, not through the power path.'); L.push(`<b>Negative HS spikes:</b> keep HS undershoot within the datasheet (−V<sub>S</sub> SOA); add a small R between HS and the switch node if needed [AN-978]. Spacing for ${Vw} V: ≥ ${basic.toFixed(1)} mm (functional).`); }
     if (r.Cblk) L.push('<b>DESAT:</b> blanking C at the DESAT pin referenced to the driver ground; HV diodes at the drain side; keep the DESAT trace away from the gate trace.');
     if (S.tech === 'gan') L.push('<b>GaN:</b> driver within 3–5 mm, 0402 R<sub>G</sub>, gate/return on L1/L2 with ≤ 0.1 mm dielectric; no vias in the gate loop if possible.');
-    L.push('<b>Probing:</b> place a test point pair for v<sub>GS</sub> (spring-tip/MMCX) at the device for the DPT.');
+    L.push('<b>Probing:</b> place a test point pair for v<sub>GS</sub> (spring-tip/MMCX) at the device for measurements.');
     $('pcbList').innerHTML = `<ol class="chk2">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
     $('pcbStack').innerHTML = `<table><tr><th>Layer</th><th>Use (4-layer)</th></tr><tr><td>L1</td><td>devices, gate traces, driver outputs</td></tr><tr><td>L2</td><td>${S.sw.kelvin ? 'Kelvin-source' : 'source-referenced'} plane under the gate traces (flux cancellation, shield)</td></tr><tr><td>L3</td><td>power return (DC−) under the commutation loop</td></tr><tr><td>L4</td><td>DC+ / control-side ground (separated from L1–L3 output-side copper by the barrier)</td></tr></table>`;
     $('pcbSvg').innerHTML = `<svg class="sch" viewBox="0 0 520 250"><rect x="5" y="5" width="510" height="240" rx="12" fill="#2f6b3a" opacity=".15"/>

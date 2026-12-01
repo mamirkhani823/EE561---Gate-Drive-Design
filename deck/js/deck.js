@@ -45,7 +45,7 @@
     cur = i; stepN = n;
     const s = slides[cur];
     s.classList.add('active');
-    if (changed) { slideT0 = Date.now(); const h = hooks[s.id]; if (h && h.enter) try { h.enter(s); } catch (e) { console.error(e); } }
+    if (changed) { slideT0 = Date.now(); const h = hooks[s.id]; if (h && h.enter) try { h.enter(s); } catch (e) { console.error(e); } if (window.TeX) { TeX.typeset(s); TeX.italicSymbols(s); } }
     applySteps(s, stepN);
     prog.style.width = (100 * (cur + 1) / total) + '%';
     location.hash = '#' + (cur + 1);

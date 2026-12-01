@@ -45,7 +45,16 @@
     K.plot(el, { x: { min: 0, max: 48, label: 'external gate resistance R_G (Ω)' }, y: { min: 0, max: Math.max(...whyCache.map(d => d.E)) * 1.15, label: 'E_on + E_off (µJ)', color: '--c2' },
       y2: { min: 0, max: Math.max(...whyCache.map(d => d.dv)) * 1.2, label: 'max dv/dt (V/ns)', color: '--c1' },
       series: [{ x, y: whyCache.map(d => d.E), color: '--c2', label: 'switching energy', width: 3 }, { x, y: whyCache.map(d => d.dv), color: '--c1', axis: 'y2', label: 'dv/dt', width: 3 }],
+      spans: [{ x0: 0, x1: 5, color: '--c1', opacity: 0.08, label: 'fast, noisy' }, { x0: 28, x1: 48, color: '--c2', opacity: 0.07, label: 'quiet, hot' }],
       points: whyCache.map(d => ({ x: d.R, y: d.E, color: '--c2', r: 5 })).concat(whyCache.map(d => ({ x: d.R, y: d.dv, axis: 'y2', color: '--c1', r: 5 }))) });
+  } });
+
+  /* ---------- full picture: reveal loops ---------- */
+  Deck.hook('s-full', { step(n, el) {
+    el.querySelectorAll('.fcStep').forEach(g => { g.style.transition = 'opacity .35s'; g.style.opacity = (+g.dataset.k === n || (n === 4 && +g.dataset.k === 4)) ? 1 : 0; });
+    const o = (id, v) => { const e = $(id); if (e) e.style.opacity = v ? 1 : 0; };
+    o('fcGate', n === 1 || n === 3); o('fcPow', n === 2 || n === 3);
+    el.querySelectorAll('.fcRet').forEach(g => { g.style.transition = 'opacity .35s'; g.style.opacity = n === 4 ? 0.25 : 1; });
   } });
 
   /* ---------- capacitances ---------- */
@@ -216,37 +225,136 @@
   } });
 
   /* ---------- design flowchart ---------- */
+  const PH = { spec: ['Specify', '--c1'], pick: ['Choose', '--c5'], prot: ['Supply & protect', '--c4'], ver: ['Verify', '--c3'] };
   const FLOW = [
-    ['Converter spec', 'Topology, V_bus, I_peak, f_sw, ambient, standard', 'Sets voltage class, isolation need, dv/dt range, number of channels and duty-cycle limits.'],
-    ['Device data', 'Q_G, Q_GD, C_iss, R_G,I, V_TH(T), V_GS window', 'Read Q_G at YOUR gate swing; V_TH at max T_j; recommended on/off levels; Kelvin pin?'],
-    ['Gate voltages', 'V_on / V_off, UVLO', 'Si 10–12/0 V, IGBT +15/−8 V, SiC +15…20/−3…−5 V, GaN +6/0…−3 V.'],
-    ['Driver type', 'low-side · bootstrap · isolated', 'Isolation if V_bus > ~600 V, dv/dt > 20 V/ns, WBG, or safety; CMTI ≥ 2× dv/dt.'],
-    ['R_G on / off', 'dv/dt target · damping · stress', 'R_tot = (V_on − V_pl)·t_pl/Q_GD; ζ ≥ 0.5–1; check V_DS overshoot and crosstalk.'],
-    ['Driver IC', 'I_pk, V_DD−V_EE, delay, features, €', 'Peak source/sink ≥ ΔV/R_tot; delay mismatch < dead-time margin; clamp/DESAT if needed.'],
-    ['Bias supply', 'P = Q_G ΔV f + I_Q ΔV, C_iso', '2× margin; bootstrap C_boot or isolated DC/DC with C_iso < 10 pF.'],
-    ['Protection', 'UVLO, DESAT/OCP, clamp, soft-off', 'Detection time < short-circuit withstand (IGBT 10 µs, SiC 2–3 µs); fault reporting.'],
-    ['Layout + DPT', 'loops, Kelvin, creepage; measure', 'Double-pulse test at full V and I; compare with model; iterate R_G (loop back).']];
+    ['Converter spec', ['topology · V_bus · I_pk', 'f_sw · T_amb · standard'], 'Sets the voltage class, isolation need, dv/dt range, number of channels and duty-cycle limits.', 'spec'],
+    ['Device data', ['Q_G · Q_GD · C_iss · R_G,I', 'V_TH (hot) · V_GS window'], 'Read Q_G at YOUR gate swing; V_TH at maximum T_j; recommended on/off levels; is there a Kelvin pin?', 'spec'],
+    ['Gate voltages', ['V_on / V_off', 'UVLO level'], 'Si 10–12/0 V, IGBT +15/−8 V, SiC +15…20/−3…−5 V, GaN +6/0…−3 V. UVLO above the level where R_DS(on) is still acceptable.', 'spec'],
+    ['Driver type', ['low-side · bootstrap HVIC', 'isolated (± bootstrap)'], 'Isolation if V_bus > ~600 V, dv/dt > 20–50 V/ns, SiC/GaN, negative rail or safety; CMTI ≥ 2× dv/dt. A bootstrap can still feed an isolated driver.', 'pick'],
+    ['R_G on / off', ['dv/dt target · damping', 'crosstalk margin'], 'R_tot = (V_on − V_pl)·t_pl/Q_GD; ζ ≥ 0.5–1 with L_G; check V_DS overshoot and the OFF-switch v_GS pulse.', 'pick'],
+    ['Driver IC', ['I_pk · ΔV · CMTI · delay', 'clamp / DESAT · price'], 'Peak source/sink ≥ ΔV/R_tot; V_DD−V_EE ≥ ΔV; delay mismatch < dead-time margin; Miller clamp / DESAT if needed.', 'pick'],
+    ['Bias supply', ['P = Q_G·ΔV·f + I_Q·ΔV', 'C_boot or isolated DC/DC'], '2× margin; bootstrap C_boot from the charge budget, or isolated DC/DC with C_iso < 10 pF.', 'prot'],
+    ['Protection', ['UVLO · clamp · DESAT/OCP', 'soft-off · fault report'], 'Detection time < short-circuit withstand (IGBT 10 µs, SiC 2–3 µs); gate held low when unpowered; fault reported to the controller.', 'prot'],
+    ['Layout + verify', ['loops · Kelvin · creepage', 'LTspice with layout L'], 'Gate loop < 15–20 nH, Kelvin source, creepage; re-simulate with the extracted layout inductances; check overshoot, crosstalk and temperature; iterate R_G (dashed loop back).', 'ver']];
+  const FPOS = [[20, 30], [345, 30], [670, 30], [670, 268], [345, 268], [20, 268], [20, 506], [345, 506], [670, 506]];
   Deck.hook('s-flow', {
     enter() {
-      const svg = $('flowSvg'); svg.querySelectorAll('g.fn,path.fa').forEach(e => e.remove());
-      const pos = FLOW.map((_, i) => ({ x: i < 5 ? 30 : 490, y: 20 + (i < 5 ? i : 9 - i) * 132 }));
-      // arrows
-      const ar = (d, cls = 'arrow') => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('class', cls + ' fa'); p.setAttribute('stroke', 'var(--muted)'); p.setAttribute('stroke-width', '2'); p.setAttribute('fill', 'none'); p.setAttribute('marker-end', 'url(#arr)'); svg.appendChild(p); return p; };
-      for (let i = 0; i < 8; i++) { const a = pos[i], b = pos[i + 1]; if (i < 4) ar(`M${a.x + 190} ${a.y + 92} L${b.x + 190} ${b.y}`); else if (i === 4) ar(`M${a.x + 380} ${a.y + 46} L${b.x} ${b.y + 46}`); else ar(`M${a.x + 190} ${a.y} L${b.x + 190} ${b.y + 92}`); }
-      const back = ar(`M${pos[8].x} ${pos[8].y + 70} C 440 ${pos[8].y + 120}, 440 ${pos[4].y - 40}, ${pos[4].x + 380} ${pos[4].y + 20}`); back.setAttribute('stroke-dasharray', '6 5'); back.classList.add('step'); back.dataset.s = 9;
+      const svg = $('flowSvg'); const NW = 270, NH = 164;
+      let h = `<defs><marker id="fcArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>`;
+      const arrow = (d, k, extra = '') => `<path class="fc-arrow step" data-s="${k}" d="${d}" marker-end="url(#fcArr)" ${extra}/>`;
+      const c = i => ({ x: FPOS[i][0], y: FPOS[i][1] });
+      h += arrow(`M${c(0).x + NW + 4} ${c(0).y + 82} H${c(1).x - 6}`, 2) + arrow(`M${c(1).x + NW + 4} ${c(1).y + 82} H${c(2).x - 6}`, 3);
+      h += arrow(`M${c(2).x + 135} ${c(2).y + NH + 4} V${c(3).y - 6}`, 4) + arrow(`M${c(3).x - 4} ${c(3).y + 82} H${c(4).x + NW + 6}`, 5) + arrow(`M${c(4).x - 4} ${c(4).y + 82} H${c(5).x + NW + 6}`, 6);
+      h += arrow(`M${c(5).x + 135} ${c(5).y + NH + 4} V${c(6).y - 6}`, 7) + arrow(`M${c(6).x + NW + 4} ${c(6).y + 82} H${c(7).x - 6}`, 8) + arrow(`M${c(7).x + NW + 4} ${c(7).y + 82} H${c(8).x - 6}`, 9);
+      h += arrow(`M${c(8).x + 60} ${c(8).y - 4} C ${c(8).x + 40} ${c(8).y - 60}, ${c(4).x + 230} ${c(4).y + NH + 50}, ${c(4).x + 200} ${c(4).y + NH + 6}`, 9, 'stroke-dasharray="7 6" style="stroke:var(--c3)"');
+      h += `<text class="step" data-s="9" x="${c(8).x + 2}" y="${c(8).y - 34}" style="font-size:15px;font-weight:700;fill:var(--c3)">iterate ${K.sub('R_G')}</text>`;
       FLOW.forEach((f, i) => {
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'fn step'); g.dataset.s = i + 1;
-        g.innerHTML = `<rect class="node" x="${pos[i].x}" y="${pos[i].y}" width="380" height="92" rx="14"/><text x="${pos[i].x + 18}" y="${pos[i].y + 36}" style="font-weight:700;font-size:21px">${i + 1}. ${K.sub(f[0])}</text><text x="${pos[i].x + 18}" y="${pos[i].y + 66}" style="font-size:15px;fill:var(--muted)">${K.sub(f[1])}</text>`;
-        svg.appendChild(g);
+        const { x, y } = c(i), col = PH[f[3]][1];
+        h += `<g class="fc-node step" data-s="${i + 1}"><rect class="box" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="16"/>`;
+        h += `<rect x="${x}" y="${y}" width="8" height="${NH}" rx="4" fill="var(${col})"/>`;
+        h += `<circle cx="${x + 38}" cy="${y + 38}" r="20" fill="var(${col})"/><text x="${x + 38}" y="${y + 45}" text-anchor="middle" style="font-family:var(--mono);font-size:19px;font-weight:700;fill:#fff">${i + 1}</text>`;
+        h += `<text x="${x + 68}" y="${y + 46}" style="font-family:var(--head);font-weight:700;font-size:23px;fill:var(--ink)">${K.sub(f[0])}</text>`;
+        h += f[1].map((l, k) => `<text x="${x + 24}" y="${y + 92 + k * 24}" style="font-size:16px;fill:var(--muted)">${K.sub(l)}</text>`).join('');
+        h += `<text x="${x + 24}" y="${y + NH - 14}" style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;fill:var(${col});font-weight:700">${PH[f[3]][0].toUpperCase()}</text></g>`;
       });
+      svg.innerHTML = h;
     },
     step(n, s) {
-      s.querySelectorAll('#flowSvg g.fn').forEach(g => { const k = +g.dataset.s; g.classList.toggle('shown', k <= n); const r = g.querySelector('rect'); r.style.strokeWidth = k === n ? 5 : 2; r.style.stroke = k === n ? 'var(--accent)' : ''; });
-      s.querySelectorAll('#flowSvg .step:not(g)').forEach(e => e.classList.toggle('shown', +e.dataset.s <= n));
+      s.querySelectorAll('#flowSvg .fc-node').forEach(g => { const k = +g.dataset.s; g.classList.toggle('cur', k === n); g.classList.toggle('done', k < n); });
       const f = FLOW[n - 1];
-      $('flowInfo').innerHTML = f ? `<div class="kicker">Step ${n} of 9</div><h3 style="font-size:32px;margin-top:6px">${K.hsub(f[0])}</h3><p class="lead">${K.hsub(f[1])}</p><p>${K.hsub(f[2])}</p>` : '<p class="lead">Click through: each block lights up with what to compute and what to read from the datasheet.</p>';
+      $('flowInfo').innerHTML = f ? `<div class="kicker" style="color:var(${PH[f[3]][1]})">Step ${n} of 9 · ${PH[f[3]][0]}</div><h3 style="font-size:34px;margin-top:6px">${K.hsub(f[0])}</h3><p class="lead">${K.hsub(f[1].join(' · '))}</p><p>${K.hsub(f[2])}</p>` : '<p class="lead">Nine steps in four phases: <b style="color:var(--c1)">specify</b>, <b style="color:var(--c5)">choose</b>, <b style="color:var(--c4)">supply &amp; protect</b>, <b style="color:var(--c3)">verify</b>. Click through: each block lights up with what to compute and what to read from the datasheet.</p>';
     }
   });
+
+  /* ---------- worked example (evolving schematic) ---------- */
+  const WX = [
+    ['Converter spec', `<p>Half-bridge leg (inverter phase or synchronous buck): <b>V<sub>bus</sub> = 400 V</b>, I<sub>pk</sub> = 15 A, <b>f<sub>sw</sub> = 100 kHz</b>, T<sub>amb</sub> = 50 °C.</p><p>EMI budget → target <b>dv/dt ≈ 50 V/ns</b>. Two channels, one of them floating on the switch node.</p>`],
+    ['Device data', `<p>650 V / 60 mΩ SiC MOSFET in <b>TO-247-4</b> (C3M0060065K class [29]):</p><ul class="small"><li>Q<sub>G</sub> ≈ 46 nC, Q<sub>GD</sub> ≈ 12 nC, C<sub>rss</sub> ≈ 9 pF</li><li>R<sub>G,I</sub> ≈ 3–5 Ω → use <b>5 Ω</b> (pessimistic)</li><li>V<sub>TH</sub> 2.5 V, <b>1.8 V at 150 °C</b>; V<sub>pl</sub> ≈ 7 V at 15 A</li><li>V<sub>GS</sub> window −8…+19 V; Kelvin pin ✓</li></ul>`],
+    ['Gate voltages', `<p><b>+18 V / −3.9 V</b> (ΔV ≈ 22 V): inside the window with margin.</p><p>One 22 V rail per channel, split by a <b>3.9 V Zener</b> + R<sub>Z</sub>: the Kelvin source sits at the mid-point, the driver’s V<sub>SS</sub> pin at −3.9 V [7].</p><p>UVLO must be <b>≥ 12 V</b>: SiC R<sub>DS(on)</sub> is still high at low V<sub>GS</sub>.</p>`],
+    ['Driver type', `<table class="small"><tr><th>Option</th><th></th></tr><tr><td>Bootstrap HVIC (IR2110 class)</td><td><span class="hl">✗</span> CMTI ≈ 50 V/ns = our dv/dt, no −V<sub>off</sub>, junction isolation</td></tr><tr><td><b>Isolated dual driver, high side bootstrap-supplied</b></td><td><span class="ok">✓ chosen</span>: 125 V/ns, one aux supply; D<sub>max</sub> 95 % fine at 100 kHz</td></tr><tr><td>2 single isolated drivers + 2 isolated DC/DC</td><td>✓ most robust: 800 V, 3-phase, 100 % duty</td></tr></table><p class="small" style="margin-top:6px">So yes, there <b>is</b> a bootstrap: <span style="color:var(--c2);font-weight:700">D<sub>boot</sub> + R<sub>boot</sub></span> charge the high-side split capacitors from the low-side 22 V whenever Q<sub>L</sub> is on.</p>`],
+    ['R_G on / off', `<div class="small"><p>t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = <b>1.5 A</b></p><p>R<sub>tot,on</sub> = (18 − 7)/1.5 = 7.3 Ω → R<sub>on</sub> = 7.3 − 5 − 1.5 (R<sub>OH</sub>) ≈ 0.8 → <b>2.2 Ω</b> (≈ 42 V/ns)</p><p>One OUT per channel → <b>R<sub>off</sub> = 1 Ω + Schottky</b>: R<sub>tot,off</sub> = 6.6 Ω, I<sub>off</sub> = (7+3.9)/6.6 = 1.65 A</p><p>Damping: C<sub>eff</sub> = Q<sub>G</sub>/ΔV ≈ 2.1 nF, L<sub>G</sub> 15 nH → 2<span class="sq">√</span><span class="ov">L/C</span> = 5.3 Ω → ζ<sub>on</sub> 1.6, ζ<sub>off</sub> 1.2 ✓</p><p>Crosstalk: 6.6 Ω × 9 pF × 50 V/ns ≈ <b>3.0 V</b> vs margin 1.8 + 3.9 = 5.7 V ✓ (with 0 V off: 1.8 V ✗ → the negative rail is needed)</p></div>`],
+    ['Driver IC', `<div class="small"><p>Need: I<sub>pk</sub> ≥ 22/8.7 = <b>2.5 A</b> source, 22/6.6 = <b>3.3 A</b> sink · ΔV ≥ 22 V · UVLO ≥ 12 V · CMTI ≥ 100 V/ns · dual · reinforced.</p><table><tr><td>UCC21530</td><td><span class="ok">✓</span> 4/6 A, UVLO 12 V, 125 V/ns, € 2.9</td></tr><tr><td>UCC21520</td><td><span class="hl">✗</span> UVLO 8 V (Si version)</td></tr><tr><td>2 × UCC5350MC</td><td>✓ with clamp, but 2 supplies</td></tr></table><p style="margin-top:6px">Dead time: R<sub>DT</sub> = 10 kΩ → ≈ 100 ns (data-sheet formula) &gt; mismatch 6 ns + gate fall ≈ 15 ns.</p></div>`],
+    ['Bias supply', `<div class="small"><p>P<sub>G</sub> = 46 nC × 22 V × 100 kHz = <b>0.10 W</b>/switch; + I<sub>Q</sub>ΔV ≈ 2.5 mA × 22 V = 0.055 W → <b>0.31 W</b> for both → aux supply <b>≥ 1 W</b>, C<sub>iso</sub> &lt; 10 pF.</p><p>Bootstrap charge per cycle: Q<sub>G</sub> + I<sub>Q</sub>·D/f = 46 + 23 = 69 nC on C+ ∥ C− in series (0.5 µF) → ripple ≈ <b>0.14 V</b> ✓</p><p>D<sub>boot</sub>: 650 V SiC Schottky (no Q<sub>rr</sub>), R<sub>boot</sub> 2.2 Ω limits the first charge. 100 nF + 1 µF at every V<sub>DD</sub>/V<sub>SS</sub> pin, 0.1 + 1 µF on V<sub>CCI</sub>.</p></div>`],
+    ['Protection', `<ul class="small"><li><b>UVLO</b> 12 V on both channels (inside U1) ✓</li><li><b>R<sub>GS</sub> 10 kΩ</b> at each gate–Kelvin pair: gate held off when unpowered</li><li><b>Dead time / interlock</b> via DT ✓</li><li><b>Over-current:</b> U1 has no DESAT → shunt + comparator pulls <b>EN</b> low (≈ 1 µs &lt; SiC t<sub>sc</sub> 2–3 µs)</li><li><b>Miller clamp</b> not needed: crosstalk margin ≈ 1.9× with −3.9 V. If it were not, swap to UCC5350MC (clamp) per channel.</li></ul>`],
+    ['Layout + verify', `<ul class="small"><li>Driver ≤ 15 mm from the TO-247-4 pins, gate and Kelvin return stacked on adjacent layers → <b>L<sub>G</sub> ≈ 15 nH</b> (the value used in step 5)</li><li>Ceramic capacitors across the leg → power loop ≈ 10–15 nH</li><li>Creepage at 400 V: 4 mm basic → SOIC-14 WB (≥ 8 mm) ✓; no copper under the barrier</li><li>Verify: <code>05_sic_negative_bias.cir</code> with the layout inductances; driver dissipation ≈ 0.1 W → negligible ΔT</li></ul>`]];
+  Deck.hook('s-example', {
+    enter() { $('wxChips').innerHTML = FLOW.map((f, i) => `<span class="wx-chip" data-i="${i + 1}">${i + 1} ${K.hsub(f[0].replace(/ \/ off$/, ''))}</span>`).join(''); },
+    step(n, s) {
+      s.querySelectorAll('.wxpart').forEach(g => { const k = +g.dataset.k; g.classList.toggle('on', k <= Math.max(n, 1)); g.classList.toggle('new', k === n); });
+      s.querySelectorAll('.wx-chip').forEach(c => { const i = +c.dataset.i; c.classList.toggle('cur', i === n); c.classList.toggle('done', i < n); });
+      const w = WX[n - 1];
+      $('wxInfo').innerHTML = w ? `<div class="kicker">Flow step ${n} · ${PH[FLOW[n - 1][3]][0]}</div><h3 style="font-size:28px;margin:4px 0 8px">${K.hsub(w[0])}</h3>${w[1]}` : `<div class="kicker">Worked example</div><h3 style="font-size:28px;margin:4px 0 8px">The same nine steps as the flow chart</h3><p>Each click is one step of the flow. The schematic on the left grows as each part is calculated; new parts glow.</p><p class="small">Specification: 400 V SiC half-bridge, 100 kHz, 15 A, 50 V/ns.</p>`;
+    }
+  });
+
+  /* ---------- UVLO / interlock / dead time ---------- */
+  Deck.hook('s-uvlo', { enter() {
+    const spec = [{ id: 'dt', label: 'dead time', min: 0, max: 120, step: 2, val: 60, unit: 'ns' }, { id: 'mm', label: 'delay mismatch', min: 0, max: 60, step: 1, val: 10, unit: 'ns' }, { id: 'tf', label: 'gate fall/rise time', min: 5, max: 80, step: 1, val: 25, unit: 'ns' }];
+    let c;
+    const run = () => {
+      const v = c.vals; const [a, b, d] = stack($('uvPlot'), 3, 4);
+      // UVLO panel
+      const t = [], vdd = [], out = []; let en = false;
+      for (let x = 0; x <= 10; x += 0.01) { const V = x < 4 ? 18 * x / 4 : x < 6 ? 18 : Math.max(0, 18 * (10 - x) / 4); if (!en && V > 12) en = true; if (en && V < 11) en = false; t.push(x); vdd.push(V); out.push(en && (Math.floor(x * 4) % 2 === 0) ? V : 0); }
+      K.plot(a, { x: { min: 0, max: 10, label: 'time (ms) — V_DD ramps up and down' }, y: { min: -1, max: 20, label: 'V (V)' }, margin: { b: 40 },
+        series: [{ x: t, y: out, color: '--c3', width: 2, label: 'driver output (PWM)' }, { x: t, y: vdd, color: '--ink', width: 2.6, label: 'V_DD' }],
+        hlines: [{ y: 12, label: 'V_UVLO+ 12 V', color: '--bad' }, { y: 11, label: 'V_UVLO− 11 V', color: '--c4', left: true }] });
+      // timing
+      const tp = 40, tH = tp + v.mm, tL = tp, T0 = 50, Von = 18, Voff = -4, Vth = 2.5;
+      const tt = [], inH = [], inL = [], gH = [], gL = []; let ov = 0, offH = NaN, onL = NaN;
+      for (let x = 0; x <= 300; x += 0.5) {
+        tt.push(x); inH.push(x < T0 ? 1 : 0); inL.push(x >= T0 + v.dt ? 1 : 0);
+        const fh = Math.min(1, Math.max(0, (x - T0 - tH) / v.tf)); const vh = Von - (Von - Voff) * fh;
+        const rl = Math.min(1, Math.max(0, (x - T0 - v.dt - tL) / v.tf)); const vl = Voff + (Von - Voff) * rl;
+        gH.push(vh); gL.push(vl); if (vh > Vth && vl > Vth) ov += 0.5; if (isNaN(offH) && vh < Vth) offH = x; if (isNaN(onL) && vl > Vth) onL = x;
+      }
+      K.plot(b, { x: { min: 0, max: 300 }, y: { min: -0.3, max: 2.6, ticks: [0, 1, 1.5, 2.5] }, margin: { b: 22 }, legend: false,
+        series: [{ x: tt, y: inH.map(q => q + 1.5), color: '--c1', width: 2.4 }, { x: tt, y: inL, color: '--c2', width: 2.4 }], hlines: [] });
+      b.querySelectorAll('text').forEach(e => { if (e.getAttribute('text-anchor') === 'end' && +e.getAttribute('x') < 70) e.textContent = { '0': 'IN_L 0', '1': '1', '1.5': 'IN_H 0', '2.5': '1' }[e.textContent] ?? e.textContent; });
+      const spans = ov > 0 ? [{ x0: Math.min(onL, offH), x1: Math.max(onL, offH), color: '--bad', opacity: 0.25, label: 'shoot-through' }] : [{ x0: offH, x1: onL, color: '--c4', opacity: 0.12, label: 'body diode conducts' }];
+      K.plot(d, { x: { min: 0, max: 300, label: 'time (ns) — PWM edge at 50 ns' }, y: { min: -6, max: 21, label: 'v_GS (V)' },
+        series: [{ x: tt, y: gH, color: '--c1', label: 'v_GS high side' }, { x: tt, y: gL, color: '--c2', label: 'v_GS low side' }], hlines: [{ y: Vth, label: 'V_TH', color: '--muted' }], spans });
+      readout($('uvRead'), [['effective dead time', (onL - offH).toFixed(0) + ' ns'], ['overlap above V_TH', ov.toFixed(0) + ' ns'], ['verdict', ov > 0 ? '<span class="hl">SHOOT-THROUGH</span>' : '<span class="ok">safe</span>'], ['needed ≥', (v.mm + v.tf * (Von - Vth) / (Von - Voff) + v.tf * (Vth - Voff) / (Von - Voff)).toFixed(0) + ' ns + margin']]);
+    };
+    c = K.controls($('uvCtl'), spec, run); run();
+  } });
+
+  /* ---------- active Miller clamp ---------- */
+  Deck.hook('s-clamp', { enter() {
+    const spec = [{ id: 'dv', label: 'dv/dt of the other switch', min: 20, max: 150, step: 5, val: 60, unit: 'V/ns' }, { id: 'Lc', label: 'clamp trace L', min: 1, max: 40, step: 1, val: 5, unit: 'nH' }, { id: 'Rgi', label: 'R_G,I (inside the die)', min: 0.5, max: 12, step: 0.5, val: 1.5, unit: 'Ω' }];
+    let c; const Vth = 2.5;
+    const run = () => {
+      const v = c.vals; const base = { dvdt: v.dv * 1e9, Vth, Rgi: v.Rgi, Cds0: 1e-9 };
+      const r0 = G.crosstalkSim(Object.assign({}, base, { Roff: 10, Lg: 10e-9 }));
+      const r1 = G.crosstalkSim(Object.assign({}, base, { clamp: true, Lg: v.Lc * 1e-9 }));
+      const r2 = G.crosstalkSim(Object.assign({}, base, { clamp: true, Lg: v.Lc * 1e-9, Voff: -4 }));
+      const x = r0.t.map(ns);
+      K.plot($('mcPlot'), { x: { min: 0, max: ns(r0.p_.tEnd), label: 'time (ns) — the other switch turns on' }, y: { min: -6, max: 8, label: 'v_GS of the OFF switch (V)' },
+        series: [{ x, y: r0.vgs, color: '--c2', label: 'R_G,off = 10 Ω, no clamp', width: 2.6 }, { x, y: r1.vgs, color: '--c3', label: 'active Miller clamp', width: 2.6 }, { x, y: r2.vgs, color: '--c1', label: 'clamp + V_off = −4 V', width: 2.6, dash: '6 4' }],
+        hlines: [{ y: Vth, label: 'V_TH (hot)', color: '--bad' }] });
+      const f = r => r.peak.toFixed(2) + ' V' + (r.peak > Vth ? ' ✗' : ' ✓');
+      readout($('mcRead'), [['no clamp', f(r0)], ['clamp', f(r1)], ['clamp + −4 V', f(r2)], ['shoot-through (no clamp)', r0.ishPeak.toFixed(1) + ' A']]);
+    };
+    c = K.controls($('mcCtl'), spec, run); run();
+  } });
+
+  /* ---------- soft turn-off / active clamping ---------- */
+  const soCache = {};
+  Deck.hook('s-softoff', { enter(s) {
+    const btns = s.querySelectorAll('#soBtns .btn');
+    const run = IL => {
+      btns.forEach(b => b.classList.toggle('on', +b.dataset.i === IL));
+      if (!soCache[IL]) {
+        const base = { Vbus: 450, Ld: 80e-9, Rloop: 2.5, tOn: 5e-9, tOff: 250e-9, tEnd: 520e-9, dt: 10e-12, IL };
+        soCache[IL] = [[G.switchSim(Object.assign({}, base, { RgOff: 1 })), '--c2', 'normal turn-off (1 Ω)'], [G.switchSim(Object.assign({}, base, { RgOff: 22 })), '--c1', 'soft turn-off (22 Ω)'], [G.switchSim(Object.assign({}, base, { RgOff: 1, Vtvs: 560, Rtvs: 2 })), '--c3', 'active clamp, TVS 560 V']];
+      }
+      const R = soCache[IL]; const [a, b] = stack($('soPlot'), 2);
+      K.plot(a, { x: { min: 240, max: 420 }, y: { min: 0, max: 760, label: 'v_DS (V)' }, margin: { b: 26 }, series: R.map(([r, c, l]) => ({ x: r.t.map(ns), y: r.vds, color: c, label: l })), hlines: [{ y: 650, label: 'V_DSS = 650 V', color: '--bad' }, { y: 450, label: 'V_bus', color: '--muted', left: true }] });
+      K.plot(b, { x: { min: 240, max: 420, label: 'time (ns) — turn-off of the fault current' }, y: { min: -5, max: IL * 1.3, label: 'i_D (A)' }, series: R.map(([r, c, l]) => ({ x: r.t.map(ns), y: r.id, color: c, label: l })), legend: false });
+      readout($('soRead'), R.map(([r, c, l]) => [l.split(' (')[0].replace(', TVS 560 V', ''), r.vdsPeak.toFixed(0) + ' V' + (r.vdsPeak > 650 ? ' ✗' : ' ✓')]).concat(R.map(([r, c, l]) => ['E_off', (r.Eoff * 1e6).toFixed(0) + ' µJ'])));
+    };
+    btns.forEach(b => b.onclick = () => run(+b.dataset.i)); run(50);
+  } });
 
   /* ---------- DESAT ---------- */
   Deck.hook('s-desat', { enter(s) {
@@ -327,7 +435,7 @@
       cause: '<b>Cause:</b> bootstrap droop: (I_QBS + I_lk)/C_boot discharges C_boot during long on-times until the high-side UVLO turns the gate off.', fixt: '<b>Fix:</b> size C_boot for the longest on-time (here 1 µF), force a refresh pulse at low speed, or use an isolated bias supply.' }];
   Deck.hook('s-clinic', { enter() {
     const list = $('clinicList'); let cur = 0, fixed = false;
-    list.innerHTML = CASES.map((c, i) => `<div class="card tight case" data-i="${i}"><span class="badge">${i + 1}</span><span class="small">${c.t}</span></div>`).join('');
+    list.innerHTML = CASES.map((c, i) => `<div class="case" data-i="${i}"><span class="badge">${i + 1}</span><span>${c.t}</span></div>`).join('');
     const scopeCol = { vgs: '#ffd24a', vds: '#4ad7ff', id: '#ff6b9b' };
     const draw = () => {
       const c = CASES[cur]; const P = $('clinicPlot');
@@ -335,6 +443,7 @@
       $('clinicTitle').textContent = `Case ${cur + 1}: ${c.t}`; $('clinicSymptom').innerHTML = K.hsub(c.sym);
       $('clinicCause').innerHTML = K.hsub(c.cause); $('clinicFixText').innerHTML = K.hsub(c.fixt);
       $('clinicFix').classList.toggle('on', fixed);
+      $('clinicFig').innerHTML = window.ClinicFig ? window.ClinicFig(cur) : '';
       const prm = fixed ? c.fix : c.bad;
       const sty = { '--ink': '#cfe8cf' };
       if (c.kind === 'sw') {
@@ -453,10 +562,4 @@
     const c = K.controls($('thCtl'), spec, v => { clearTimeout(pend); pend = setTimeout(() => run(v), 80); }); run(c.vals);
   } });
 
-  /* ---------- lab image slot ---------- */
-  Deck.hook('s-simexp', { enter() {
-    const slot = $('labSlot'); const img = new Image();
-    img.onload = () => { slot.innerHTML = ''; img.style.width = '100%'; img.style.borderRadius = '8px'; slot.appendChild(img); };
-    img.src = '../lab-demo/dpt_capture.png';
-  } });
 })();

@@ -45,7 +45,7 @@
     const out = { t: [], vgs: [], vgsExt: [], vds: [], id: [], ig: [], vdrv: [], p: [], Eon: 0, Eoff: 0, p_: p };
     const n = Math.round(p.tEnd / p.dt);
     let lastD = [0,0,0,0,0];
-    function drv(t) { return (t >= p.tOn && t < p.tOff) ? p.Von : p.Voff; }
+    function drv(t) { if (p.drvFn) { const v = p.drvFn(t, p); if (v != null) return v; } return (t >= p.tOn && t < p.tOff) ? p.Von : p.Voff; }
     function rg(t, x) {
       const on = (t >= p.tOn && t < p.tOff);
       if (p.rgFn) { const r = p.rgFn(t, x, p, on); if (r != null) return r + (on ? p.RdrvOn : p.RdrvOff) + p.Rgi; }
@@ -60,7 +60,9 @@
       //   iD - ic  = -Cgd dvgs + (Cds+Cgd) dvds
       const a11 = p.Cgs + cgd, a12 = -cgd, a21 = -cgd, a22 = cds + cgd;
       const det = a11 * a22 - a12 * a21;
-      const b1 = ig, b2 = iD - ic;
+      // active clamping (TVS chain drain→gate): current injected into the gate node above V_tvs
+      const itvs = p.Vtvs ? Math.max(0, (vds - p.Vtvs) / (p.Rtvs || 2)) : 0;
+      const b1 = ig + itvs, b2 = iD - ic - itvs;
       const dvgs = (b1 * a22 - a12 * b2) / det;
       const dvds = (a11 * b2 - a21 * b1) / det;
       // loops -> dig, diD

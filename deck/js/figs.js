@@ -39,33 +39,6 @@
     put('figTon', S.svg(470, 300, h, { mh: '225px' }));
   })();
 
-  /* ---- 3. Discrete drivers ---- */
-  (function () {
-    // a) NPN/PNP emitter-follower totem pole
-    const n = S.bjt(150, 92, false, 'NPN'), p = S.bjt(150, 208, true, 'PNP');
-    let h = W([[n.top[0], n.top[1]], [n.top[0], 22]]) + L(n.top[0] + 8, 26, 'V_CC', { a: 'start', fs: 14 });
-    h += W([[n.bot[0], n.bot[1]], [n.bot[0], 150], [p.top[0], p.top[1]]]) + W([[p.bot[0], p.bot[1]], [p.bot[0], 258]]) + S.gnd(p.bot[0], 258);
-    h += W([[n.b[0], n.b[1]], [92, 92], [92, 208], [p.b[0], p.b[1]]]) + W([[40, 150], [92, 150]]) + W([[n.bot[0], 150], [250, 150]]);
-    h += S.dot(92, 150) + S.dot(n.bot[0], 150) + n.svg + p.svg + term(40, 150) + L(36, 140, 'in', { a: 'start', fs: 14 }) + L(250, 140, '→ R_G', { a: 'end', fs: 14 });
-    put('figTotem', S.svg(280, 285, h, { mh: '340px' }));
-    // b) CMOS push-pull: PMOS (source up) + NMOS
-    const pm = S.nmos(150, 205, { k: 1.1, p: true }), nm = S.nmos(150, 205, { k: 1.1 });
-    let c = `<g transform="translate(0 ${2 * 85}) scale(1 -1)">${S.nmos(150, 85, { k: 1.1, p: true }).svg}</g>`;
-    c += nm.svg + W([[150, 85 - 40], [150, 22]]) + L(158, 26, 'V_DD', { a: 'start', fs: 14 }) + W([[150, 85 + 40], [150, 165]]) + W([[150, 245], [150, 258]]) + S.gnd(150, 258);
-    c += W([[115, 85], [90, 85], [90, 205], [115, 205]]) + W([[40, 145], [90, 145]]) + W([[150, 145], [250, 145]]) + S.dot(90, 145) + S.dot(150, 145);
-    c += L(175, 92, 'P', { a: 'start', fs: 14 }) + L(175, 212, 'N', { a: 'start', fs: 14 }) + term(40, 145) + L(36, 135, 'in', { a: 'start', fs: 14 }) + L(250, 135, '→ R_G', { a: 'end', fs: 14 });
-    put('figCmos', S.svg(280, 285, c, { mh: '340px' }));
-    // c) pulse transformer with coupling capacitor, gate resistor and MOSFET
-    const q = S.nmos(250, 140, { k: 1 });
-    let t = S.box(10, 90, 50, 40, 'drv', { fs: 13 }) + W([[60, 110], [72, 110]]) + S.cap(72, 110, 102, 110, 'C_c', '', 1) + W([[102, 110], [112, 110], [112, 116]]);
-    t += S.ind(112, 116, 112, 176) + W([[112, 176], [112, 190], [35, 190], [35, 130]]);
-    t += `<path d="M126 108 V188 M132 108 V188" stroke="var(--ink)" stroke-width="2"/>`;
-    t += `<g transform="translate(292 0) scale(-1 1)">${S.ind(146, 116, 146, 176)}</g>` + W([[146, 116], [146, 104], [160, 104]]) + W([[146, 176], [146, 190], [250, 190], [250, q.s[1]]]);
-    t += S.res(160, 104, 200, 104) + L(180, 92, 'R_G', { fs: 13 }) + W([[200, 104], [208, 104], [208, 140], [q.g[0], 140]]) + W([[250, q.d[1]], [250, 80]]);
-    t += `<circle cx="118" cy="122" r="2.5" fill="var(--ink)"/><circle cx="140" cy="122" r="2.5" fill="var(--ink)"/>` + q.svg;
-    put('figPulse', S.svg(290, 215, t, { mh: '300px' }));
-  })();
-
   /* ---- 4. Bootstrap half-bridge ---- */
   (function () {
     const HB = 105, HO = 156, HS = 195, LO = 290, X = 520, BOT = 385, TOP = 40, CB = 450;
