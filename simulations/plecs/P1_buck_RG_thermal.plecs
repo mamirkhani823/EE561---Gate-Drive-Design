@@ -1,0 +1,1763 @@
+Plecs {
+  Name          "P1_buck_RG_thermal"
+  Version       "5.0"
+  CircuitModel  "ContStateSpace"
+  StartTime     "0.0"
+  TimeSpan      "3"
+  Timeout       ""
+  Solver        "auto"
+  MaxStep       "1e-4"
+  InitStep      "-1"
+  FixedStep     "1e-3"
+  Refine        "1"
+  ZCStepSize    "1e-9"
+  RelTol        "1e-3"
+  AbsTol        "-1"
+  TurnOnThreshold "0"
+  NonIdealSwitchResistance "1"
+  SyncFixedStepTasks "2"
+  UseSingleCommonBaseRate "2"
+  LossVariableLimitExceededMsg "3"
+  NegativeSwitchLossMsg "3"
+  DivisionByZeroMsg "3"
+  DatatypeOverflowMsg "3"
+  DatatypeInheritanceConflictMsg "2"
+  ContSampleTimeConflictMsg "2"
+  StiffnessDetectionMsg "2"
+  MaxConsecutiveZCs "1000"
+  AlgebraicLoopWithStateMachineMsg "3"
+  AssertionAction "1"
+  FixedPointDatatypeOverride "1"
+  InitializationCommands "% P1 - Gate resistance -> switching loss -> junction temperature
+% EE561 Gate Drive Design (METU). Synchronous buck with Wolfspeed C3M0045065K (650 V, 45 mOhm SiC MOSFET).
+% Thermal description: P1_buck_RG_thermal_plecs/C3M0045065K.xml (Wolfspeed PLECS model, shipped with PLECS 5 demos).
+% Its variables Rgon/Rgoff scale Eon/Eoff linearly with the external gate resistance (valid 2.5 ... 20 Ohm).
+Rg   = 2.5;          % external gate resistance, Ohm  (sweep: 2.5, 5, 10, 20)
+Vdc  = 400;          % DC link, V
+D    = 0.5;          % duty cycle (open loop)
+fsw  = 100e3;        % switching frequency, Hz
+td   = 100e-9;       % dead time, s
+L    = 470e-6;  C = 47e-6;  Rload = 20;   % ~200 V, 10 A, 2 kW
+Rtim = 0.3;          % case-to-heat-sink (thermal interface), K/W
+Rth_ha = 1.0;        % heat sink to ambient, K/W
+Cth_hs = 0.02;       % heat sink capacitance, J/K (scaled down; slowest time constant is then the package, ~0.65 s; run 3 s)
+Tamb = 40;           % ambient, degC"
+  InitialState  "1"
+  SystemState   ""
+  JacobianComputation "2"
+  TaskingMode   "1"
+  TaskConfigurations ""
+  CodeGenParameterInlining "2"
+  CodeGenFloatingPointFormat "2"
+  CodeGenAbsTimeUsageMsg "3"
+  CodeGenBaseName ""
+  CodeGenOutputDir ""
+  CodeGenExtraOpts ""
+  CodeGenTarget "Generic"
+  CodeGenTargetSettings ""
+  ExtendedMatrixPrecision "1"
+  MatrixSignificanceCheck "2"
+  RemoveUnusedStateSpaceOutputs "2"
+  EnableStateSpaceSplitting "2"
+  DisplayStateSpaceSplitting "1"
+  DiscretizationMethod "2"
+  ExternalModeSettings ""
+  AlgebraicLoopMethod "1"
+  AlgebraicLoopTolerance "1e-6"
+  ScriptsDialogGeometry ""
+  ScriptsDialogSplitterPos "0"
+  MixedSignalSolverBypassOperatingPoint "1"
+  MixedSignalSolverInitialConditions "2"
+  MixedSignalSolverMaxNewtonIterations "25"
+  MixedSignalSolverNumThreads "-1"
+  OperatingPointMaxNewtonIterations "50"
+  OperatingPointRelativeNewtonTolerance "1e-3"
+  OperatingPointAbsoluteNewtonTolerance "1e-12"
+  OperatingPointNodalVoltageNewtonTolerance "1e-6"
+  SpiceTemperature "27"
+  SpiceGMin     "0"
+  SpiceInductorRPar "0"
+  SpiceInductorRSer "0"
+  SpiceCapacitorGPar "0"
+  SpiceCapacitorRSer "0"
+  NetlistParserDetails "2"
+  InvalidNetlistFunctionEvaluationMsg "1"
+  IncompatibleInitialConditionMsg "2"
+  Schematic {
+    Location      [30, 30; 1000, 820]
+    ZoomFactor    1
+    SliderPosition [0, 0]
+    ShowBrowser   off
+    BrowserWidth  100
+    Component {
+      Type          DCVoltageSource
+      Name          "Vdc"
+      Show          on
+      Position      [60, 220]
+      Direction     up
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "V"
+        Value         "Vdc"
+        Show          off
+      }
+    }
+    Component {
+      Type          MosfetWithDiode
+      Name          "FET_H"
+      Show          on
+      Position      [220, 170]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "Ron"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "s_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "thermal"
+        Value         "file:C3M0045065K"
+        Show          off
+        CustomVariables "struct('Rgon', Rg, 'Rgoff', Rg)"
+      }
+      Parameter {
+        Variable      "Rth"
+        Value         "Rtim"
+        Show          off
+      }
+      Parameter {
+        Variable      "Np"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_init"
+        Value         ""
+        Show          off
+      }
+    }
+    Component {
+      Type          MosfetWithDiode
+      Name          "FET_L"
+      Show          on
+      Position      [220, 290]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "Ron"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "s_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "thermal"
+        Value         "file:C3M0045065K"
+        Show          off
+        CustomVariables "struct('Rgon', Rg, 'Rgoff', Rg)"
+      }
+      Parameter {
+        Variable      "Rth"
+        Value         "Rtim"
+        Show          off
+      }
+      Parameter {
+        Variable      "Np"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_init"
+        Value         ""
+        Show          off
+      }
+    }
+    Component {
+      Type          HeatSink
+      Name          "Heat sink"
+      Show          on
+      Position      [220, 230]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-35, -95; 35, 95]
+      Parameter {
+        Variable      "Cth"
+        Value         "Cth_hs"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_init"
+        Value         "Tamb"
+        Show          off
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+      Terminal {
+        Type          HeatPort
+        Position      [40, -85]
+        Direction     right
+      }
+    }
+    Component {
+      Type          ThermalResistor
+      Name          "Rth_ha"
+      Show          on
+      Position      [300, 145]
+      Direction     left
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Rth"
+        Value         "Rth_ha"
+        Show          off
+      }
+    }
+    Component {
+      Type          ConstantTemperatureGnd
+      Name          "Tamb"
+      Show          on
+      Position      [340, 165]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "T"
+        Value         "Tamb"
+        Show          off
+      }
+    }
+    Component {
+      Type          PulseGenerator
+      Name          "Gate H"
+      Show          on
+      Position      [130, 170]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Hi"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Lo"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "f"
+        Value         "fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "DutyCycle"
+        Value         "D - td*fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "Delay"
+        Value         "td"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          PulseGenerator
+      Name          "Gate L"
+      Show          on
+      Position      [130, 290]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Hi"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Lo"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "f"
+        Value         "fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "DutyCycle"
+        Value         "1 - D - td*fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "Delay"
+        Value         "D/fsw + td"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Voltmeter
+      Name          "v_sw"
+      Show          off
+      Position      [290, 290]
+      Direction     up
+      Flipped       off
+      LabelPosition west
+    }
+    Component {
+      Type          Ammeter
+      Name          "i_L"
+      Show          off
+      Position      [360, 230]
+      Direction     left
+      Flipped       off
+      LabelPosition west
+    }
+    Component {
+      Type          Inductor
+      Name          "L"
+      Show          on
+      Position      [420, 230]
+      Direction     left
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "L"
+        Value         "L"
+        Show          off
+      }
+      Parameter {
+        Variable      "i_init"
+        Value         "D*Vdc/Rload"
+        Show          off
+      }
+    }
+    Component {
+      Type          Capacitor
+      Name          "C"
+      Show          on
+      Position      [480, 270]
+      Direction     up
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "C"
+        Value         "C"
+        Show          off
+      }
+      Parameter {
+        Variable      "v_init"
+        Value         "D*Vdc"
+        Show          off
+      }
+    }
+    Component {
+      Type          Resistor
+      Name          "Rload"
+      Show          on
+      Position      [540, 270]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "R"
+        Value         "Rload"
+        Show          off
+      }
+    }
+    Component {
+      Type          Voltmeter
+      Name          "v_out"
+      Show          off
+      Position      [600, 270]
+      Direction     up
+      Flipped       off
+      LabelPosition west
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_v_sw"
+      Show          off
+      Position      [330, 290]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "v_sw"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_i_L"
+      Show          off
+      Position      [400, 195]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_L"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_v_out"
+      Show          off
+      Position      [640, 270]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "v_out"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_v_sw_1"
+      Show          off
+      Position      [720, 215]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "v_sw"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_i_L_2"
+      Show          off
+      Position      [720, 250]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_L"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_v_out_3"
+      Show          off
+      Position      [720, 285]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "v_out"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Waveforms"
+      Show          on
+      Position      [800, 250]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -30; 15, 30]
+      Location      [160, 60; 960, 700]
+      State         ""
+      SavedViews    ""
+      HeaderState   ""
+      PlotPalettes  ""
+      Axes          "3"
+      TimeRange     "30e-6"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          "Switch-node voltage v_sw"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     "V"
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          "Inductor current i_L"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     "A"
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          "Output voltage"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     "V"
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          PlecsProbe
+      Name          "Temperatures"
+      Show          on
+      Position      [110, 460]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Probe {
+        Component     "FET_H"
+        Path          ""
+        Signals       {"Device junction temp"}
+      }
+      Probe {
+        Component     "FET_L"
+        Path          ""
+        Signals       {"Device junction temp"}
+      }
+      Probe {
+        Component     "Heat sink"
+        Path          ""
+        Signals       {"Temperature"}
+      }
+    }
+    Component {
+      Type          Display
+      Name          "Tj_H, Tj_L, T_heatsink (degC)"
+      Show          on
+      Position      [270, 460]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Frame         [-31, -31; 31, 31]
+      Parameter {
+        Variable      "Notation"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Precision"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_T"
+      Show          off
+      Position      [200, 500]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "T"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          SwitchLossCalculator
+      Name          "Losses FET_H"
+      Show          on
+      Position      [110, 560]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "T_average"
+        Value         "1/fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "ConductionLoss"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "SwitchingLoss"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "TurnOnLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TurnOffLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TotalLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "GroupTypes"
+        Value         "1"
+        Show          off
+      }
+      Probe {
+        Component     "FET_H"
+        Path          ""
+        Signals       {}
+      }
+    }
+    Component {
+      Type          Display
+      Name          "FET_H: P_cond, P_sw (W)"
+      Show          on
+      Position      [270, 560]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Frame         [-31, -21; 31, 21]
+      Parameter {
+        Variable      "Notation"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Precision"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_loss_H"
+      Show          off
+      Position      [200, 595]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_H"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          SwitchLossCalculator
+      Name          "Losses FET_L"
+      Show          on
+      Position      [110, 650]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "T_average"
+        Value         "1/fsw"
+        Show          off
+      }
+      Parameter {
+        Variable      "ConductionLoss"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "SwitchingLoss"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "TurnOnLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TurnOffLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "TotalLoss"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "GroupTypes"
+        Value         "1"
+        Show          off
+      }
+      Probe {
+        Component     "FET_L"
+        Path          ""
+        Signals       {}
+      }
+    }
+    Component {
+      Type          Display
+      Name          "FET_L: P_cond, P_sw (W)"
+      Show          on
+      Position      [270, 650]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Frame         [-31, -21; 31, 21]
+      Parameter {
+        Variable      "Notation"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Precision"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_loss_L"
+      Show          off
+      Position      [200, 685]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_L"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          PlecsProbe
+      Name          "Source power"
+      Show          on
+      Position      [110, 730]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Probe {
+        Component     "Vdc"
+        Path          ""
+        Signals       {"Source power"}
+      }
+    }
+    Component {
+      Type          PeriodicAverage
+      Name          "Avg"
+      Show          on
+      Position      [175, 730]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "T_average"
+        Value         "1/fsw"
+        Show          off
+      }
+    }
+    Component {
+      Type          Display
+      Name          "Output power (W)"
+      Show          on
+      Position      [270, 730]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Frame         [-31, -11; 31, 11]
+      Parameter {
+        Variable      "Notation"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Precision"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto_P_out"
+      Show          off
+      Position      [235, 760]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "P_out"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_T_4"
+      Show          off
+      Position      [560, 460]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "T"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_loss_H_5"
+      Show          off
+      Position      [560, 550]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_H"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_loss_L_6"
+      Show          off
+      Position      [560, 570]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_L"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_loss_H_7"
+      Show          off
+      Position      [560, 640]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_H"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_loss_L_8"
+      Show          off
+      Position      [560, 660]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "loss_L"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From_P_out_9"
+      Show          off
+      Position      [560, 680]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "P_out"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Thermal"
+      Show          on
+      Position      [640, 460]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [80, 80; 780, 520]
+      State         ""
+      SavedViews    ""
+      HeaderState   ""
+      PlotPalettes  ""
+      Axes          "1"
+      TimeRange     "0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "1e-3"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          "Junction (H, L) and heat-sink temperature"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     "T / degC"
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          SignalMux
+      Name          "MuxLoss"
+      Show          off
+      Position      [620, 560]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-2, -15; 7, 15]
+      Parameter {
+        Variable      "Width"
+        Value         "[2 2]"
+        Show          off
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Losses"
+      Show          on
+      Position      [680, 560]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [120, 120; 820, 560]
+      State         ""
+      SavedViews    ""
+      HeaderState   ""
+      PlotPalettes  ""
+      Axes          "1"
+      TimeRange     "0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "1e-3"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          "Losses: FET_H cond, sw; FET_L cond, sw"
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        AxisLabel     "P / W"
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          SignalMux
+      Name          "MuxEff"
+      Show          off
+      Position      [620, 660]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-2, -25; 7, 25]
+      Parameter {
+        Variable      "Width"
+        Value         "[2 2 1]"
+        Show          off
+      }
+    }
+    Component {
+      Type          Function
+      Name          "Efficiency"
+      Show          on
+      Position      [690, 660]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-20, -10; 20, 10]
+      Parameter {
+        Variable      "f(u)"
+        Value         "100*u[5]/(u[5]+u[1]+u[2]+u[3]+u[4]+1e-9)"
+        Show          off
+      }
+    }
+    Component {
+      Type          Display
+      Name          "Efficiency (%)"
+      Show          on
+      Position      [790, 660]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-31, -11; 31, 11]
+      Parameter {
+        Variable      "Notation"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Precision"
+        Value         "2"
+        Show          off
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Vdc"
+      SrcTerminal   1
+      Points        [60, 110; 220, 110]
+      DstComponent  "FET_H"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "FET_H"
+      SrcTerminal   2
+      Points        [220, 230]
+      Branch {
+        DstComponent  "FET_L"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [290, 230]
+        Branch {
+          DstComponent  "v_sw"
+          DstTerminal   1
+        }
+        Branch {
+          DstComponent  "i_L"
+          DstTerminal   1
+        }
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "i_L"
+      SrcTerminal   2
+      DstComponent  "L"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "L"
+      SrcTerminal   2
+      Points        [480, 230]
+      Branch {
+        DstComponent  "C"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [540, 230]
+        Branch {
+          DstComponent  "Rload"
+          DstTerminal   1
+        }
+        Branch {
+          Points        [600, 230]
+          DstComponent  "v_out"
+          DstTerminal   1
+        }
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Vdc"
+      SrcTerminal   2
+      Points        [60, 360; 220, 360]
+      Branch {
+        DstComponent  "FET_L"
+        DstTerminal   2
+      }
+      Branch {
+        Points        [290, 360]
+        Branch {
+          DstComponent  "v_sw"
+          DstTerminal   2
+        }
+        Branch {
+          Points        [480, 360]
+          Branch {
+            DstComponent  "C"
+            DstTerminal   2
+          }
+          Branch {
+            Points        [540, 360]
+            Branch {
+              DstComponent  "Rload"
+              DstTerminal   2
+            }
+            Branch {
+              Points        [600, 360]
+              DstComponent  "v_out"
+              DstTerminal   2
+            }
+          }
+        }
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Gate H"
+      SrcTerminal   1
+      DstComponent  "FET_H"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Gate L"
+      SrcTerminal   1
+      DstComponent  "FET_L"
+      DstTerminal   3
+    }
+    Connection {
+      Type          HeatPipe
+      SrcComponent  "Rth_ha"
+      SrcTerminal   1
+      DstComponent  "Heat sink"
+      DstTerminal   1
+    }
+    Connection {
+      Type          HeatPipe
+      SrcComponent  "Rth_ha"
+      SrcTerminal   2
+      Points        [340, 145]
+      DstComponent  "Tamb"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "v_sw"
+      SrcTerminal   3
+      DstComponent  "Goto_v_sw"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "i_L"
+      SrcTerminal   3
+      DstComponent  "Goto_i_L"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "v_out"
+      SrcTerminal   3
+      DstComponent  "Goto_v_out"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_v_sw_1"
+      SrcTerminal   1
+      DstComponent  "Waveforms"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_i_L_2"
+      SrcTerminal   1
+      DstComponent  "Waveforms"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_v_out_3"
+      SrcTerminal   1
+      DstComponent  "Waveforms"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Temperatures"
+      SrcTerminal   1
+      Points        [170, 460]
+      Branch {
+        DstComponent  "Tj_H, Tj_L, T_heatsink (degC)"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [170, 500]
+        DstComponent  "Goto_T"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Losses FET_H"
+      SrcTerminal   1
+      Points        [170, 560]
+      Branch {
+        DstComponent  "FET_H: P_cond, P_sw (W)"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [170, 595]
+        DstComponent  "Goto_loss_H"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Losses FET_L"
+      SrcTerminal   1
+      Points        [170, 650]
+      Branch {
+        DstComponent  "FET_L: P_cond, P_sw (W)"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [170, 685]
+        DstComponent  "Goto_loss_L"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Source power"
+      SrcTerminal   1
+      DstComponent  "Avg"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Avg"
+      SrcTerminal   1
+      Points        [210, 730]
+      Branch {
+        DstComponent  "Output power (W)"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [210, 760]
+        DstComponent  "Goto_P_out"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_T_4"
+      SrcTerminal   1
+      DstComponent  "Thermal"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_loss_H_5"
+      SrcTerminal   1
+      DstComponent  "MuxLoss"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_loss_L_6"
+      SrcTerminal   1
+      DstComponent  "MuxLoss"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "MuxLoss"
+      SrcTerminal   1
+      DstComponent  "Losses"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_loss_H_7"
+      SrcTerminal   1
+      DstComponent  "MuxEff"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_loss_L_8"
+      SrcTerminal   1
+      DstComponent  "MuxEff"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From_P_out_9"
+      SrcTerminal   1
+      DstComponent  "MuxEff"
+      DstTerminal   4
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "MuxEff"
+      SrcTerminal   1
+      DstComponent  "Efficiency"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Efficiency"
+      SrcTerminal   2
+      DstComponent  "Efficiency (%)"
+      DstTerminal   1
+    }
+    Annotation {
+      Name          "<html><body><p><b>P1 - Gate resistance vs. switching loss and junction temperature</b></p><p>EE561 Gate Drive Design. 400 V to 200 V synchronous buck, 100 kHz, 2 kW, Wolfspeed C3M0045065K.</p><p>Change Rg in Simulation &gt; Simulation Parameters &gt; Initialization (2.5 to 20 Ohm) and run.</p></body></html>"
+      Position      [330, 40]
+    } 
+    Annotation {
+      Name          "<html><body><p><b>Results</b> (averaged over one switching period; steady state at t = 3 s)</p></body></html>"
+      Position      [230, 415]
+    } 
+  }
+}

@@ -2,13 +2,17 @@
 
 METU EE561 *Advanced Static Power Conversion*, Fall 2026 · presented by **Mohammad Amirkhani** · 9 December 2026
 
+**▶ Live version (slides, lecture notes, design app, quiz and exam PDFs):** <https://claude.ai/artifact/T1aMELig3V7DHjzda6JfZf>
+
 | | What | Open |
 |---|---|---|
 | 🎞️ | **Interactive deck** — 48 slides, ≈ 46 min + questions, live simulations of the switching transient, parasitics (with typical values per technology), crosstalk, UVLO/dead time, active Miller clamp, DESAT, soft-off/active clamping, probing artefacts, a 6-case debug clinic with probe-point circuits, an evolving worked example and a 2-D board thermal model | [`deck/index.html`](deck/index.html) |
 | 📖 | **Lecture notes** — full written explanation of every slide with thumbnails, equations, self-check questions, glossary (HTML + 38-page PDF) | [`lecture-notes/index.html`](lecture-notes/index.html) |
 | 🛠️ | **Gate Driver Design Studio** — topology-aware app: 60 curated + ≈ 450 Mouser-catalogue gate drivers, hard filters then weighted ranking by price · efficiency · size with a clickable trade-off chart, R<sub>G</sub>/bootstrap/bias sizing, schematic, simulated switching waveforms, PCB-layout checklist, thermal estimate, BOM export, built-in manual ([`docs/APP_MANUAL.md`](docs/APP_MANUAL.md)) | [`app/index.html`](app/index.html) |
 | 📈 | **LTspice decks** — clamped-inductive switching (double-pulse) cell, parasitic sweeps, crosstalk + Miller clamp, bootstrap UVLO, SiC Zener-split negative bias, DESAT | [`simulations/ltspice/`](simulations/ltspice/) |
-| 📝 | **Quiz** (4 questions, 50 pts), **answer key**, **3 potential final-exam questions** with solutions, **cheat sheet** | [`quiz/`](quiz/) |
+| ⚡ | **PLECS models P1–P6** (PLECS 5.0) — R<sub>G</sub> → losses and T<sub>j</sub>, dead time, bootstrap/UVLO in a 3-phase inverter, short circuit and DESAT timing, isolated bias supply, 3-level NPC with a failed driver; results as CSV and figures | [`simulations/plecs/`](simulations/plecs/) |
+| 🧑‍🏫 | **Board cheat sheet** for teaching (not part of the slides): a 9-step progressive drawing from a bare switch to the gate driver, Kelvin source, bootstrap and isolated supplies, protection and the neighbouring diode's reverse recovery | [`docs/teaching/`](docs/teaching/Board%20Cheat%20Sheet%20-%20Gate%20Drive.pdf) |
+| 📝 | **Quiz** (4 questions, 50 pts) and its **answer key**; **3 potential final-exam questions** and a separate **solutions** file; **cheat sheet** | [`quiz/`](quiz/) |
 | 📚 | References and recommended reading | [`references/references.md`](references/references.md) |
 | 🌡️ | Thermal analysis: hand calculation, 2-D board model and an **Ansys Icepak** step-by-step guide + PyAEDT script | [`thermal/`](thermal/) |
 
@@ -31,8 +35,10 @@ deck/              interactive slides (contents slide + I-key index)
 lecture-notes/     written notes per slide (index.html, PDF, img/ thumbnails, build_notes.py)
 #                   (index.html, src/, js/gdsim.js physics, js/sims.js figures)
 app/               Gate Driver Design Studio (single-file build: index.html; sources in src/)
-simulations/ltspice/  .cir netlists + models.lib
+simulations/ltspice/  .cir netlists + .asc schematics + models.lib
+simulations/plecs/    P1–P6 .plecs models, results/ (CSV), make_figures.py
 quiz/              quiz, answer key, final-exam questions, cheat sheet (PDF + sources)
+docs/teaching/     board cheat sheet (PDF + the HTML that generates it), not linked from the slides
 references/        references.md
 thermal/           Icepak guide (README.md) + PyAEDT model builder (icepak_gate_driver.py)
 docs/              APP_MANUAL.md (manual of the design app)

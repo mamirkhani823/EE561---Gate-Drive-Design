@@ -14,6 +14,7 @@
   const UPRIGHT_GREEK = /[ΔΩΦΣΘπ]/;
   const REL = { '=': '=', ge: '≥', geq: '≥', le: '≤', leq: '≤', approx: '≈', Rightarrow: '⇒', to: '→', propto: '∝', ll: '≪', gg: '≫', sim: '∼', equiv: '≡', ne: '≠' };
   const OPS = { cdot: '·', times: '×', pm: '±' };
+  const SYM = { int: '∫', uparrow: '↑', downarrow: '↓', infty: '∞', partial: '∂', degree: '°' };
   const FUN = ['min', 'max', 'ln', 'exp', 'log', 'sin', 'cos', 'tan', 'arctan'];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -43,7 +44,7 @@
         let j = i + 1; while (j < tex.length && /[A-Za-z]/.test(tex[j])) j++;
         let cmd = tex.slice(i + 1, j); if (!cmd) { cmd = tex[j]; j++; }
         i = j;
-        if (cmd === 'frac') { const a = group(), b = group(); return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+        if (cmd === 'frac' || cmd === 'tfrac' || cmd === 'dfrac') { const a = group(), b = group(); return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
         if (cmd === 'sqrt') { const a = group(); return `<span class="rad"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.6 12.6 L5.6 23 L10 0.6" fill="none" stroke="currentColor" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg><span>${a}</span></span>`; }
         if (cmd === 'text' || cmd === 'mathrm') return `<span class="up">${esc(rawGroup())}</span>`;
         if (cmd === 'tag') { tag = rawGroup(); return ''; }
@@ -56,6 +57,7 @@
         if (REL[cmd]) return `<span class="rel">${REL[cmd]}</span>`;
         if (OPS[cmd]) return `<span class="op">${OPS[cmd]}</span>`;
         if (FUN.includes(cmd)) return `<span class="up">${cmd}</span><span style="padding-left:.1em"></span>`;
+        if (SYM[cmd]) return SYM[cmd];
         if (cmd === 'infty') return '∞';
         if (cmd === 'partial') return '∂';
         return esc(cmd);

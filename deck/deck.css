@@ -208,3 +208,6 @@ sub,sup{font-family:var(--serif);font-weight:400;font-size:.72em;line-height:0}
 .math .up{font-style:normal}.math.tagged{display:flex!important;align-items:center;justify-content:center;position:relative;width:100%;box-sizing:border-box}
 .math.tagged .mbody{flex:1;text-align:center;display:inline-block}.math.tagged .no{font-size:.8em;color:var(--muted);font-style:normal;padding-left:14px}
 .eq.math{white-space:nowrap}
+.tag.plecs{background:#0f8a95;color:#fff}.tag{white-space:nowrap}
+.pbody{display:flex;flex-direction:column;gap:14px}.pfig{width:100%;max-height:520px;object-fit:contain;display:block;margin:0 auto}
+.ptake{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.ptake .card{margin:0}

@@ -20,7 +20,7 @@
   // text label. Symbols (anything with a subscript, or o.m) are set like equations: serif, italic base letter, upright subscript.
   function lbl(x, y, t, o = {}) {
     const math = o.m != null ? o.m : (/_/.test(String(t)) && String(t).length < 22) || /^[A-Za-z]$/.test(String(t));
-    const fam = math ? 'var(--serif)' : 'var(--font)', fs = (o.fs || 16) * (math ? 1.12 : 1);
+    const fam = math ? 'var(--serif)' : 'var(--font)', fs = (o.fs || 16) * (math ? 1.12 : 1) * ((root.Sch && root.Sch.fsScale) || 1);
     return `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" style="font-size:${fs}px;font-weight:${o.b && !math ? 600 : 400};fill:${o.c || 'var(--ink)'};font-family:${fam}">${sub(t)}</text>`;
   }
   function partLabel(x1, y1, x2, y2, t, v, side = 1) {

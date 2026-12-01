@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Board cheat sheet — building a gate drive step by step</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url(../../deck/fonts/PlexSans.woff) format("woff");font-weight:100 700}
+@font-face{font-family:"IBM Plex Sans";src:url(../../deck/fonts/PlexSans-Italic.woff) format("woff");font-weight:100 700;font-style:italic}
+@font-face{font-family:"Source Serif 4";src:url(../../deck/fonts/SourceSerif4.woff) format("woff");font-weight:200 900}
+@font-face{font-family:"Source Serif 4";src:url(../../deck/fonts/SourceSerif4-Italic.woff) format("woff");font-weight:200 900;font-style:italic}
+:root{--ink:#14161c;--paper:#ffffff;--muted:#5d6470;--line:#d9dbe0;--new:#c8102e;--c1:#1f4e9c;--c2:#c8102e;--c3:#1d8a4e;--c4:#c97a00;--c5:#7a3fb0;
+  --font:"IBM Plex Sans",Arial,sans-serif;--serif:"Source Serif 4",Georgia,serif}
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#e9e9ec}
+.page{width:297mm;height:210mm;background:#fff;margin:0 auto 10px;padding:8mm 8mm 6mm;display:grid;grid-template-columns:1fr 70mm;grid-template-rows:auto 1fr;gap:4mm 6mm;page-break-after:always;overflow:hidden}
+.hd{grid-column:1/3;display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:5px}
+.hd .n{font:600 30px var(--serif);color:var(--new)}
+.hd h1{font:600 23px var(--serif);margin:0;flex:1}
+.hd .prog{display:flex;gap:4px}.hd .prog i{width:15px;height:6px;border-radius:3px;background:var(--line)}.hd .prog i.on{background:var(--ink)}.hd .prog i.now{background:var(--new)}
+.draw svg{width:100%;height:100%}
+.side{border-left:1px solid var(--line);padding-left:5mm;display:flex;flex-direction:column;gap:9px;font-size:12.5px;line-height:1.35}
+.side h3{font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 0}
+.side .eq{font-size:16px;margin:2px 0;display:block}
+.side .say{border-left:3px solid var(--new);padding:2px 0 2px 8px}
+.side .say b{color:var(--new)}
+.legend{font-size:11px;color:var(--muted)}
+.legend span{display:inline-block;width:18px;height:3px;background:var(--new);vertical-align:middle;margin:0 4px}
+svg text{font-family:var(--font)}
+.math{font-family:var(--serif)}.math .op{padding:0 .2em}.math .rel{padding:0 .28em}.math .up{font-style:normal}
+.math .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em;line-height:1.15}.math .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .12em .05em}.math .fr>span:last-child{padding:.05em .12em 0}
+.math .rad{display:inline-flex;align-items:stretch;vertical-align:middle}.math .rad>svg{width:.6em;flex:none;overflow:visible}.math .rad>span{border-top:1px solid currentColor;padding:.08em .08em 0 .04em;display:inline-block}
+.math .grp{display:inline-flex;align-items:center}.math .grp>.in{display:inline-block}.math .lp,.math .rp{display:inline-flex;align-items:center;font-weight:300}
+sub,sup{font-family:var(--serif);font-size:.72em;line-height:0}
+i.v{font-family:var(--serif)}
+.cover{display:block;padding:20mm}
+.cover h1{font:600 38px var(--serif);margin:0 0 6px}.cover p{color:var(--muted);font-size:15px;margin:0 0 18px}
+.cover ol{columns:2;font-size:17px;line-height:1.9;padding-left:22px}.cover ol li::marker{color:var(--new);font-weight:700}
+@media print{body{background:#fff}.page{margin:0}}
+</style></head>
+<body>
+<div id="pages"></div>
+<script src="../../deck/js/kit.js"></script>
+<script src="../../deck/js/sch.js"></script>
+<script src="../../deck/js/math.js"></script>
+<script>
+(function () {
+  Sch.fsScale = 1.4;
+  const S = Sch, W = S.wire, L = (x, y, t, o = {}) => S.lbl(x, y, t, o), MU = 'var(--muted)', NEW = 'var(--new)';
+  const layers = [];                      // {from, until, svg}
+  const add = (from, svg, until = 99) => layers.push({ from, until, svg });
+  // ---------- helpers
+  const note = (x, y, t, o = {}) => L(x, y, t, Object.assign({ fs: 13, m: false, c: 'var(--ink)' }, o));
+  const arr = (x1, y1, x2, y2, c = 'var(--ink)') => S.arrow(x1, y1, x2, y2, c, 1.5);
+  const call = (x1, y1, x2, y2, t, o = {}) => arr(x1, y1, x2, y2) + note(x1 + (o.dx || 0), y1 + (o.dy != null ? o.dy : -6), t, o);   // callout: text at start, arrow to target
+  const com = (x, y, t = 'COM') => `<path d="M${x} ${y} v6 M${x - 9} ${y + 6} h18 l-9 9 z" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="miter"/>` + note(x + 13, y + 15, t, { a: 'start', fs: 11, c: MU });
+  const pin = (x, y, t, side = 1) => `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#fff" stroke="var(--ink)" stroke-width="1.3"/>` + note(x - 8 * side, y - 6, t, { a: side > 0 ? 'end' : 'start', fs: 10.5, c: MU });
+  const vhop = (x, y) => `<path d="M${x} ${y + 6} a6 6 0 0 1 0 -12" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;
+  const hhop = (x, y) => `<path d="M${x - 6} ${y} a6 6 0 0 1 12 0" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;
+  const shade = (d, c) => `<path d="${d}" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-opacity=".5" stroke-dasharray="5 4" stroke-width="1.3"/>`;
+  const pulse = (x, y, w = 40, h = 18) => `<path d="M${x} ${y} h${w * .2} v${-h} h${w * .4} v${h} h${w * .4}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+
+  /* ============ STEP 1 — the switch */
+  const q = S.nmos(900, 430, { k: 2.2 });          // g (834,430) d (900,355) s (900,505)
+  add(1, q.svg);
+  add(1, W([[834, 430], [834, 430]]));
+  add(1, note(960, 300, 'D', { fs: 16, m: false }) + note(960, 572, 'S', { fs: 16 }) + note(760, 422, 'G', { fs: 16 }), 2);
+  add(1, call(1010, 455, 952, 432, 'body diode', { a: 'start', dx: 4 }) + note(1000, 520, 'i_D = K (v_GS − V_TH)²', { a: 'start', fs: 13, c: MU, m: false }), 2);
+  add(1, W([[900, 355], [900, 240]]) + W([[900, 505], [900, 600]]) + W([[834, 430], [700, 430]]), 2);
+
+  /* ============ STEP 2 — parasitics (inside the package) */
+  add(2, `<rect x="700" y="240" width="345" height="360" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="7 5" stroke-width="1.3"/>` + note(1040, 258, 'package', { a: 'end', fs: 12, c: MU }));
+  add(2, W([[900, 355], [900, 330]]) + S.ind(900, 330, 900, 270, 'L_D', '', 1) + W([[900, 270], [900, 240]]));
+  add(2, W([[900, 505], [900, 530]]) + S.ind(900, 530, 900, 590, 'L_S', '', -1) + W([[900, 590], [900, 600]]) + S.dot(900, 515));
+  add(2, W([[700, 430], [708, 430]]) + S.ind(708, 430, 752, 430, 'L_G', '', 1) + W([[752, 430], [760, 430]]) + S.res(760, 430, 806, 430, 'R_G,int', '', 1) + W([[806, 430], [834, 430]]) + S.dot(820, 430));
+  add(2, W([[820, 430], [820, 388]]) + S.cap(820, 388, 820, 362, 'C_GD', '', -1, { c: 'var(--c2)' }) + W([[820, 362], [820, 342], [900, 342]]) + S.dot(900, 342));
+  add(2, W([[820, 430], [820, 472]]) + S.cap(820, 472, 820, 498, 'C_GS', '', -1, { c: 'var(--c1)' }) + W([[820, 498], [820, 515], [900, 515]]));
+  add(2, W([[900, 342], [1000, 342], [1000, 414]]) + S.cap(1000, 414, 1000, 442, 'C_DS', '', 1) + W([[1000, 442], [1000, 515], [900, 515]]));
+  add(2, pin(700, 430, 'G', 1) + pin(900, 240, 'D', -1) + pin(900, 600, 'S', -1));
+  add(2, note(860, 668, 'Miller capacitance C_GD couples v_DS into the gate', { fs: 12, c: 'var(--c2)' }), 3);
+
+  /* ============ STEP 3 — the MCU pulse */
+  add(3, S.box(40, 405, 130, 80, 'MCU') + pulse(70, 470, 50, 14) + note(105, 400, '3.3 V, ≈ 20 mA', { fs: 11, c: MU }));
+  add(3, W([[170, 445], [600, 445], [600, 430], [700, 430]]), 4);
+  add(3, `<path d="M380 420 l30 30 M410 420 l-30 30" stroke="var(--new)" stroke-width="3"/>` + note(395, 405, 'too weak & too low', { fs: 13, b: 1, c: NEW }) +
+    note(395, 478, 't_sw ≈ Q_G / I = 60 nC / 20 mA = 3 µs', { fs: 12, m: false }) + note(395, 496, 'and 3.3 V < V_plateau: never fully on', { fs: 12, c: MU }), 4);
+
+  /* ============ STEP 4 — gate driver + gate network */
+  let drv = S.box(330, 330, 190, 210, '', { fill: '#fff' }) + note(425, 552, 'gate driver', { fs: 12, c: MU });
+  const pu = S.nmos(470, 385, { k: 0.7, p: true, body: false }), pd = S.nmos(470, 480, { k: 0.7, body: false });
+  drv += pu.svg + pd.svg + W([[470, pu.d[1]], [470, 345], [380, 345], [380, 330]]) + W([[470, pu.s[1]], [520, pu.s[1]]]) + W([[470, pd.d[1]], [520, pd.d[1]]]) + W([[470, pd.s[1]], [470, 515], [520, 515]]);
+  drv += `<path d="M375 425 L375 465 L405 445 Z" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>` + W([[330, 445], [375, 445]]) + W([[405, 445], [436, 445], [436, 385], [pu.g[0], 385]]) + W([[436, 445], [436, 480], [pd.g[0], 480]]);
+  drv += pin(330, 445, 'IN', -1) + pin(380, 330, 'V_DD', -1) + pin(520, pu.s[1], 'OUT_H', 1) + pin(520, pd.d[1], 'OUT_L', 1) + pin(520, 515, 'COM', 1);
+  add(4, drv);
+  add(4, W([[170, 445], [330, 445]]));
+  const yH = pu.s[1], yL = pd.d[1];
+  add(4, W([[524, yH], [532, yH]]) + S.res(532, yH, 588, yH, 'R_G,on', '', 1) + W([[588, yH], [630, yH], [630, 430]]) +
+         W([[524, yL], [532, yL]]) + S.res(532, yL, 588, yL, 'R_G,off', '', -1) + W([[588, yL], [630, yL], [630, 430]]) + S.dot(630, 430) + W([[630, 430], [700, 430]]));
+  add(4, S.dot(690, 430) + W([[690, 430], [690, 448]]) + S.res(690, 448, 690, 496, '', '', 1) + note(680, 478, 'R_GS', { a: 'end', fs: 12, m: true }) + W([[690, 496], [690, 515]]) + W([[524, 515], [690, 515]]) + S.dot(690, 515));
+  add(4, W([[690, 515], [680, 515]]) + W([[680, 515], [680, 620], [900, 620]]) + S.dot(900, 620), 5);
+  add(4, W([[380, 330], [380, 300], [300, 300], [300, 306]]) + S.cap(300, 306, 300, 330, '', '', -1) + com(300, 336) + note(390, 296, 'V_DD = 12…15 V', { a: 'start', fs: 12, m: false }) + note(292, 320, 'C_VDD', { a: 'end', fs: 12, m: true }), 6);
+  add(4, shade('M524 400 H700 V430 H900 V620 H524 Z', 'var(--c1)') + note(560, 600, 'gate loop: keep the area small', { a: 'start', fs: 12, c: 'var(--c1)' }), 5);
+
+  /* ============ STEP 5 — Kelvin source */
+  add(5, W([[690, 515], [700, 515]]) + pin(700, 515, 'K', 1) + W([[700, 515], [820, 515]], { dash: '3 3' }) + S.dot(820, 515));
+  add(5, `<path d="M935 535 v42" stroke="var(--c4)" stroke-width="2.4"/>` + S.head(935, 580, Math.PI / 2, 'var(--c4)') + note(945, 562, 'di_D/dt', { a: 'start', fs: 12, c: 'var(--c4)', m: false }));
+  add(5, shade('M524 400 H700 V430 H820 V515 H524 Z', 'var(--c3)') + note(380, 600, 'gate loop now closes at K: L_S is outside it', { a: 'start', fs: 12, c: 'var(--c3)' }) + note(910, 640, 'power current still flows through L_S (power loop)', { fs: 12, c: MU }), 6);
+
+  /* ============ STEP 6 — high side: bootstrap */
+  add(1, S.gnd(900, 620) , 6);
+  add(1, W([[900, 600], [900, 620]]), 6);
+  add(6, W([[900, 600], [900, 660]]) + S.dot(900, 660) + note(912, 680, 'SW', { a: 'start', fs: 14, b: 1, m: false }) + W([[900, 660], [1030, 660]]) + S.ind(1030, 660, 1100, 660, 'L', '', 1) + W([[1100, 660], [1125, 660]]) + note(1125, 682, 'load', { a: 'end', fs: 12, c: MU }));
+  add(6, W([[900, 240], [900, 150]]) + W([[760, 150], [1125, 150]]) + S.dot(900, 150) + note(1125, 140, 'V_bus', { a: 'end', fs: 15, m: true }));
+  add(6, note(560, 636, 'COM = K = SW: the driver floats, 0 ↔ V_bus', { a: 'start', fs: 12, c: NEW, b: 1 }), 7);
+  // bootstrap
+  add(6, note(118, 265, 'V_DD', { a: 'end', fs: 14, m: true }) + note(118, 281, '(to GND)', { a: 'end', fs: 10.5, c: MU }) + W([[124, 270], [180, 270]]) + S.res(180, 270, 228, 270, 'R_boot', '', 1) + W([[228, 270], [244, 270]]) +
+    S.diode(244, 270, 284, 270, 'D_boot', '', 1) + W([[284, 270], [380, 270], [380, 330]]) + S.dot(310, 270) + W([[310, 270], [310, 290]]) + S.cap(310, 290, 310, 316, 'C_boot', '', -1) + com(310, 322, '') + note(300, 352, 'HS = SW', { a: 'end', fs: 10.5, c: MU }) + note(388, 262, 'HB', { a: 'start', fs: 11, c: MU }), 7);
+  add(6, `<rect x="200" y="425" width="74" height="40" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>` + note(237, 442, 'level', { fs: 11 }) + note(237, 456, 'shift', { fs: 11 }), 7);
+  add(6, `<path d="M120 372 C 150 340, 240 300, 296 300" fill="none" stroke="var(--c3)" stroke-width="2" stroke-dasharray="4 3"/>` + note(40, 388, 'charges while the low side is on (SW ≈ 0)', { a: 'start', fs: 11, c: 'var(--c3)' }), 7);
+
+  /* ============ STEP 7 — other floating supplies */
+  let iso = `<rect x="120" y="232" width="140" height="84" rx="5" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>` + `<path d="M190 238 V310" stroke="var(--c5)" stroke-dasharray="4 3" stroke-width="1.4"/>` +
+    S.ind(170, 250, 170, 296, '', '', -1) + S.ind(210, 296, 210, 250, '', '', 1) + note(190, 330, 'isolated DC/DC', { fs: 11.5, c: MU }) + note(114, 278, '5 V', { a: 'end', fs: 12, m: false });
+  iso += W([[260, 250], [380, 250], [380, 330]]) + note(268, 244, '+15 V', { a: 'start', fs: 11 }) + W([[260, 280], [290, 280]]) + com(290, 280, 'K') + note(296, 270, '0', { a: 'start', fs: 11 });
+  iso += W([[260, 304], [276, 304], [276, 439]]) + vhop(276, 445) + W([[276, 451], [276, 580], [420, 580], [420, 540]]) + pin(420, 540, 'V_EE', -1) + note(282, 322, '−4 V', { a: 'start', fs: 11 });
+  add(7, iso);
+  add(7, `<rect x="200" y="425" width="64" height="40" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/><path d="M232 421 V469" stroke="var(--c5)" stroke-width="1.6" stroke-dasharray="4 3"/>` + note(232, 484, 'isolator', { fs: 11, c: MU }));
+  add(7, note(300, 612, 'C_iso (barrier) carries C·dv/dt every switching edge', { a: 'start', fs: 12, c: 'var(--c5)' }), 8);
+  // option cards
+  const card = (x, t1, t2, icon, good) => `<rect x="${x - 15}" y="700" width="180" height="165" rx="7" fill="#fff" stroke="${good ? 'var(--c3)' : 'var(--line)'}" stroke-width="1.4"/>` + note(x + 75, 722, t1, { fs: 11.5, b: 1 }) + icon + note(x + 75, 850, t2, { fs: 10, c: MU });
+  add(7, card(30, 'bootstrap', 'cheap · needs refresh', W([[60, 780], [80, 780]]) + S.diode(80, 780, 110, 780) + W([[110, 780], [130, 780], [130, 790]]) + S.cap(130, 790, 130, 810) + com(130, 812, '')) +
+         `<g transform="translate(35 0)">` + card(190, 'charge pump', 'any D · low power', S.cap(220, 770, 250, 770) + S.diode(255, 770, 285, 770) + S.diode(255, 800, 285, 800) + W([[250, 770], [255, 770]]) + W([[285, 770], [300, 770], [300, 800], [285, 800]])) +
+         `</g><g transform="translate(70 0)">` + card(350, 'pulse transformer', 'signal + power · D-limited', S.ind(395, 760, 395, 820, '', '', -1) + S.ind(425, 820, 425, 760, '', '', 1) + `<path d="M408 758 V822 M412 758 V822" stroke="var(--ink)" stroke-width="1.4"/>`) +
+         `</g><g transform="translate(105 0)">` + card(510, 'iso DC/DC + isolator', 'any D · −V_EE · CMTI', S.ind(555, 760, 555, 820, '', '', -1) + S.ind(585, 820, 585, 760, '', '', 1) + `<path d="M570 752 V828" stroke="var(--c5)" stroke-dasharray="4 3" stroke-width="1.4"/>`, 1) + '</g>', 8);
+
+  /* ============ STEP 8 — protection */
+  add(8, `<rect x="338" y="350" width="40" height="18" rx="3" fill="var(--new)" fill-opacity=".1" stroke="var(--ink)" stroke-width="1.2"/>` + note(358, 363, 'UVLO', { fs: 10, b: 1 }));
+  add(8, pin(520, 498, 'CLAMP', 1) + W([[524, 498], [665, 498], [665, 430]]) + S.dot(665, 430)  + call(560, 580, 620, 502, 'Miller clamp: bypasses R_G', { a: 'start', fs: 11.5, dy: 14 }));
+  add(8, pin(480, 330, 'DESAT', 1) + W([[480, 326], [480, 200], [520, 200]]) + S.res(520, 200, 566, 200, 'R_DS', '', 1) + W([[566, 200], [590, 200]]) + S.diode(590, 200, 630, 200, 'D_HV', '', 1) + W([[630, 200], [900, 200]]) + S.dot(900, 200) +
+    S.dot(500, 200) + W([[500, 200], [500, 218]]) + S.cap(500, 218, 500, 242, '', '', -1) + note(484, 236, 'C_blk', { a: 'end', fs: 12, m: true }) + com(500, 248, '') + note(488, 356, 'I_chg ↓', { a: 'start', fs: 10.5, m: false, c: MU }));
+  add(8, pin(330, 500, 'FLT', -1) + W([[326, 500], [170, 500]]) + S.head(172, 500, Math.PI, 'var(--ink)') + note(250, 516, 'fault → MCU', { fs: 11, c: MU }));
+  add(8, call(440, 625, 523, yL + 4, 'soft turn-off on fault', { a: 'start', fs: 11.5, dy: 14 }) + note(300, 600, '−4 V off-bias', { a: 'start', fs: 11, c: MU }));
+  add(8, call(640, 662, 692, 485, 'R_GS ∥ TVS: gate never floats', { a: 'start', fs: 11.5, dy: 14 }));
+
+  /* ============ STEP 9 — the neighbouring switch */
+  const q2 = S.nmos(900, 740, { k: 1.3 });         // g (861,740) d (900,696) s (900,784)
+  add(9, q2.svg + W([[900, 660], [900, q2.d[1]]]) + W([[900, q2.s[1]], [900, 830]]) + S.gnd(900, 830) + note(948, 700, 'Q_2', { a: 'start', fs: 15, m: true }));
+  add(9, S.box(700, 718, 104, 44, '', { fill: '#fff' }) + note(752, 737, 'driver 2', { fs: 11.5 }) + note(752, 752, 'held off', { fs: 10, c: MU }) + W([[804, 740], [814, 740]]) + S.res(814, 740, 856, 740, '', '', 1) + W([[856, 740], [861, 740]]));
+  add(9, `<circle cx="922" cy="740" r="17" fill="none" stroke="var(--new)" stroke-width="2"/>` + note(944, 768, 'D_2 recovers', { a: 'start', fs: 12, b: 1, c: NEW }));
+  add(9, `<path d="M965 805 V705" stroke="var(--c3)" stroke-width="2.2"/>` + S.head(965, 700, -Math.PI / 2, 'var(--c3)') + note(975, 806, 'i_L in D_2 (before)', { a: 'start', fs: 11.5, c: 'var(--c3)' }));
+  add(9, `<path d="M1060 330 V560" stroke="var(--c2)" stroke-width="2.2"/>` + S.head(1060, 565, Math.PI / 2, 'var(--c2)') + note(1068, 450, 'i_Q1 =', { a: 'start', fs: 12, c: 'var(--c2)', m: false }) + note(1068, 466, 'I_L + I_rr', { a: 'start', fs: 12, c: 'var(--c2)', m: false }));
+  add(9, `<path d="M890 690 C 840 690, 845 715, 858 735" fill="none" stroke="var(--c5)" stroke-width="1.8" stroke-dasharray="4 3"/>` + S.head(858, 736, 1.1, 'var(--c5)') + note(816, 690, 'C_GD2·dv/dt', { a: 'end', fs: 11.5, c: 'var(--c5)', m: false }) + note(816, 705, '→ false turn-on', { a: 'end', fs: 11, c: 'var(--c5)' }));
+  add(9, call(600, 662, 586, yH + 6, 'R_G,on sets di/dt of Q_1 → I_rr of D_2', { a: 'start', fs: 12, b: 1, c: NEW, dy: 18 }));
+
+  /* ---------- pages */
+  const STEPS = [
+    ['The switch', '3-terminal, voltage-controlled'],
+    ['Its parasitics', 'what the driver really sees'],
+    ['Drive it from the MCU?', 'why a driver is needed'],
+    ['Gate driver + gate resistors', 'charge the gate fast, damp the loop'],
+    ['Kelvin source', 'take L_S out of the gate loop'],
+    ['High side → bootstrap', 'a floating supply for a floating source'],
+    ['Other floating supplies', 'when bootstrap is not enough'],
+    ['Protection', 'UVLO · clamp · −V_EE · DESAT · soft-off'],
+    ['The neighbouring switch', 'our turn-on = its diode recovery']];
+  const SIDE = {
+    1: { f: ['i_D = K\\left(v_{GS}-V_{TH}\\right)^2', 'R_{DS(on)}\\;\\text{when}\\; v_{GS}\\gg V_{TH}'], s: ['The gate draws <b>no DC current</b> — it is a capacitor.', 'Ask: what does the gate need from us? <b>charge</b>, fast.'] },
+    2: { f: ['C_{iss}=C_{GS}+C_{GD}', 'C_{rss}=C_{GD},\\quad C_{oss}=C_{DS}+C_{GD}', 'Q_G=\\int i_G\\,\\mathrm{d}t \\;(\\text{datasheet})'], s: ['<b>C<sub>GD</sub> (Miller)</b> → plateau and dv/dt coupling.', 'Typical: L<sub>G</sub> 2–10 nH, L<sub>S</sub> 1–5 nH (TO-247 ≈ 10 nH total), R<sub>G,int</sub> 0.5–5 Ω.'] },
+    3: { f: ['t_{sw}\\approx\\frac{Q_{G}}{I_{G}}', 'P_{sw}\\approx\\tfrac12 V_{DS}I_D\\left(t_r+t_f\\right)f_{sw}'], s: ['3.3 V, 20 mA → µs edges → <b>watts of switching loss</b>.', 'V<sub>plateau</sub> ≈ 5–7 V: the MCU cannot even reach it.'] },
+    4: { f: ['I_{G,pk}=\\frac{V_{DD}}{R_{OH}+R_{G,on}+R_{G,int}}', 'P_{G}=Q_G\\,V_{DD}\\,f_{sw}', '\\zeta=\\frac{R_{G,tot}}{2}\\sqrt{\\frac{C_{iss}}{L_G}}\\ge 0.7'], s: ['<b>R<sub>G,on</sub></b> sets di/dt & dv/dt; <b>R<sub>G,off</sub></b> smaller → holds the gate off.', 'Driver right next to the switch: loop area = inductance.'] },
+    5: { f: ['v_{GS,eff}=v_{drv}-L_S\\frac{\\mathrm{d}i_D}{\\mathrm{d}t}', '5\\,\\text{nH}\\times 2\\,\\text{A/ns}=10\\,\\text{V}'], s: ['Without K: L<sub>S</sub> is <b>negative feedback</b> → slower, more loss.', 'With K: the gate return no longer carries the power current.'] },
+    6: { f: ['C_{boot}\\ge\\frac{Q_G+\\left(I_{QBS}+I_{lk}\\right)D_{max}/f_{sw}}{\\Delta V_{boot}}', 'C_{boot}\\approx 10\\,Q_G/\\Delta V\\;(\\text{rule})'], s: ['Refresh only while the low side is on: <b>D &lt; 100 %</b>, start-up pre-charge.', 'D<sub>boot</sub>: fast, V<sub>RRM</sub> ≥ V<sub>bus</sub>. SW undershoot → over-charge. Level shift needs CMTI.'] },
+    7: { f: ['i_{CM}=C_{iso}\\frac{\\mathrm{d}v}{\\mathrm{d}t}', '10\\,\\text{pF}\\times 100\\,\\text{V/ns}=1\\,\\text{A}'], s: ['Use isolated supply when: <b>D → 100 %</b>, low f<sub>sw</sub>, SiC (−V<sub>EE</sub>), many switches.', 'Ask for low C<sub>iso</sub> (&lt; 5 pF) and CMTI &gt; 100 V/ns.'] },
+    8: { f: ['t_{blk}=\\frac{C_{blk}V_{th}}{I_{chg}}', '100\\,\\text{pF}\\cdot 9\\,\\text{V}/0.5\\,\\text{mA}=1.8\\,\\mu\\text{s}', '\\Delta V_{GS}\\approx R_{off}C_{GD}\\frac{\\mathrm{d}v}{\\mathrm{d}t}'], s: ['<b>UVLO</b>: never half-on. <b>Clamp / −V<sub>EE</sub></b>: stay off under dv/dt.', '<b>DESAT</b>: SiC short-circuit time ≈ 2–3 µs → fast blanking; then <b>soft</b> turn-off (L·di/dt).'] },
+    9: { f: ['\\frac{\\mathrm{d}i}{\\mathrm{d}t}\\approx\\frac{V_{DD}-V_{pl}}{R_{G,tot}C_{iss}/g_{fs}+L_S}', 'Q_{rr}\\approx\\tfrac12 I_{rr}t_{rr},\\quad I_{rr}\\uparrow \\text{with}\\; \\mathrm{d}i/\\mathrm{d}t', 'E_{on}\\approx E_{on,0}+Q_{rr}V_{bus}', 'v_{pk}=V_{bus}+L_{\\sigma}\\frac{\\mathrm{d}i_{rr}}{\\mathrm{d}t}'], s: ['Faster turn-on of Q<sub>1</sub> → bigger I<sub>rr</sub>, snappier D<sub>2</sub>, overshoot, EMI; slower → more E<sub>on</sub>.', 'Fix: R<sub>G,on</sub> tuning, SiC/GaN (Q<sub>rr</sub> ≈ 0), clamp/−V<sub>EE</sub> on Q<sub>2</sub>.'], wave: 1 } };
+  function wave() {   // i_Q1 / i_D2 / v_SW during Q1 turn-on
+    let w = '<svg viewBox="0 0 280 150" style="width:100%;height:auto">';
+    w += '<path d="M20 120 H270 M20 10 V140" stroke="#999" stroke-width="1"/>';
+    w += '<path d="M20 108 H80 L118 48 L132 30 L150 58 L170 66 H270" fill="none" stroke="var(--c2)" stroke-width="2"/>';
+    w += '<path d="M20 66 H80 L118 120 L132 138 L150 112 L170 108 H270" fill="none" stroke="var(--c3)" stroke-width="2" stroke-dasharray="5 3"/>';
+    w += '<path d="M20 16 H130 L165 104 H270" fill="none" stroke="var(--c1)" stroke-width="2"/>';
+    w += '<text x="200" y="60" style="font-size:12px;fill:var(--c2)">i_Q1</text><text x="200" y="100" style="font-size:12px;fill:var(--c3)">i_D2</text><text x="200" y="14" style="font-size:12px;fill:var(--c1)">v_SW (drops)</text>';
+    w += '<path d="M132 30 V12" stroke="var(--c2)"/><text x="136" y="22" style="font-size:11px;fill:var(--c2)">I_L + I_rr</text><text x="134" y="148" style="font-size:11px;fill:var(--c3)">−I_rr</text>';
+    return w.replace(/(i|v|I)_([A-Za-z0-9]+)/g, (m, a, b) => `${a}<tspan dy="3" font-size="9">${b}</tspan><tspan dy="-3">​</tspan>`) + '</svg>';
+  }
+  let html = `<section class="page cover"><h1>Building a gate drive on the board</h1><p>Teaching cheat sheet · EE561 Gate Drive Design · not part of the slides. Each page adds one layer to the same drawing; <span style="color:var(--new);font-weight:600">red</span> = what to add now.</p><ol>${STEPS.map(s => `<li><b>${s[0]}</b> — <span style="color:var(--muted)">${Kit.hsub(s[1])}</span></li>`).join('')}</ol></section>`;
+  for (let k = 1; k <= 9; k++) {
+    let body = '';
+    layers.forEach(l => { if (l.from > k || l.until <= k) return; body += l.from === k ? `<g style="--ink:#c8102e">${l.svg}</g>` : l.svg; });
+    const sd = SIDE[k];
+    html += `<section class="page"><div class="hd"><span class="n">${k}</span><h1>${STEPS[k - 1][0]} <span style="font:400 15px var(--font);color:var(--muted)">— ${Kit.hsub(STEPS[k - 1][1])}</span></h1><div class="prog">${STEPS.map((_, i) => `<i class="${i + 1 < k ? 'on' : i + 1 === k ? 'now' : ''}"></i>`).join('')}</div></div>` +
+      `<div class="draw">${S.svg(1140, 760, body, { x0: 20, y0: 130, h: '100%' })}</div>` +
+      `<div class="side"><h3>Formulas</h3>${sd.f.map(f => `<span class="eq" data-tex="${f}"></span>`).join('')}${sd.wave ? '<h3>Waveforms at Q<sub>1</sub> turn-on</h3>' + wave() : ''}<h3>Say</h3>${sd.s.map(s => `<div class="say">${s}</div>`).join('')}<div style="flex:1"></div><div class="legend"><span></span>new on this page</div></div></section>`;
+  }
+  document.getElementById('pages').innerHTML = html;
+  TeX.typeset(); TeX.italicSymbols();
+  // zoom every page to what is drawn on it (the board grows outward page by page)
+  document.querySelectorAll('.draw svg').forEach(sv => {
+    const b = sv.getBBox(), m = 28, w = Math.max(b.width + 2 * m, 640), h = Math.max(b.height + 2 * m, 440);
+    sv.setAttribute('viewBox', `${b.x + b.width / 2 - w / 2} ${b.y + b.height / 2 - h / 2} ${w} ${h}`);
+  });
+})();
+</script>
+</body></html>

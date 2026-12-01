@@ -26,6 +26,7 @@ cat <<'TAIL'
 <script src="js/sch.js"></script>
 <script src="js/figs.js"></script>
 <script src="js/figs2.js"></script>
+<script src="js/figs3.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
 </body>

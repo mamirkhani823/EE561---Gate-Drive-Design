@@ -109,7 +109,7 @@
   } });
 
   /* ---------- turn-off ---------- */
-  Deck.hook('s-toff', { enter(s) {
+  Deck.hook('s-negbias', { enter(s) {
     const btns = s.querySelectorAll('#toffBtns .btn');
     const run = (vo) => {
       btns.forEach(b => b.classList.toggle('on', +b.dataset.v === vo));
@@ -119,6 +119,32 @@
     };
     btns.forEach(b => b.onclick = () => run(+b.dataset.v));
     run(0);
+  } });
+
+
+  /* ---------- turn-off, step by step (0 V off level) ---------- */
+  Deck.hook('s-toff', { enter() {
+    const r = G.switchSim(Object.assign({ Voff: 0, RgOn: 10, RgOff: 10, tOn: 5e-9, tOff: 200e-9, tEnd: 420e-9 }, TEACH));
+    twoPanel($('toff0Plot'), r, 190e-9, 400e-9, { hl: [{ y: r.p_.Vth, label: 'V_TH', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl', color: '--muted' }], hl2: [{ y: r.p_.Vbus, label: 'V_bus', color: '--muted' }] });
+    const Ron = r.p_.RdrvOn + r.p_.RgOn + r.p_.Rgi, Roff = r.p_.RdrvOff + r.p_.RgOff + r.p_.Rgi;
+    readout($('toff0Read'), [['E_off', (r.Eoff * 1e6).toFixed(1) + ' µJ'], ['v_DS peak', r.vdsPeak.toFixed(0) + ' V'], ['I_G,pl at turn-on (one 10 Ω)', ((r.p_.Von - r.Vpl_theory) / Ron).toFixed(2) + ' A'], ['I_G,pl at turn-off (one 10 Ω)', ((r.Vpl_theory) / Roff).toFixed(2) + ' A']]);
+  } });
+
+  /* ---------- turn-on vs turn-off: neighbour-diode recovery grows with our turn-on di/dt ---------- */
+  Deck.hook('s-asym', { enter(s) {
+    const QRR = 60e-9, btns = s.querySelectorAll('#asymBtns .btn');
+    const didt = r => { let m = 0; const IL = r.p_.IL; for (let k = 1; k < r.t.length; k++) { if (r.t[k] < r.p_.tOn || r.t[k] > r.p_.tOff) continue; if (r.id[k] > 0.1 * IL && r.id[k] < 0.9 * IL) m = Math.max(m, (r.id[k] - r.id[k - 1]) / (r.t[k] - r.t[k - 1])); } return m; };
+    const run = (rg) => {
+      btns.forEach(b => b.classList.toggle('on', +b.dataset.v === rg));
+      const base = Object.assign({ RgOn: rg, tOn: 5e-9, tOff: 400e-9, tEnd: 300e-9 }, TEACH);
+      const d0 = didt(G.switchSim(Object.assign({}, base, { Irr: 0 })));
+      const Irr = Math.sqrt(QRR * d0);
+      const r = G.switchSim(Object.assign({}, base, { Irr }));
+      twoPanel($('asymPlot'), r, 0, 260e-9, { hl2: [{ y: r.p_.Vbus, label: 'V_bus', color: '--muted' }] });
+      readout($('asymRead'), [['di/dt', (d0 / 1e9).toFixed(2) + ' A/ns'], ['I_rr ≈ √(Q_rr·di/dt)', Irr.toFixed(1) + ' A'], ['i_D peak', r.idPeak.toFixed(1) + ' A'], ['E_on (+Q_rr·V_bus)', ((r.Eon + QRR * r.p_.Vbus) * 1e6).toFixed(0) + ' µJ']]);
+    };
+    btns.forEach(b => b.onclick = () => run(+b.dataset.v));
+    run(10);
   } });
 
   /* ---------- playground ---------- */

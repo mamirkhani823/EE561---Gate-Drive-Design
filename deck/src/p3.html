@@ -1,5 +1,6 @@
-<!-- ============================================================ PART 3: DESIGN FLOW & COMPONENTS -->
-<section class="slide" data-min="1" data-title="Design flow, step by step" data-section="③ Design & components" id="s-flow" data-steps="9">
+
+<!-- ============================================================ ⑤ Design & components -->
+<section class="slide" data-min="1" data-title="Design flow, step by step" data-section="⑤ Design & components" id="s-flow" data-steps="9">
   <div class="sh"><div><div class="kicker">Design diagram</div><h2>Gate-drive design flow, step by step</h2></div><div><span class="tag app">▶ App follows this flow</span><span class="cite">[8], [1]</span></div></div>
   <div class="body" style="grid-template-columns:1.55fr 1fr">
     <svg class="flowchart" viewBox="0 0 960 700" style="width:100%;height:700px" id="flowSvg"></svg>
@@ -8,7 +9,7 @@
   <aside class="notes"><p>1 min. Nine clicks; each arrow appears with the block it leads to. Four phases: specify (1–3), choose (4–6), supply and protect (7–8), verify (9, with the loop back to R<sub>G</sub>). Ben Ghorbal &amp; Naouar [8] formalise a similar flow. The next slide follows exactly these nine steps on one design.</p></aside>
 </section>
 
-<section class="slide" data-min="3.5" data-title="Worked example: the 9 steps" data-section="③ Design & components" id="s-example" data-steps="9">
+<section class="slide" data-min="3.5" data-title="Worked example: the 9 steps" data-section="⑤ Design & components" id="s-example" data-steps="9">
   <div class="sh"><div><div class="kicker">Worked example · follows the flow</div><h2>400 V SiC half-bridge, 100 kHz: built step by step</h2></div><div class="cite">[4], [5], [7], [9]</div></div>
   <div class="body" style="grid-template-columns:1.62fr 1fr;gap:16px">
     <div class="card tight" style="display:flex;align-items:center"><div class="fig" id="figWx"></div></div>
@@ -20,36 +21,7 @@
   <aside class="notes"><p>3.5 min. One click per flow step; the schematic grows as each part is calculated (new parts glow). Spend the time on step 4 (why not a bootstrap HVIC, yet a bootstrap is still used for the high-side supply) and step 5 (R<sub>G</sub> numbers). The final schematic and BOM are on the next slide.</p></aside>
 </section>
 
-<section class="slide" data-min="0.5" data-title="Worked example: BOM and checks" data-section="③ Design & components" id="s-bom">
-  <div class="sh"><div><div class="kicker">Worked example · result</div><h2>Bill of materials and the final check list</h2></div><div class="tiny">indicative 1-pc prices, Nov 2026</div></div>
-  <div class="body" style="grid-template-columns:1.5fr 1fr">
-    <table class="small">
-      <tr><th>Ref.</th><th>Qty</th><th>Value / rating</th><th>Example</th><th>≈ €</th></tr>
-      <tr><td>U1</td><td>1</td><td>isolated dual driver, 4/6 A, UVLO 12 V, 125 V/ns, 5.7 kV<sub>rms</sub></td><td>TI UCC21530 (SOIC-14 WB)</td><td>2.90</td></tr>
-      <tr><td>R<sub>on</sub></td><td>2</td><td>2.2 Ω, 0805, pulse-rated</td><td>Vishay CRCW-HP / Panasonic ERJ-P</td><td>0.20</td></tr>
-      <tr><td>R<sub>off</sub> + D<sub>off</sub></td><td>2 + 2</td><td>1 Ω 0805 + 40 V/1 A Schottky</td><td>SOD-123F Schottky</td><td>0.40</td></tr>
-      <tr><td>R<sub>GS</sub></td><td>2</td><td>10 kΩ, 0603, at the gate–Kelvin pins</td><td>—</td><td>0.04</td></tr>
-      <tr><td>C+ / C−</td><td>4</td><td>1 µF 50 V X7R 0805 (+100 nF at the pins)</td><td>—</td><td>0.30</td></tr>
-      <tr><td>Z, R<sub>Z</sub></td><td>2 + 2</td><td>3.9 V Zener 0.5 W, 4.7 kΩ</td><td>BZT52C3V9</td><td>0.15</td></tr>
-      <tr><td>D<sub>boot</sub>, R<sub>boot</sub></td><td>1 + 1</td><td>650 V SiC Schottky 1–2 A (no Q<sub>rr</sub>), 2.2 Ω</td><td>—</td><td>0.70</td></tr>
-      <tr><td>C<sub>VCCI</sub>, R<sub>DT</sub></td><td>2 + 1</td><td>100 nF + 1 µF; 10 kΩ → ≈ 100 ns</td><td>—</td><td>0.06</td></tr>
-      <tr><td>Aux supply</td><td>1</td><td>isolated DC/DC ≥ 1 W, 22 V, C<sub>iso</sub> &lt; 10 pF</td><td>module or SN6505 + transformer</td><td>≈ 4</td></tr>
-      <tr><th colspan="4">Driver section per half-bridge (without the SiC switches)</th><th>≈ 9</th></tr>
-    </table>
-    <div class="card small"><h3>Checks against the flow</h3><ul>
-      <li>I<sub>pk</sub> 2.5 A source / 3.3 A sink ≤ 4 / 6 A ✓</li>
-      <li>ΔV = 22 V ≤ V<sub>DD,max</sub> 25 V ✓ · UVLO 12 V below +18 V ✓</li>
-      <li>CMTI 125 V/ns ≥ 2 × 50 V/ns ✓</li>
-      <li>ζ<sub>on</sub> ≈ 1.6, ζ<sub>off</sub> ≈ 1.2 ✓</li>
-      <li>crosstalk: 3.0 V pulse vs 5.7 V margin ✓ (0 V off would fail)</li>
-      <li>bias 0.31 W of ≥ 1 W ✓ · C<sub>boot</sub> ripple ≈ 0.14 V ✓</li>
-      <li>creepage at 400 V: 4 mm basic, package 8 mm ✓</li>
-      <li>verify: <code>05_sic_negative_bias.cir</code> with the layout L values</li></ul></div>
-  </div>
-  <aside class="notes"><p>30 s. The driver section costs about the same as one SiC switch. Every line of the checklist is one of the flow steps.</p></aside>
-</section>
-
-<section class="slide" data-min="1" data-title="Component selection guide" data-section="③ Design & components" id="s-comp">
+<section class="slide" data-min="1" data-title="Component selection guide" data-section="⑤ Design & components" id="s-comp">
   <div class="sh"><div><div class="kicker">Component selection guide</div><h2>The parts around the driver</h2></div><div class="cite">[1], [2], [9], [5]</div></div>
   <div class="body">
     <table class="small">
@@ -67,8 +39,9 @@
   <aside class="notes"><p>1.5 min. Highlight two things people forget: pulse rating of R<sub>G</sub> (a 0402 cracks) and the bypass capacitor on the negative rail.</p></aside>
 </section>
 
-<!-- ============================================================ PART 4: PROTECTION -->
-<section class="slide" data-min="0.5" data-title="Protection map" data-section="④ Protection" id="s-prot">
+
+<!-- ============================================================ ⑥ Protection -->
+<section class="slide" data-min="0.5" data-title="Protection map" data-section="⑥ Protection" id="s-prot">
   <div class="sh"><div><div class="kicker">Protections in gate drivers</div><h2>What can go wrong, and which feature catches it</h2></div><div class="cite">[4], [5], [6], [14]</div></div>
   <div class="body" style="grid-template-rows:1fr auto"><div class="cols3" style="display:grid;gap:22px">
     <div class="card"><h3>Supply faults</h3><ul class="small"><li><b>UVLO</b> (both sides): never drive in the linear region.</li><li><b>Power-good / RDY</b> pin to the controller.</li><li>Gate pull-down when unpowered (R<sub>GS</sub>, active pull-down inside).</li></ul></div>
@@ -79,7 +52,7 @@
   <aside class="notes"><p>30 s. Map, not detail; the next five slides go through it. Mention the protection response is useless if the fault line is not read by the controller firmware — a classic in debugging.</p></aside>
 </section>
 
-<section class="slide" data-min="1" data-title="UVLO, interlock, dead time" data-section="④ Protection" id="s-uvlo">
+<section class="slide" data-min="1" data-title="UVLO, interlock, dead time" data-section="⑥ Protection" id="s-uvlo">
   <div class="sh"><div><div class="kicker">Protection 1 · supply and timing</div><h2>UVLO, interlock and dead time: never drive half-way</h2></div><div class="cite">[1], [4], [7]</div></div>
   <div class="body" style="grid-template-columns:1.5fr 1fr">
     <div class="card plotbox" id="uvPlot" style="height:690px"></div>
@@ -92,7 +65,7 @@
   <aside class="notes"><p>1 min. Top plot: V<sub>DD</sub> ramps up and down; the output is enabled only between the thresholds. Bottom: logic inputs and gate voltages of a half-bridge. Shrink the dead time below the delay mismatch plus fall time: the red overlap is shoot-through.</p></aside>
 </section>
 
-<section class="slide" data-min="1.5" data-title="Active Miller clamp" data-section="④ Protection" id="s-clamp">
+<section class="slide" data-min="1.5" data-title="Active Miller clamp" data-section="⑥ Protection" id="s-clamp">
   <div class="sh"><div><div class="kicker">★ Protection 2 · the one to remember</div><h2>Active Miller clamp: stiff only when OFF</h2></div><div><span class="tag spice">▶ LTspice 03_crosstalk_miller_clamp.cir</span><span class="cite">[4], [10], [1]</span></div></div>
   <div class="body cols2">
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -111,7 +84,7 @@
   <aside class="notes"><p>1.5 min. Ilker Hoca asked for this specifically. Explain the three steps on the circuit, then the plot: OFF-switch gate voltage while the other switch turns on. Red: R<sub>off</sub> = 10 Ω only — crosses V<sub>TH</sub>. Green: with clamp. Move “clamp trace L” to 30 nH and R<sub>G,I</sub> to 8 Ω: the clamp loses — that is why SiC modules still use −4…−5 V. Typical parts: UCC5350MC, 1ED3124MC12H, UCC21750 (internal clamp, 1–2 A).</p></aside>
 </section>
 
-<section class="slide" data-min="1.25" data-title="DESAT short-circuit protection" data-section="④ Protection" id="s-desat">
+<section class="slide" data-min="1.25" data-title="DESAT short-circuit protection" data-section="⑥ Protection" id="s-desat">
   <div class="sh"><div><div class="kicker">★ Protection 3 · short circuit</div><h2>DESAT detection: race against the withstand time</h2></div><div class="cite">[4], [7], [6]</div></div>
   <div class="body c64">
     <div class="card plotbox" id="dsPlot" style="height:690px"></div>
@@ -126,7 +99,7 @@
   <aside class="notes"><p>1.5 min. Switch to SiC with the IGBT settings: detection takes too long → FAIL. Shrink C<sub>blk</sub> and the internal blanking until it passes. Soft turn-off limits the L·di/dt spike at a current 3–10× nominal.</p></aside>
 </section>
 
-<section class="slide" data-min="1" data-title="Soft turn-off and active clamping" data-section="④ Protection" id="s-softoff">
+<section class="slide" data-min="1" data-title="Soft turn-off and active clamping" data-section="⑥ Protection" id="s-softoff">
   <div class="sh"><div><div class="kicker">Protection 4 · switching off a fault</div><h2>Soft turn-off and active clamping</h2></div><div class="cite">[4], [6], [14], [24]</div></div>
   <div class="body c64">
     <div class="card plotbox" id="soPlot" style="height:690px"></div>
@@ -140,7 +113,7 @@
   <aside class="notes"><p>1 min. Live model: 450 V bus, 80 nH loop, 650 V device. Red: normal 1 Ω turn-off of 50 A overshoots past 650 V. Blue: soft-off (22 Ω) stays below, at the cost of energy (fine for a rare fault). Green: TVS active clamp at 560 V limits the peak while keeping the normal turn-off fast. Infineon X3 drivers and PI SCALE drivers implement both.</p></aside>
 </section>
 
-<section class="slide" data-min="0.75" data-title="Intelligent gate drivers" data-section="④ Protection" id="s-smart">
+<section class="slide" data-min="0.75" data-title="Intelligent gate drivers" data-section="⑥ Protection" id="s-smart">
   <div class="sh"><div><div class="kicker">Intelligent / active gate drivers</div><h2>Shape the edge instead of picking one R<sub>G</sub></h2></div><div class="cite">[11], [10]</div></div>
   <div class="body c64">
     <div class="card plotbox" id="agdPlot" style="height:690px"></div>
@@ -156,3 +129,4 @@
   </div>
   <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage turn-off drive: about 25 % less overshoot than 2 Ω, with E<sub>off</sub> much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
 </section>
+
