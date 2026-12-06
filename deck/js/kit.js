@@ -14,11 +14,13 @@
 
   function sub(s) {
     s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // explicit group: t_{d(on)}
+    s = s.replace(/(^|[^A-Za-z0-9])([A-Za-z])_\{([^}]*)\}/g, '$1<tspan class="mi" font-style="italic" font-family="Source Serif 4, Georgia, serif">$2</tspan><tspan dy="0.36em" font-size="72%" font-style="normal" font-family="Source Serif 4, Georgia, serif">$3</tspan><tspan dy="-0.26em">\u200B</tspan>');
     s = s.replace(/(^|[^A-Za-z0-9])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<tspan class="mi" font-style="italic" font-family="Source Serif 4, Georgia, serif">$2</tspan>_');
     // dy-based subscripts (baseline-shift mis-measures text width for middle/end-anchored text in Chrome)
     return s.replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<tspan dy="0.36em" font-size="72%" font-style="normal" font-family="Source Serif 4, Georgia, serif">$1</tspan><tspan dy="-0.26em">\u200B</tspan>');
   }
-  function hsub(s) { return String(s).replace(/(^|[^A-Za-z0-9<\/])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<i class="v">$2</i>_').replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
+  function hsub(s) { return String(s).replace(/(^|[^A-Za-z0-9<\/])([A-Za-z])_\{([^}]*)\}/g, '$1<i class="v">$2</i><sub>$3</sub>').replace(/(^|[^A-Za-z0-9<\/])([A-Za-zΔτωζη])_(?=[A-Za-z0-9,α-ωµ])/g, '$1<i class="v">$2</i>_').replace(/_([A-Za-z0-9,α-ωµ]+)/g, '<sub>$1</sub>'); }
   function setT(t, s) { if (String(s).indexOf('_') < 0) t.textContent = s; else t.innerHTML = sub(s); }
   function plot(container, o) {
     const r = container.getBoundingClientRect();

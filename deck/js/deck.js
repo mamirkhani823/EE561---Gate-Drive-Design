@@ -115,7 +115,7 @@
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   const toc = document.getElementById('tocGrid');
   if (toc) {
-    toc.innerHTML = groups().map(g => `<div class="card tight tocg"><div class="kicker" style="font-size:14px">${esc(g.sec)}</div>${g.items.map(x => `<a class="tocl" data-i="${x.i}"><span>${x.i + 1}</span>${esc(x.t)}${x.min === 0 ? ' <em>(optional)</em>' : ''}</a>`).join('')}</div>`).join('');
+    toc.innerHTML = groups().map(g => { const bk = g.sec === 'Backup'; return `<div class="card tight tocg${bk ? ' tocb' : ''}"><div class="kicker" style="font-size:14px">${esc(g.sec)}</div>${g.items.map(x => `<a class="tocl" data-i="${x.i}"><span>${x.i + 1}</span>${esc(x.t)}${x.min === 0 && !bk ? ' <em>(optional)</em>' : ''}</a>`).join('')}</div>`; }).join('');
     toc.querySelectorAll('.tocl').forEach(a => a.onclick = e => { e.stopPropagation(); show(+a.dataset.i, 0); });
   }
   const idx = document.getElementById('indexPanel');

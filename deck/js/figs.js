@@ -17,7 +17,7 @@
     h += W([[360, top], [360, 50]]) + W([[360, bot], [360, 350]]) + m.svg;
     h += S.dot(gx, 200) + S.dot(360, top) + S.dot(360, bot) + term(110, 200) + term(360, 50) + term(360, 350);
     h += L(96, 206, 'G', { a: 'end', b: 1, fs: 18 }) + L(376, 56, 'D', { a: 'start', b: 1, fs: 18 }) + L(376, 356, 'S', { a: 'start', b: 1, fs: 18 });
-    h += L(450, 380, 'channel: i_D = K(v_GS − V_TH)²', { fs: 15, c: 'var(--muted)' });
+    h += L(450, 372, 'channel in saturation (v_DS ≥ v_GS − V_TH):', { fs: 14, c: 'var(--muted)', m: false }) + L(450, 392, 'i_D = K(v_GS − V_TH)²', { fs: 15, c: 'var(--muted)', m: false });
     put('figCaps', S.svg(600, 395, h, { mh: '330px' }));
   })();
 

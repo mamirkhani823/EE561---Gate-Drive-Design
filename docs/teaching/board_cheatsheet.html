@@ -19,7 +19,7 @@ body{margin:0;font-family:var(--font);color:var(--ink);background:#e9e9ec}
 .draw svg{width:100%;height:100%}
 .side{border-left:1px solid var(--line);padding-left:5mm;display:flex;flex-direction:column;gap:9px;font-size:12.5px;line-height:1.35}
 .side h3{font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 0}
-.side .eq{font-size:16px;margin:2px 0;display:block}
+.side .eq{font-size:15px;margin:2px 0;display:block;white-space:nowrap}
 .side .say{border-left:3px solid var(--new);padding:2px 0 2px 8px}
 .side .say b{color:var(--new)}
 .legend{font-size:11px;color:var(--muted)}
@@ -63,7 +63,7 @@ i.v{font-family:var(--serif)}
   add(1, q.svg);
   add(1, W([[834, 430], [834, 430]]));
   add(1, note(960, 300, 'D', { fs: 16, m: false }) + note(960, 572, 'S', { fs: 16 }) + note(760, 422, 'G', { fs: 16 }), 2);
-  add(1, call(1010, 455, 952, 432, 'body diode', { a: 'start', dx: 4 }) + note(1000, 520, 'i_D = K (v_GS − V_TH)²', { a: 'start', fs: 13, c: MU, m: false }), 2);
+  add(1, call(1010, 455, 952, 432, 'body diode', { a: 'start', dx: 4 }) + note(1000, 520, 'i_D = K (v_GS − V_TH)²  (saturation only)', { a: 'start', fs: 13, c: MU, m: false }), 2);
   add(1, W([[900, 355], [900, 240]]) + W([[900, 505], [900, 600]]) + W([[834, 430], [700, 430]]), 2);
 
   /* ============ STEP 2 — parasitics (inside the package) */
@@ -162,7 +162,7 @@ i.v{font-family:var(--serif)}
     ['Protection', 'UVLO · clamp · −V_EE · DESAT · soft-off'],
     ['The neighbouring switch', 'our turn-on = its diode recovery']];
   const SIDE = {
-    1: { f: ['i_D = K\\left(v_{GS}-V_{TH}\\right)^2', 'R_{DS(on)}\\;\\text{when}\\; v_{GS}\\gg V_{TH}'], s: ['The gate draws <b>no DC current</b> — it is a capacitor.', 'Ask: what does the gate need from us? <b>charge</b>, fast.'] },
+    1: { f: ['v_{GS}<V_{TH}:\\quad i_D\\approx 0', 'v_{DS}\\ge v_{GS}-V_{TH}:\\quad i_D=K\\left(v_{GS}-V_{TH}\\right)^2', 'v_{DS}< v_{GS}-V_{TH}:\\quad i_D\\approx v_{DS}/R_{DS(on)}'], s: ['The gate draws <b>no DC current</b> — it is a capacitor.', 'Ask: what does the gate need from us? <b>charge</b>, fast.'] },
     2: { f: ['C_{iss}=C_{GS}+C_{GD}', 'C_{rss}=C_{GD},\\quad C_{oss}=C_{DS}+C_{GD}', 'Q_G=\\int i_G\\,\\mathrm{d}t \\;(\\text{datasheet})'], s: ['<b>C<sub>GD</sub> (Miller)</b> → plateau and dv/dt coupling.', 'Typical: L<sub>G</sub> 2–10 nH, L<sub>S</sub> 1–5 nH (TO-247 ≈ 10 nH total), R<sub>G,int</sub> 0.5–5 Ω.'] },
     3: { f: ['t_{sw}\\approx\\frac{Q_{G}}{I_{G}}', 'P_{sw}\\approx\\tfrac12 V_{DS}I_D\\left(t_r+t_f\\right)f_{sw}'], s: ['3.3 V, 20 mA → µs edges → <b>watts of switching loss</b>.', 'V<sub>plateau</sub> ≈ 5–7 V: the MCU cannot even reach it.'] },
     4: { f: ['I_{G,pk}=\\frac{V_{DD}}{R_{OH}+R_{G,on}+R_{G,int}}', 'P_{G}=Q_G\\,V_{DD}\\,f_{sw}', '\\zeta=\\frac{R_{G,tot}}{2}\\sqrt{\\frac{C_{iss}}{L_G}}\\ge 0.7'], s: ['<b>R<sub>G,on</sub></b> sets di/dt & dv/dt; <b>R<sub>G,off</sub></b> smaller → holds the gate off.', 'Driver right next to the switch: loop area = inductance.'] },

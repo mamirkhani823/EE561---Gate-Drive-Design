@@ -14,9 +14,11 @@
     const s = slice(r, t0, t1); const x = s.t.map(ns);
     const p = r.p_;
     const vmax = Math.max(p.Von + 2, Math.max(...s.vgs) + 1), vmin = Math.min(p.Voff - 1, Math.min(...s.vgs) - 1, -1);
-    K.plot(a, { x: { min: ns(t0), max: ns(t1) }, y: { min: vmin, max: vmax, label: 'v_GS (V)' },
-      series: [{ x, y: s.vdrv, color: '--muted', dash: '5 4', width: 1.6, label: 'driver' }, { x, y: s.vgs, color: '--c1', label: 'v_GS (die)' }].concat(extra.gate || []),
-      hlines: extra.hl || [], spans: extra.spans || [], margin: { b: 26 } });
+    const igMax = extra.ig ? Math.max(...s.ig.map(Math.abs)) * 1.25 : 0;
+    K.plot(a, Object.assign({ x: { min: ns(t0), max: ns(t1) }, y: { min: vmin, max: vmax, label: 'v_GS (V)' },
+      series: [{ x, y: s.vdrv, color: '--muted', dash: '5 4', width: 1.6, label: 'driver' }, { x, y: s.vgs, color: '--c1', label: 'v_GS (die)' }]
+        .concat(extra.ig ? [{ x, y: s.ig, color: '--c5', axis: 'y2', width: 2.2, label: 'i_G (gate current)' }] : []).concat(extra.gate || []),
+      hlines: extra.hl || [], spans: extra.spans || [], margin: { b: 26 } }, extra.ig ? { y2: { min: igMax * vmin / vmax, max: igMax, label: 'i_G (A)', color: '--c5' } } : {}));
     const imax = Math.max(p.IL * 1.6, Math.max(...s.id) * 1.1);
     K.plot(b, { x: { min: ns(t0), max: ns(t1), label: 'time (ns)' }, y: { min: -0.05 * p.Vbus, max: Math.max(p.Vbus * 1.25, Math.max(...s.vds) * 1.05), label: 'v_DS (V)', color: '--c2' },
       y2: { min: -imax * 0.05, max: imax, label: 'i_D (A)', color: '--c3' },
@@ -84,9 +86,20 @@
       const cols = ['--c5', '--c4', '--c2', '--c3'];
       const spans = [];
       for (let k = 1; k <= Math.min(n, 4); k++) spans.push({ x0: ns(T[k - 1]), x1: ns(T[k]), color: cols[k - 1], opacity: k === n ? 0.22 : 0.08, label: String(k) });
-      if (n >= 5) { spans.length = 0; spans.push({ x0: ns(T[1]), x1: ns(T[3]), color: '--c2', opacity: 0.15, label: 'v·i overlap' }); }
-      twoPanel($('tonPlot'), r, 10e-9, 200e-9, { spans, hl: [{ y: r.p_.Vth, label: 'V_TH', color: '--c4', left: true }, { y: r.Vpl_theory, label: 'V_pl = V_TH + √(I_L/K)', color: '--c2' }],
-        power: n >= 5 ? [{ x: r.t.map(ns), y: r.p.map(v => v / 1000 * 2), color: '--c4', dash: '3 3', width: 1.8, label: 'p = v·i (scaled)' }] : [] });
+      if (n === 5) { spans.length = 0; spans.push({ x0: ns(T[1]), x1: ns(T[3]), color: '--c2', opacity: 0.15, label: 'v·i overlap' }); }
+      const hl = [{ y: r.p_.Vth, label: 'V_TH', color: '--c4', left: true }, { y: r.Vpl_theory, label: 'V_pl = V_TH + √(I_L/K)', color: '--c2' }];
+      let hl2 = [];
+      if (n >= 6) {   // datasheet timing: 10 % of v_GS swing -> 90 % v_DS -> 10 % v_DS
+        const p = r.p_, at = pred => { const i = r.t.findIndex((t, k) => t > p.tOn && pred(k)); return i < 0 ? NaN : r.t[i]; };
+        const vg10 = p.Voff + 0.1 * (p.Von - p.Voff);
+        const ta = at(k => r.vgs[k] >= vg10), tb = at(k => r.vds[k] <= 0.9 * p.Vbus), tc = at(k => r.vds[k] <= 0.1 * p.Vbus);
+        spans.length = 0;
+        spans.push({ x0: ns(ta), x1: ns(tb), color: '--c4', opacity: 0.16, label: 't_{d(on)}' }, { x0: ns(tb), x1: ns(tc), color: '--c2', opacity: 0.2, label: 't_r' });
+        hl.length = 0; hl.push({ y: vg10, label: '10 % of v_GS swing', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl', color: '--c2' });
+        hl2 = [{ y: 0.9 * p.Vbus, label: '90 % V_bus', color: '--muted' }, { y: 0.1 * p.Vbus, label: '10 % V_bus', color: '--muted' }];
+      }
+      twoPanel($('tonPlot'), r, 10e-9, 200e-9, { spans, ig: true, hl, hl2,
+        power: n === 5 ? [{ x: r.t.map(ns), y: r.p.map(v => v / 1000 * 2), color: '--c4', dash: '3 3', width: 1.8, label: 'p = v·i (scaled)' }] : [] });
       const op = (id, on) => { const e = $(id); if (e) e.style.opacity = on ? 1 : 0; };
       op('pathGate', n >= 1 && n <= 4); op('pathDiode', n <= 2); op('pathSwitch', n >= 2);
     }
@@ -298,9 +311,9 @@
     ['Device data', `<p>650 V / 60 mΩ SiC MOSFET in <b>TO-247-4</b> (C3M0060065K class [29]):</p><ul class="small"><li>Q<sub>G</sub> ≈ 46 nC, Q<sub>GD</sub> ≈ 12 nC, C<sub>rss</sub> ≈ 9 pF</li><li>R<sub>G,I</sub> ≈ 3–5 Ω → use <b>5 Ω</b> (pessimistic)</li><li>V<sub>TH</sub> 2.5 V, <b>1.8 V at 150 °C</b>; V<sub>pl</sub> ≈ 7 V at 15 A</li><li>V<sub>GS</sub> window −8…+19 V; Kelvin pin ✓</li></ul>`],
     ['Gate voltages', `<p><b>+18 V / −3.9 V</b> (ΔV ≈ 22 V): inside the window with margin.</p><p>One 22 V rail per channel, split by a <b>3.9 V Zener</b> + R<sub>Z</sub>: the Kelvin source sits at the mid-point, the driver’s V<sub>SS</sub> pin at −3.9 V [7].</p><p>UVLO must be <b>≥ 12 V</b>: SiC R<sub>DS(on)</sub> is still high at low V<sub>GS</sub>.</p>`],
     ['Driver type', `<table class="small"><tr><th>Option</th><th></th></tr><tr><td>Bootstrap HVIC (IR2110 class)</td><td><span class="hl">✗</span> CMTI ≈ 50 V/ns = our dv/dt, no −V<sub>off</sub>, junction isolation</td></tr><tr><td><b>Isolated dual driver, high side bootstrap-supplied</b></td><td><span class="ok">✓ chosen</span>: 125 V/ns, one aux supply; D<sub>max</sub> 95 % fine at 100 kHz</td></tr><tr><td>2 single isolated drivers + 2 isolated DC/DC</td><td>✓ most robust: 800 V, 3-phase, 100 % duty</td></tr></table><p class="small" style="margin-top:6px">So yes, there <b>is</b> a bootstrap: <span style="color:var(--c2);font-weight:700">D<sub>boot</sub> + R<sub>boot</sub></span> charge the high-side split capacitors from the low-side 22 V whenever Q<sub>L</sub> is on.</p>`],
-    ['R_G on / off', `<div class="small"><p>t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = <b>1.5 A</b></p><p>R<sub>tot,on</sub> = (18 − 7)/1.5 = 7.3 Ω → R<sub>on</sub> = 7.3 − 5 − 1.5 (R<sub>OH</sub>) ≈ 0.8 → <b>2.2 Ω</b> (≈ 42 V/ns)</p><p>One OUT per channel → <b>R<sub>off</sub> = 1 Ω + Schottky</b>: R<sub>tot,off</sub> = 6.6 Ω, I<sub>off</sub> = (7+3.9)/6.6 = 1.65 A</p><p>Damping: C<sub>eff</sub> = Q<sub>G</sub>/ΔV ≈ 2.1 nF, L<sub>G</sub> 15 nH → 2<span class="sq">√</span><span class="ov">L/C</span> = 5.3 Ω → ζ<sub>on</sub> 1.6, ζ<sub>off</sub> 1.2 ✓</p><p>Crosstalk: 6.6 Ω × 9 pF × 50 V/ns ≈ <b>3.0 V</b> vs margin 1.8 + 3.9 = 5.7 V ✓ (with 0 V off: 1.8 V ✗ → the negative rail is needed)</p></div>`],
+    ['R_G on / off', `<div class="small"><p>t<sub>pl</sub> = 400 V / 50 V/ns = 8 ns → I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = <b>1.5 A</b></p><p>R<sub>tot,on</sub> = (18 − 7)/1.5 = 7.3 Ω → R<sub>on</sub> = 7.3 − 5 − 1.5 (R<sub>OH</sub>) ≈ 0.8 → <b>2.2 Ω</b> (≈ 42 V/ns)</p><p>One OUT per channel → <b>R<sub>off</sub> = 1 Ω + Schottky</b>: R<sub>tot,off</sub> = 6.6 Ω, I<sub>off</sub> = (7+3.9)/6.6 = 1.65 A</p><p>Damping: C<sub>eff</sub> = Q<sub>G</sub>/ΔV ≈ 2.1 nF, L<sub>G</sub> 15 nH → 2<span class="sq">√</span><span class="ov">L/C</span> = 5.3 Ω → ζ<sub>on</sub> 1.6, ζ<sub>off</sub> 1.2 ✓</p><p>Crosstalk: 6.6 Ω × 9 pF × 50 V/ns ≈ <b>3.0 V</b> vs margin 1.8 + 3.9 = 5.7 V ✓ (with 0 V off: 1.8 V ✗ → the negative rail is needed)</p><p class="wx-buy"><b>Buy:</b> thick-film <b>anti-surge</b> 0805 (CRCW-HP, ERJ-P). Average power is tiny (≈ 25 mW), but each edge is a 1.5 A × 2.2 Ω ≈ 5 W pulse: the pulse rating decides. Two in parallel spread heat and lower ESL.</p></div>`],
     ['Driver IC', `<div class="small"><p>Need: I<sub>pk</sub> ≥ 22/8.7 = <b>2.5 A</b> source, 22/6.6 = <b>3.3 A</b> sink · ΔV ≥ 22 V · UVLO ≥ 12 V · CMTI ≥ 100 V/ns · dual · reinforced.</p><table><tr><td>UCC21530</td><td><span class="ok">✓</span> 4/6 A, UVLO 12 V, 125 V/ns, € 2.9</td></tr><tr><td>UCC21520</td><td><span class="hl">✗</span> UVLO 8 V (Si version)</td></tr><tr><td>2 × UCC5350MC</td><td>✓ with clamp, but 2 supplies</td></tr></table><p style="margin-top:6px">Dead time: R<sub>DT</sub> = 10 kΩ → ≈ 100 ns (data-sheet formula) &gt; mismatch 6 ns + gate fall ≈ 15 ns.</p></div>`],
-    ['Bias supply', `<div class="small"><p>P<sub>G</sub> = 46 nC × 22 V × 100 kHz = <b>0.10 W</b>/switch; + I<sub>Q</sub>ΔV ≈ 2.5 mA × 22 V = 0.055 W → <b>0.31 W</b> for both → aux supply <b>≥ 1 W</b>, C<sub>iso</sub> &lt; 10 pF.</p><p>Bootstrap charge per cycle: Q<sub>G</sub> + I<sub>Q</sub>·D/f = 46 + 23 = 69 nC on C+ ∥ C− in series (0.5 µF) → ripple ≈ <b>0.14 V</b> ✓</p><p>D<sub>boot</sub>: 650 V SiC Schottky (no Q<sub>rr</sub>), R<sub>boot</sub> 2.2 Ω limits the first charge. 100 nF + 1 µF at every V<sub>DD</sub>/V<sub>SS</sub> pin, 0.1 + 1 µF on V<sub>CCI</sub>.</p></div>`],
+    ['Bias supply', `<div class="small"><p>P<sub>G</sub> = 46 nC × 22 V × 100 kHz = <b>0.10 W</b>/switch; + I<sub>Q</sub>ΔV ≈ 2.5 mA × 22 V = 0.055 W → <b>0.31 W</b> for both → aux supply <b>≥ 1 W</b>, C<sub>iso</sub> &lt; 10 pF.</p><p>Bootstrap charge per cycle: Q<sub>G</sub> + I<sub>Q</sub>·D/f = 46 + 23 = 69 nC on C+ ∥ C− in series (0.5 µF) → ripple ≈ <b>0.14 V</b> ✓</p><p class="wx-buy"><b>C<sub>boot</sub>:</b> 2 × 1 µF X7R ≥ 25 V (C+ and C− of the split), + 100 nF at the pins. <b>D<sub>boot</sub>:</b> 650 V SiC Schottky, ≥ 1 A (no Q<sub>rr</sub>, rated ≥ V<sub>bus</sub>). <b>R<sub>boot</sub>:</b> 2.2 Ω 0805: first-charge inrush ≈ 22 V / 2.2 Ω = 10 A → τ = 2.2 Ω × 0.5 µF ≈ 1.1 µs, refilled within the low-side on-time (5 µs). Bypass 100 nF + 1 µF on every V<sub>DD</sub>/V<sub>SS</sub> pin.</p></div>`],
     ['Protection', `<ul class="small"><li><b>UVLO</b> 12 V on both channels (inside U1) ✓</li><li><b>R<sub>GS</sub> 10 kΩ</b> at each gate–Kelvin pair: gate held off when unpowered</li><li><b>Dead time / interlock</b> via DT ✓</li><li><b>Over-current:</b> U1 has no DESAT → shunt + comparator pulls <b>EN</b> low (≈ 1 µs &lt; SiC t<sub>sc</sub> 2–3 µs)</li><li><b>Miller clamp</b> not needed: crosstalk margin ≈ 1.9× with −3.9 V. If it were not, swap to UCC5350MC (clamp) per channel.</li></ul>`],
     ['Layout + verify', `<ul class="small"><li>Driver ≤ 15 mm from the TO-247-4 pins, gate and Kelvin return stacked on adjacent layers → <b>L<sub>G</sub> ≈ 15 nH</b> (the value used in step 5)</li><li>Ceramic capacitors across the leg → power loop ≈ 10–15 nH</li><li>Creepage at 400 V: 4 mm basic → SOIC-14 WB (≥ 8 mm) ✓; no copper under the barrier</li><li>Verify: <code>05_sic_negative_bias.cir</code> with the layout inductances; driver dissipation ≈ 0.1 W → negligible ΔT</li></ul>`]];
   Deck.hook('s-example', {
@@ -406,21 +419,47 @@
     run();
   } });
 
-  /* ---------- active gate driver ---------- */
-  let agdCache = null;
-  Deck.hook('s-smart', { enter() {
-    if (!agdCache) {
-      const base = { Ld: 40e-9, Rloop: 3, tOn: 5e-9, tOff: 150e-9, tEnd: 330e-9, dt: 10e-12 };
-      const r2 = G.switchSim(Object.assign({}, base, { RgOff: 2 }));
-      const r30 = G.switchSim(Object.assign({}, base, { RgOff: 30 }));
-      const ragd = G.switchSim(Object.assign({}, base, { rgFn: (t, x, p, on) => on ? null : (x[1] > 0.85 * p.Vbus ? 30 : 2) }));
-      agdCache = [[r2, '--c2', 'fixed 2 Ω'], [r30, '--c1', 'fixed 30 Ω'], [ragd, '--c3', '2-stage AGD']];
-    }
-    const [a, b] = stack($('agdPlot'), 2);
-    K.plot(a, { x: { min: 140, max: 320 }, y: { min: -1, max: 13, label: 'v_GS (V)' }, margin: { b: 26 }, series: agdCache.map(([r, c, l]) => ({ x: r.t.map(ns), y: r.vgs, color: c, label: l })) });
-    K.plot(b, { x: { min: 140, max: 320, label: 'time (ns) — turn-off' }, y: { min: 0, max: 620, label: 'v_DS (V)' }, series: agdCache.map(([r, c, l]) => ({ x: r.t.map(ns), y: r.vds, color: c, label: l })), hlines: [{ y: 400, label: 'V_bus' }] });
-    readout($('agdRead'), agdCache.flatMap(([r, c, l]) => [[l + ': overshoot', (r.vdsPeak - 400).toFixed(0) + ' V']]).concat(agdCache.map(([r, c, l]) => [l + ': E_off', (r.Eoff * 1e6).toFixed(1) + ' µJ'])));
-  } });
+  /* ---------- active gate driver (animated, stepped) ---------- */
+  let agdCache = null, agdRaf = 0, agdShown = 0;
+  function agdData() {
+    if (agdCache) return agdCache;
+    const base = { Ld: 40e-9, Rloop: 3, tOn: 5e-9, tOff: 150e-9, tEnd: 330e-9, dt: 10e-12 };
+    const r2 = G.switchSim(Object.assign({}, base, { RgOff: 2 }));
+    const r30 = G.switchSim(Object.assign({}, base, { RgOff: 30 }));
+    const ragd = G.switchSim(Object.assign({}, base, { rgFn: (t, x, p, on) => on ? null : (x[1] > 0.85 * p.Vbus ? 30 : 2) }));
+    const Vb = ragd.p_.Vbus; let sw = false;
+    const rg = r => r.t.map(() => 0);
+    const R2 = rg(r2).map(() => 2), R30 = rg(r30).map(() => 30), Ra = ragd.t.map((t, k) => { if (t < 150e-9) return 2; if (!sw && ragd.vds[k] > 0.85 * Vb) sw = true; return sw ? 30 : 2; });
+    const tsw = ragd.t[ragd.vds.findIndex((v, k) => ragd.t[k] > 150e-9 && v > 0.85 * Vb)];
+    const tend = ragd.t[ragd.id.findIndex((v, k) => ragd.t[k] > tsw && v < 0.02 * ragd.p_.IL)];
+    agdCache = { L: [[r2, R2, '--c2', 'fixed 2 Ω (strong)'], [r30, R30, '--c1', 'fixed 30 Ω (weak)'], [ragd, Ra, '--c3', 'AGD: 2 Ω → 30 Ω']], tsw, tend, Vb };
+    return agdCache;
+  }
+  function agdDraw(n, frac) {
+    const d = agdData(), [a, b, c] = stack($('agdPlot'), 3), X = { min: 140, max: 320 };
+    const cut = (arr, r, i) => i === n - 1 ? arr.filter((_, k) => ns(r.t[k]) <= 140 + 180 * frac) : arr;
+    const ser = (pick) => d.L.slice(0, n).map(([r, R, col, lab], i) => { const y = pick(r, R); const x = r.t.map(ns); const m = cut(x, r, i).length; return { x: x.slice(0, m), y: y.slice(0, m), color: col, label: lab, width: i === n - 1 ? 3 : 2 }; });
+    const spans = n >= 3 && frac >= 1 ? [{ x0: 150, x1: ns(d.tsw), color: '--c3', opacity: 0.14 }, { x0: ns(d.tsw), x1: ns(d.tend), color: '--c4', opacity: 0.2 }] : [];
+    K.plot(a, { x: X, y: { min: 0, max: 34, label: 'gate resistance (Ω)' }, margin: { b: 22 }, spans, series: ser((r, R) => R) });
+    K.plot(b, { x: X, y: { min: 0, max: 620, label: 'v_DS (V)' }, margin: { b: 22 }, spans, hlines: [{ y: d.Vb, label: 'V_bus', left: true }], series: ser(r => r.vds) });
+    K.plot(c, { x: Object.assign({ label: 'time (ns), turn-off' }, X), y: { min: -2, max: 24, label: 'i_D (A)' }, spans, series: ser(r => r.id) });
+    const TX = ['<b>Click to compare three turn-offs</b> of the same switch: 400 V, 10 A, 40 nH loop.', '<b>1 · Fixed 2 Ω (strong).</b> v<sub>DS</sub> rises fast (low E<sub>off</sub>), but the current then falls just as fast: L·di/dt gives a large overshoot.', '<b>2 · Fixed 30 Ω (weak).</b> The overshoot is gone, but the whole edge is slow: the voltage rise drags on at full current, so E<sub>off</sub> is about 8 × larger.', '<b>3 · AGD, two stages.</b> <span style="color:var(--c3);font-weight:700">Green band:</span> pull hard (2 Ω) while v<sub>DS</sub> rises, where speed is cheap. At 85 % of V<sub>bus</sub> the current is about to fall, so <span style="color:var(--c4);font-weight:700">orange band:</span> switch to 30 Ω. di/dt and the overshoot drop, while E<sub>off</sub> stays close to the fast case.'];
+    $('agdTxt').innerHTML = TX[Math.min(3, n)];
+    $('agdRead').innerHTML = '<tr><th></th><th>overshoot</th><th>E<sub>off</sub></th></tr>' + d.L.slice(0, n).map(([r, R, col, lab]) => `<tr><td style="color:var(${col});font-weight:700">${K.hsub(lab)}</td><td>${(r.vdsPeak - d.Vb).toFixed(0)} V</td><td>${(r.Eoff * 1e6).toFixed(1)} µJ</td></tr>`).join('');
+  }
+  function agdPlay(n) {
+    cancelAnimationFrame(agdRaf); const n_ = Math.min(3, n); if (n_ <= 0) { agdShown = 0; agdDraw(0, 1); return; }
+    if (n_ === agdShown || navigator.webdriver) { agdShown = n_; agdDraw(n_, 1); return; }
+    agdShown = n_; const t0 = performance.now(), D = 2200;
+    const tick = now => { const f = Math.min(1, (now - t0) / D); agdDraw(n_, f); if (f < 1) agdRaf = requestAnimationFrame(tick); };
+    agdRaf = requestAnimationFrame(tick);
+  }
+  Deck.hook('s-smart', {
+    enter() { agdShown = 0; },
+    step(n) { agdPlay(n); },
+    leave() { cancelAnimationFrame(agdRaf); },
+    play() { const k = agdShown || 1; agdShown = 0; agdPlay(k); }
+  });
 
   /* ---------- probe artifact ---------- */
   function probeFilter(t, v, Llead, Cp = 10e-12, Rp = 25) {
@@ -514,7 +553,7 @@
   /* ---------- creepage table ---------- */
   window.CREEPAGE = [[50, 1.2], [100, 1.4], [160, 1.6], [200, 2.0], [250, 2.5], [320, 3.2], [400, 4.0], [500, 5.0], [630, 6.3], [800, 8.0], [1000, 10.0]];
   Deck.hook('s-iso', { enter() {
-    $('creepTbl').innerHTML = '<tr><th>Working voltage (V<sub>rms</sub>/DC)</th><th>Basic (mm)</th><th>Reinforced (mm)</th></tr>' + window.CREEPAGE.filter(r => r[0] >= 100).map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${(2 * r[1]).toFixed(1)}</td></tr>`).join('');
+    if ($('creepTbl')) $('creepTbl').innerHTML = '<tr><th>Working voltage (V<sub>rms</sub>/DC)</th><th>Basic (mm)</th><th>Reinforced (mm)</th></tr>' + window.CREEPAGE.filter(r => r[0] >= 100).map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${(2 * r[1]).toFixed(1)}</td></tr>`).join('');
   } });
 
   /* ---------- gate-voltage windows ---------- */

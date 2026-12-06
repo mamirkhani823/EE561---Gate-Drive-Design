@@ -1,6 +1,82 @@
 
-<!-- ============================================================ ⑤ Design & components -->
-<section class="slide" data-min="1" data-title="Design flow, step by step" data-section="⑤ Design & components" id="s-flow" data-steps="9">
+<!-- ============================================================ ⑥ Debugging -->
+<section class="slide" data-min="1" data-title="Measure first" data-section="⑥ Debugging" id="s-probe">
+  <div class="sh"><div><div class="kicker">Debugging · step 0</div><h2>Is the ringing real, or is it your probe?</h2></div><div class="cite">[5], [4]</div></div>
+  <div class="body c64">
+    <div class="card plotbox" id="prPlot" style="height:690px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><div class="ctrl" id="prCtl"></div><div class="readout" id="prRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div>
+        <p class="tiny">A probe ground lead is an L–C tank with the probe input capacitance: f<sub>r</sub> = 1/(2π<span class="sq">√</span><span class="ov">L<sub>lead</sub>C<sub>probe</sub></span>), ≈ 1 nH/mm.</p></div>
+      <div class="card small"><ul>
+        <li>Spring-tip ground or a probe-tip adapter soldered at the device: <b>&lt; 5 mm loop</b> (pictures on the next slide).</li>
+        <li>High-side v<sub>GS</sub>: <b>optically isolated probe</b> (IsoVu-class); a differential probe’s CMRR collapses at 100 V/ns.</li>
+        <li>Bandwidth ≥ 3–5 × 0.35/t<sub>r</sub>; deskew voltage and current probes before computing E<sub>on</sub>.</li>
+        <li>Never float the scope ground — use isolated channels.</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. Black = true die voltage from the model; red = what a 10 pF probe with the chosen lead shows. 150 mm “alligator” lead: 50–100 MHz fake ringing on a clean gate. Half of “gate oscillation” reports I have seen in labs were this.</p></aside>
+</section>
+
+<section class="slide" data-min="0.75" data-title="Probing toolkit" data-section="⑥ Debugging" id="s-probes">
+  <div class="sh"><div><div class="kicker">Debugging · what to put on the scope</div><h2>Probing toolkit for gate-drive work</h2></div><div class="cite">[5], [4], [19]</div></div>
+  <div class="body ptools">
+    <div class="card tight ptool"><h3>✗ Passive probe + 15 cm ground clip</h3><div id="pt_long"></div><p class="small">≈ 150 nH lead + 10 pF tip = 130 MHz resonance: fake ringing. Fine for slow logic only.</p></div>
+    <div class="card tight ptool"><h3>✓ Passive probe + spring tip</h3><div id="pt_spring"></div><p class="small">Ground spring or tip adapter soldered at the gate–source pins: &lt; 5 mm loop. Low-side v<sub>GS</sub>, v<sub>DS</sub>.</p></div>
+    <div class="card tight ptool"><h3>HV differential probe</h3><div id="pt_diff"></div><p class="small">Floating measurements at moderate speed. CMRR drops from 80 dB at DC to ≈ 30 dB at 50 MHz → wrong high-side v<sub>GS</sub>.</p></div>
+    <div class="card tight ptool"><h3>✓ Optically isolated probe</h3><div id="pt_opt"></div><p class="small">IsoVu-class: tip powered over fibre, CMRR &gt; 100 dB at 100 MHz. The tool for high-side v<sub>GS</sub> at 100 V/ns.</p></div>
+    <div class="card tight ptool"><h3>Rogowski current probe</h3><div id="pt_rog"></div><p class="small">Thin coil around a TO-247 leg; AC only, no saturation; ≈ 20–50 MHz. Good for i<sub>D</sub> shape and shoot-through.</p></div>
+    <div class="card tight ptool"><h3>Coaxial shunt / current transformer</h3><div id="pt_shunt"></div><p class="small">Shunt: DC to 400 MHz+, but adds nH to the loop. CT (e.g. Pearson): isolated, needs a lead through it. Deskew vs voltage before E<sub>on</sub>.</p></div>
+  </div>
+  <aside class="notes"><p>45 s. Which probe for which signal. Rule: the faster the edge and the higher the common-mode voltage, the further right on the top row. For current: Rogowski or shunt in the source leg; deskew before multiplying v·i.</p></aside>
+</section>
+
+<section class="slide" data-min="3.5" data-title="Debug clinic" data-section="⑥ Debugging" id="s-clinic">
+  <div class="sh"><div><div class="kicker">★ Debug clinic · gate-drive disoperation</div><h2>Six scope captures. What is wrong, and how do you fix it?</h2></div><div class="tiny">pick a case · <b>Reveal</b> · <b>Apply fix</b></div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:12px">
+    <div class="ctabs" id="clinicList"></div>
+    <div style="display:grid;grid-template-columns:1fr 600px;gap:14px;min-height:0">
+      <div class="scope plotbox" id="clinicPlot" style="height:620px"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+        <div class="card tight"><div class="tiny" style="margin-bottom:2px"><b>Where the probes are</b> · faulty part dashed red</div><div class="fig" id="clinicFig"></div></div>
+        <div class="card tight"><h3 id="clinicTitle" style="margin-bottom:4px">Case</h3><p class="small" id="clinicSymptom" style="margin:0 0 8px"></p>
+          <div class="btnrow"><button class="btn" id="clinicReveal">Reveal cause</button><button class="btn" id="clinicFix">Apply fix</button></div></div>
+        <div class="card tight answer" id="clinicAnswer"><p class="small" id="clinicCause" style="margin:0 0 4px"></p><p class="small" id="clinicFixText" style="margin:0"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><p>3.5 min — the centrepiece. For each case: show where CH1/CH2 are connected, ask the class (30 s), then reveal. All traces except the bootstrap case come from the same switching model with one element changed — the dashed red part in the circuit. Leave room for Ilker Hoca’s war stories.</p></aside>
+</section>
+
+<!-- ============================================================ ⑦ Design & layout -->
+<section class="slide" data-min="1" data-title="Design criteria" data-section="⑦ Design & layout" id="s-crit">
+  <div class="sh"><div><div class="kicker">Reading a driver datasheet</div><h2>Design criteria that actually matter</h2></div><div class="cite">[1], [4], [8]</div></div>
+  <div class="body cols2">
+    <table class="small">
+      <tr><th>Parameter</th><th>Design rule</th></tr>
+      <tr><td>Peak source/sink current</td><td>≥ (V<sub>on</sub>−V<sub>off</sub>)/R<sub>G,tot</sub>; sink ≥ source (turn-off is harder)</td></tr>
+      <tr><td>Split outputs OUTH/OUTL</td><td>independent R<sub>on</sub>/R<sub>off</sub> without a steering diode</td></tr>
+      <tr><td>Output voltage range</td><td>V<sub>DD</sub>−V<sub>EE</sub> ≥ V<sub>on</sub>−V<sub>off</sub> (SiC 20–25 V, IGBT 30 V)</td></tr>
+      <tr><td>Propagation delay &amp; mismatch</td><td>mismatch adds to dead time; &lt; 10 ns for fast bridges</td></tr>
+      <tr><td>CMTI</td><td>&gt; 2 × max switch-node dv/dt (SiC: ≥ 100 V/ns)</td></tr>
+      <tr><td>UVLO threshold</td><td>above the voltage where R<sub>DS(on)</sub> or V<sub>CE(sat)</sub> is still safe (SiC: ≥ 12–15 V)</td></tr>
+      <tr><td>Isolation</td><td>V<sub>IORM</sub> ≥ working voltage; V<sub>IOTM</sub>, surge; reinforced if user-accessible</td></tr>
+      <tr><td>Input type</td><td>CMOS/TTL, differential (GaN Kelvin), PWM+EN, interlock</td></tr>
+      <tr><td>Package / creepage</td><td>SOIC-8 NB ≈ 4 mm, SOIC-16 WB ≈ 8 mm, stretched 14.5 mm</td></tr>
+    </table>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>Gate resistor: three constraints</h3>
+        <div class="eq block" style="font-size:25px" data-tex="R_{G,on}=\frac{\left(V_{on}-V_{pl}\right)t_{pl}}{Q_{GD}}-R_{OH}-R_{G,I} \tag{4}"></div>
+        <ol class="small"><li><b>Speed / loss:</b> plateau time t<sub>pl</sub> or target dv/dt.</li>
+          <li><b>Damping:</b> R<sub>G,tot</sub> ≳ 2<span class="sq">√</span><span class="ov">L<sub>G</sub>/C<sub>iss</sub></span> (gate-loop slide).</li>
+          <li><b>Stress:</b> V<sub>DS</sub> overshoot, diode recovery, EMI limit dv/dt, di/dt.</li></ol>
+      </div>
+      <div class="card"><h3>Datasheet traps</h3><ul class="small"><li>“Peak current” is often at V<sub>DD</sub> = 18 V into 0 Ω.</li><li>R<sub>OH</sub> of a CMOS stage rises at high temperature (+30–50 %).</li><li>Q<sub>G</sub> is quoted for a specific V<sub>GS</sub> swing: rescale for −5/+18 V.</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>1.5 min. This table is the app’s filter logic. Ask: why is sink current usually larger than source current? (Turn-off plateau current is smaller because V<sub>pl</sub> − V<sub>off</sub> is small.)</p></aside>
+</section>
+
+<section class="slide" data-min="1" data-title="Design flow, step by step" data-section="⑦ Design & layout" id="s-flow" data-steps="9">
   <div class="sh"><div><div class="kicker">Design diagram</div><h2>Gate-drive design flow, step by step</h2></div><div><span class="tag app">▶ App follows this flow</span><span class="cite">[8], [1]</span></div></div>
   <div class="body" style="grid-template-columns:1.55fr 1fr">
     <svg class="flowchart" viewBox="0 0 960 700" style="width:100%;height:700px" id="flowSvg"></svg>
@@ -9,7 +85,7 @@
   <aside class="notes"><p>1 min. Nine clicks; each arrow appears with the block it leads to. Four phases: specify (1–3), choose (4–6), supply and protect (7–8), verify (9, with the loop back to R<sub>G</sub>). Ben Ghorbal &amp; Naouar [8] formalise a similar flow. The next slide follows exactly these nine steps on one design.</p></aside>
 </section>
 
-<section class="slide" data-min="3.5" data-title="Worked example: the 9 steps" data-section="⑤ Design & components" id="s-example" data-steps="9">
+<section class="slide" data-min="3.5" data-title="Worked example: the 9 steps" data-section="⑦ Design & layout" id="s-example" data-steps="9">
   <div class="sh"><div><div class="kicker">Worked example · follows the flow</div><h2>400 V SiC half-bridge, 100 kHz: built step by step</h2></div><div class="cite">[4], [5], [7], [9]</div></div>
   <div class="body" style="grid-template-columns:1.62fr 1fr;gap:16px">
     <div class="card tight" style="display:flex;align-items:center"><div class="fig" id="figWx"></div></div>
@@ -18,115 +94,40 @@
       <div class="card" id="wxInfo" style="flex:1;overflow:hidden"></div>
     </div>
   </div>
-  <aside class="notes"><p>3.5 min. One click per flow step; the schematic grows as each part is calculated (new parts glow). Spend the time on step 4 (why not a bootstrap HVIC, yet a bootstrap is still used for the high-side supply) and step 5 (R<sub>G</sub> numbers). The final schematic and BOM are on the next slide.</p></aside>
+  <aside class="notes"><p>3.5 min. One click per flow step; the schematic grows as each part is calculated (new parts glow). Spend the time on step 4 (why not a bootstrap HVIC, yet a bootstrap is still used for the high-side supply) and step 5 (R<sub>G</sub> numbers). Steps 5 and 7 also say which parts to buy (R<sub>G</sub>, C<sub>boot</sub>, D<sub>boot</sub>, R<sub>boot</sub>); the full component table is in the backup.</p></aside>
 </section>
 
-<section class="slide" data-min="1" data-title="Component selection guide" data-section="⑤ Design & components" id="s-comp">
-  <div class="sh"><div><div class="kicker">Component selection guide</div><h2>The parts around the driver</h2></div><div class="cite">[1], [2], [9], [5]</div></div>
-  <div class="body">
-    <table class="small">
-      <tr><th style="width:17%">Component</th><th style="width:43%">How to size it</th><th>What to buy</th></tr>
-      <tr><td><b>R<sub>G,on</sub>, R<sub>G,off</sub></b></td><td>from dv/dt and damping (previous slides); power = share of Q<sub>G</sub>ΔV f; <b>pulse</b> rating matters more than average</td><td>thick-film anti-surge 0805/1206 (e.g. CRCW-HP, ERJ-P), 2–3 in parallel to spread heat and lower ESL</td></tr>
-      <tr><td><b>Steering diode</b></td><td>only if the driver has one output: R<sub>off</sub> path through a Schottky</td><td>40 V Schottky, SOD-323</td></tr>
-      <tr><td><b>V<sub>DD</sub>/V<sub>EE</sub> bypass</b></td><td>C ≥ Q<sub>G</sub>/ΔV<sub>ripple</sub> (45 nC / 0.2 V ≈ 0.22 µF) → use ≥ 10× [2]; on <b>each</b> rail to the Kelvin source</td><td>1 µF + 100 nF X7R, 50 V, at the pins</td></tr>
-      <tr><td><b>Gate–source R<sub>GS</sub></b></td><td>keeps the gate off with the driver unpowered</td><td>10–47 kΩ at the device pins</td></tr>
-      <tr><td><b>Gate clamp</b></td><td>protect V<sub>GS,max</sub> from L<sub>G</sub> ringing / Miller feedback</td><td>bidirectional TVS or back-to-back Zeners ≤ 80 % of V<sub>GS,max</sub>; with a modern driver IC often unnecessary and can even add oscillation — keep it for pulse-transformer drives and GaN [19], [5]</td></tr>
-      <tr><td><b>C<sub>boot</sub>, D<sub>boot</sub>, R<sub>boot</sub></b></td><td>bootstrap-slide formula; D<sub>boot</sub> V<sub>RRM</sub> ≥ V<sub>bus</sub>, fast recovery; R<sub>boot</sub> 1–10 Ω for inrush</td><td>X7R ≥ 25 V; ES1J/STTH1R06 or SiC Schottky for 600 V</td></tr>
-      <tr><td><b>DESAT network</b></td><td>blanking: t<sub>blk</sub> = C<sub>blk</sub>·V<sub>DESAT</sub>/I<sub>chg</sub>; series R limits the diode current</td><td>HV fast diode(s) (≥ V<sub>bus</sub>, low C<sub>j</sub>), C0G C<sub>blk</sub> 22–220 pF</td></tr>
-      <tr><td><b>Isolated bias</b></td><td>P ≥ 2 × (Q<sub>G</sub>ΔV f + I<sub>Q</sub>ΔV); <b>C<sub>iso</sub> &lt; 10 pF</b>; isolation ≥ driver</td><td>DC/DC module (Murata MGJ, RECOM) or SN6505 + transformer</td></tr>
-    </table>
-  </div>
-  <aside class="notes"><p>1.5 min. Highlight two things people forget: pulse rating of R<sub>G</sub> (a 0402 cracks) and the bypass capacitor on the negative rail.</p></aside>
-</section>
-
-
-<!-- ============================================================ ⑥ Protection -->
-<section class="slide" data-min="0.5" data-title="Protection map" data-section="⑥ Protection" id="s-prot">
-  <div class="sh"><div><div class="kicker">Protections in gate drivers</div><h2>What can go wrong, and which feature catches it</h2></div><div class="cite">[4], [5], [6], [14]</div></div>
-  <div class="body" style="grid-template-rows:1fr auto"><div class="cols3" style="display:grid;gap:22px">
-    <div class="card"><h3>Supply faults</h3><ul class="small"><li><b>UVLO</b> (both sides): never drive in the linear region.</li><li><b>Power-good / RDY</b> pin to the controller.</li><li>Gate pull-down when unpowered (R<sub>GS</sub>, active pull-down inside).</li></ul></div>
-    <div class="card"><h3>Switching faults</h3><ul class="small"><li><b>Interlock / dead time</b>: no shoot-through from logic.</li><li><b>Active Miller clamp</b>: low-Z gate path when off.</li><li><b>Glitch filter</b> on inputs (CMTI events).</li><li>Gate clamp TVS.</li></ul></div>
-    <div class="card"><h3>Load / device faults</h3><ul class="small"><li><b>DESAT</b> or shunt <b>OCP</b>: short circuit in µs.</li><li><b>Soft / two-level turn-off</b>: avoid L·di/dt overvoltage.</li><li><b>Active clamping</b> (TVS C→G).</li><li><b>Over-temperature</b>: NTC / diode sense.</li><li><b>FLT</b> latch + isolated report.</li></ul></div>
-  </div>
-  <div class="card tight small" style="display:flex;gap:18px;align-items:center"><b>Next slides:</b><span class="pill">UVLO · interlock · dead time</span>→<span class="pill">active Miller clamp</span>→<span class="pill">DESAT</span>→<span class="pill">soft-off · active clamping</span>→<span class="pill">intelligent drivers</span></div></div>
-  <aside class="notes"><p>30 s. Map, not detail; the next five slides go through it. Mention the protection response is useless if the fault line is not read by the controller firmware — a classic in debugging.</p></aside>
-</section>
-
-<section class="slide" data-min="1" data-title="UVLO, interlock, dead time" data-section="⑥ Protection" id="s-uvlo">
-  <div class="sh"><div><div class="kicker">Protection 1 · supply and timing</div><h2>UVLO, interlock and dead time: never drive half-way</h2></div><div class="cite">[1], [4], [7]</div></div>
-  <div class="body" style="grid-template-columns:1.5fr 1fr">
-    <div class="card plotbox" id="uvPlot" style="height:690px"></div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card small"><h3>UVLO</h3>At low V<sub>DD</sub> the switch would sit in its linear region (SiC R<sub>DS(on)</sub> still high at 12 V). UVLO holds the output low until V<sub>DD</sub> &gt; V<sub>UVLO+</sub>, with ≈ 1 V hysteresis. Pick ≥ 12 V for SiC, ≈ 8 V for Si, ≈ 4–5 V for GaN. Both sides need it.</div>
-      <div class="card"><div class="ctrl" id="uvCtl"></div><div class="readout" id="uvRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div></div>
-      <div class="card small"><b>Interlock</b> refuses both inputs high. <b>Dead time</b> ≥ delay mismatch + gate fall time to V<sub>TH</sub> + margin; too long costs body-diode conduction (SiC V<sub>F</sub> ≈ 3–4 V).</div>
-    </div>
-  </div>
-  <aside class="notes"><p>1 min. Top plot: V<sub>DD</sub> ramps up and down; the output is enabled only between the thresholds. Bottom: logic inputs and gate voltages of a half-bridge. Shrink the dead time below the delay mismatch plus fall time: the red overlap is shoot-through.</p></aside>
-</section>
-
-<section class="slide" data-min="1.5" data-title="Active Miller clamp" data-section="⑥ Protection" id="s-clamp">
-  <div class="sh"><div><div class="kicker">★ Protection 2 · the one to remember</div><h2>Active Miller clamp: stiff only when OFF</h2></div><div><span class="tag spice">▶ LTspice 03_crosstalk_miller_clamp.cir</span><span class="cite">[4], [10], [1]</span></div></div>
+<section class="slide" data-min="1.5" data-title="PCB layout" data-section="⑦ Design & layout" id="s-pcb" data-steps="4">
+  <div class="sh"><div><div class="kicker">PCB layout considerations</div><h2>Two loops to shrink, one node to keep away</h2></div><div class="cite">[5], [1], [9]</div></div>
   <div class="body cols2">
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="card tight"><div class="fig" id="figClamp"></div></div>
-      <div class="card small"><ol style="gap:4px">
-        <li>Turn-off runs through R<sub>G,off</sub> (sets di/dt and overshoot).</li>
-        <li>When the <b>CLAMP pin</b> sees v<sub>GS</sub> &lt; ≈ 2 V and the input is low, an internal FET shorts gate to V<sub>EE</sub>.</li>
-        <li>The other switch now turns on: C<sub>GD</sub>·dv/dt flows through the clamp (<span style="color:var(--c3);font-weight:700">green</span>), not through R<sub>G,off</sub> (<span style="color:var(--c2);font-weight:700">red</span>).</li></ol>
-        <p style="margin:6px 0 0"><b>Decouples</b> off-state impedance from turn-off speed. External version: small PNP/N-FET at the device pins. <b>Limit:</b> R<sub>G,I</sub> and the clamp trace stay in series → fast SiC still wants −V<sub>off</sub>.</p></div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="card plotbox" id="mcPlot" style="height:430px"></div>
-      <div class="card"><div class="ctrl" id="mcCtl"></div><div class="readout" id="mcRead" style="grid-template-columns:repeat(4,1fr);margin-top:8px"></div></div>
-    </div>
+    <div class="card"><h3 style="color:var(--bad)">✗ Typical first layout</h3>
+      <div class="fig" id="pcbBad"></div></div>
+    <div class="card"><h3 style="color:var(--ok)">✓ Recommended</h3>
+      <div class="fig" id="pcbGood"></div></div>
   </div>
-  <aside class="notes"><p>1.5 min. Ilker Hoca asked for this specifically. Explain the three steps on the circuit, then the plot: OFF-switch gate voltage while the other switch turns on. Red: R<sub>off</sub> = 10 Ω only — crosses V<sub>TH</sub>. Green: with clamp. Move “clamp trace L” to 30 nH and R<sub>G,I</sub> to 8 Ω: the clamp loses — that is why SiC modules still use −4…−5 V. Typical parts: UCC5350MC, 1ED3124MC12H, UCC21750 (internal clamp, 1–2 A).</p></aside>
+  <aside class="notes"><p>2 min. Click 1: gate loop (blue) — driver far away vs at the device with return on the adjacent layer. Click 2: power commutation loop (red) — decoupling cap across the half-bridge. Click 3: switch-node copper (orange) — minimise area under the driver, no ground pour under the HV side. Click 4: Kelvin source shared vs dedicated.</p></aside>
 </section>
 
-<section class="slide" data-min="1.25" data-title="DESAT short-circuit protection" data-section="⑥ Protection" id="s-desat">
-  <div class="sh"><div><div class="kicker">★ Protection 3 · short circuit</div><h2>DESAT detection: race against the withstand time</h2></div><div class="cite">[4], [7], [6]</div></div>
-  <div class="body c64">
-    <div class="card plotbox" id="dsPlot" style="height:690px"></div>
+<section class="slide" data-min="1.5" data-title="PCB rules for gate drives" data-section="⑦ Design & layout" id="s-iso">
+  <div class="sh"><div><div class="kicker">PCB layout · rules you can apply</div><h2>Ten layout rules for a gate drive</h2></div><div class="cite">[5], [1], [9], [18]</div></div>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card tight"><div class="fig" id="figDesat"></div></div>
-      <div class="card"><div class="btnrow" id="dsDev"><button class="btn on" data-d="IGBT">IGBT (t<sub>sc</sub> ≈ 10 µs)</button><button class="btn" data-d="SiC">SiC (t<sub>sc</sub> ≈ 2–3 µs)</button></div>
-        <div class="ctrl" id="dsCtl" style="margin-top:10px"></div>
-        <div class="readout" id="dsRead" style="grid-template-columns:repeat(4,1fr);margin-top:10px"></div></div>
-      <div class="card tight small">t<sub>detect</sub> = t<sub>blank,int</sub> + C<sub>blk</sub>(V<sub>DESAT</sub>−V<sub>CE,on</sub>)/I<sub>chg</sub> + t<sub>filter</sub>. SiC: blanking ≈ 200 ns [7], soft knee → lower threshold or shunt/Rogowski [4].</div>
+      <div class="card tight"><div class="fig" id="figLoopX"></div></div>
+      <div class="card small"><b>Why stacking helps.</b> A loop's inductance grows with the <b>area it encloses</b>: length × the gap between the current and its return (the A in L = µN²A/l is the area inside the turn, not the copper's cross-section). Opposite currents close together cancel each other's field. Over 20 mm, a 0.2 mm gap between layers gives ≈ 5 nH; 3 mm side by side gives ≈ 20 nH.</div>
     </div>
+    <div class="card small"><ol class="pcbrules">
+      <li class="g"><b>Driver next to the switch</b> (≤ 10–20 mm), R<sub>G</sub> at the gate pin.</li>
+      <li class="g"><b>Route gate and return as a pair</b>: the return directly under the gate trace on the next layer, never by a different path.</li>
+      <li class="g"><b>Return to the Kelvin-source pin</b>, never to the power source or a shared ground plane.</li>
+      <li class="g"><b>Bypass caps at the driver pins</b> (100 nF + 1 µF on V<sub>DD</sub> and on V<sub>EE</sub>), returned to the same Kelvin point.</li>
+      <li class="p"><b>DC-link ceramics right across the half-bridge</b>, plus and minus stacked on adjacent layers: power loop ≲ 10–15 nH.</li>
+      <li class="s"><b>Small switch node.</b> Just enough copper for the current; every pF to it injects C·dv/dt.</li>
+      <li class="s"><b>No ground pour under the high-side gate circuit</b>: it moves with the switch node.</li>
+      <li class="s"><b>No copper under the isolator</b> on any layer; keep the creepage (≈ 4 mm basic at 400 V; reinforced = 2 ×), slot the board if needed.</li>
+      <li class="s"><b>PWM and sense traces away</b> from the switch node and the power loop; if they must cross, at 90° with a ground plane between.</li>
+      <li class="v"><b>Leave a probe point</b>: a short gate–Kelvin pad pair for a tip-and-barrel or isolated probe.</li></ol>
+      <p class="tiny" style="margin-top:6px"><span style="color:var(--c1)">■</span> gate loop · <span style="color:var(--c2)">■</span> power loop · <span style="color:var(--c4)">■</span> switch node &amp; isolation · <span style="color:var(--c3)">■</span> verification</p></div>
   </div>
-  <aside class="notes"><p>1.5 min. Switch to SiC with the IGBT settings: detection takes too long → FAIL. Shrink C<sub>blk</sub> and the internal blanking until it passes. Soft turn-off limits the L·di/dt spike at a current 3–10× nominal.</p></aside>
-</section>
-
-<section class="slide" data-min="1" data-title="Soft turn-off and active clamping" data-section="⑥ Protection" id="s-softoff">
-  <div class="sh"><div><div class="kicker">Protection 4 · switching off a fault</div><h2>Soft turn-off and active clamping</h2></div><div class="cite">[4], [6], [14], [24]</div></div>
-  <div class="body c64">
-    <div class="card plotbox" id="soPlot" style="height:690px"></div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card tight"><div class="fig" id="figSoft"></div></div>
-      <div class="card"><div class="btnrow" id="soBtns"><span class="small" style="align-self:center">fault current:</span><button class="btn" data-i="20">20 A</button><button class="btn" data-i="35">35 A</button><button class="btn on" data-i="50">50 A</button></div>
-        <div class="readout" id="soRead" style="grid-template-columns:repeat(3,1fr);margin-top:10px"></div></div>
-      <div class="card small">A fault current is 3–10 × nominal: switching it off at normal speed gives ΔV = L<sub>loop</sub>·di/dt above V<sub>DSS</sub>. <b>Soft-off</b>: weak sink (≈ 20–50 Ω) after a fault. <b>Two-level</b>: drop v<sub>GS</sub> to ≈ 9 V first to cut the saturation current. <b>Active clamping</b>: TVS from drain to gate turns the device back on just enough.</div>
-    </div>
-  </div>
-  <aside class="notes"><p>1 min. Live model: 450 V bus, 80 nH loop, 650 V device. Red: normal 1 Ω turn-off of 50 A overshoots past 650 V. Blue: soft-off (22 Ω) stays below, at the cost of energy (fine for a rare fault). Green: TVS active clamp at 560 V limits the peak while keeping the normal turn-off fast. Infineon X3 drivers and PI SCALE drivers implement both.</p></aside>
-</section>
-
-<section class="slide" data-min="0.75" data-title="Intelligent gate drivers" data-section="⑥ Protection" id="s-smart">
-  <div class="sh"><div><div class="kicker">Intelligent / active gate drivers</div><h2>Shape the edge instead of picking one R<sub>G</sub></h2></div><div class="cite">[11], [10]</div></div>
-  <div class="body c64">
-    <div class="card plotbox" id="agdPlot" style="height:690px"></div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card"><div class="readout" id="agdRead" style="grid-template-columns:repeat(3,1fr)"></div>
-        <p class="tiny" style="margin-top:6px">Live model (turn-off): strong drive (2 Ω) while v<sub>DS</sub> rises, then weak (30 Ω) once v<sub>DS</sub> passes 85 % of V<sub>bus</sub> — slows di/dt only during the current fall, where the overshoot is made.</p></div>
-      <div class="card small"><h3>In products today</h3><ul>
-        <li><b>TI UCC5880-Q1:</b> drive strength changed in real time over SPI (traction inverters).</li>
-        <li><b>Infineon X3 digital (1ED38xx):</b> I²C-programmable DESAT, soft-off, two-level turn-off.</li>
-        <li><b>PI SCALE-iDriver:</b> advanced active clamping, short-circuit handling.</li></ul>
-        <h3 style="margin-top:8px">In research</h3><ul><li>Multi-level / closed-loop slew control for SiC [11]; crosstalk suppression with auxiliary gate circuits [10]; condition monitoring of V<sub>TH</sub> and R<sub>DS(on)</sub>.</li></ul></div>
-    </div>
-  </div>
-  <aside class="notes"><p>1.5 min. The plot compares fixed 2 Ω (fast, big overshoot), fixed 30 Ω (slow, lossy) and the 2-stage turn-off drive: about 25 % less overshoot than 2 Ω, with E<sub>off</sub> much closer to 2 Ω than to 30 Ω. Zhao et al. [11] review these methods for SiC.</p></aside>
+  <aside class="notes"><p>1.5 min. Start with the picture: inductance is about the area between a current and its return, so the tightest gate loop is the gate trace with its return directly underneath on the next layer. Then read the rules by colour: four for the gate loop, one for the power loop, four for the switch node and isolation, one for measurement. Creepage numbers follow IEC 60664-1 (pollution degree 2, material group III); check the end-product standard.</p></aside>
 </section>
 

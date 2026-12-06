@@ -2,7 +2,7 @@
 
 | Item | Status | Where |
 |---|---|---|
-| Slides (references at the start) | ✅ 48 slides, ≈ 46 min | `deck/` |
+| Slides (references at the start) | ✅ 42 slides + 9 backup, ≈ 47 min | `deck/` |
 | References and recommended readings | ✅ | `references/references.md`, slides 2–3 |
 | Basic simulations (runnable) | ✅ browser model + 6 LTspice netlists | `deck/js/gdsim.js`, `simulations/ltspice/` |
 | Examples of commercial products | ✅ driver table, eval boards (optional slide), app library | slides “Types”, “Commercial products”, `app/` |

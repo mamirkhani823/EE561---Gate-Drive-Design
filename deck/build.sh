@@ -27,8 +27,10 @@ cat <<'TAIL'
 <script src="js/figs.js"></script>
 <script src="js/figs2.js"></script>
 <script src="js/figs3.js"></script>
+<script src="js/figs4.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
+<script src="js/bootpit.js"></script>
 </body>
 </html>
 TAIL
