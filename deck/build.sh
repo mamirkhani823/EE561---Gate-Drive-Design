@@ -33,6 +33,7 @@ cat <<'TAIL'
 <script src="js/bootpit.js"></script>
 <script src="js/wx2.js"></script>
 <script src="js/ganfig.js"></script>
+<script src="js/pcbfig.js"></script>
 </body>
 </html>
 TAIL

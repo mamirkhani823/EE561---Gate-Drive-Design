@@ -48,7 +48,7 @@
 </section>
 
 <!-- ============================================================ ⑦ Design & layout -->
-<section class="slide" data-min="3.5" data-title="Worked example: one switch" data-section="⑦ Design & layout" id="s-example" data-steps="10">
+<section class="slide" data-min="4" data-title="Worked example: one switch" data-section="⑦ Design & layout" id="s-example" data-steps="11">
   <div class="sh"><div><div class="kicker">Worked example · every part calculated</div><h2>Designing the gate drive of one SiC switch</h2></div><div class="cite">[4], [5], [7], [9]</div></div>
   <div class="body" style="grid-template-columns:1.5fr 1fr;gap:16px">
     <div class="card tight" style="display:flex;align-items:center"><div class="fig" id="figWx2"></div></div>
@@ -57,7 +57,7 @@
       <div class="card" id="w2Info" style="flex:1;overflow:hidden"></div>
     </div>
   </div>
-  <aside class="notes"><p>3.5 min. One switch, nine parts. Each click: an arrow points at the part, its formula appears on the right, and its value stays on the schematic. Order: R<sub>G,on</sub> (peak current), R<sub>G,off</sub>, damping check (gives the layout limit on L<sub>G</sub>), Miller clamp (why 0 V off is acceptable here), UVLO (why a SiC-level UVLO), C<sub>boot</sub>, R<sub>boot</sub>, D<sub>boot</sub>, V<sub>DD</sub> bypass and supply power. The last click shows the whole design and the formula sheet.</p></aside>
+  <aside class="notes"><p>4 min. One switch, nine parts; R<sub>G,on</sub> is chosen from the dv/dt limit (two clicks: speed, then di/dt and peak current). Each click: an arrow points at the part, its formula appears on the right, and its value stays on the schematic. Order: R<sub>G,on</sub> (peak current), R<sub>G,off</sub>, damping check (gives the layout limit on L<sub>G</sub>), Miller clamp (why 0 V off is acceptable here), UVLO (why a SiC-level UVLO), C<sub>boot</sub>, R<sub>boot</sub>, D<sub>boot</sub>, V<sub>DD</sub> bypass and supply power. The last click shows the whole design and the formula sheet.</p></aside>
 </section>
 
 <section class="slide" data-min="1.5" data-title="PCB layout" data-section="⑦ Design & layout" id="s-pcb" data-steps="4">

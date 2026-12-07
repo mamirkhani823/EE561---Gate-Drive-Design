@@ -565,7 +565,6 @@
   } });
 
   /* ---------- PCB layout drawings (figs.js draws them; steps reveal loops) ---------- */
-  Deck.hook('s-pcb', { step(n, el) { el.querySelectorAll('.pcbStep').forEach(g => { const k = +g.dataset.k; g.style.transition = 'opacity .35s'; g.style.opacity = k <= n ? 1 : (k === 3 ? 0.35 : 0); }); } });
 
   /* ---------- creepage table ---------- */
   window.CREEPAGE = [[50, 1.2], [100, 1.4], [160, 1.6], [200, 2.0], [250, 2.5], [320, 3.2], [400, 4.0], [500, 5.0], [630, 6.3], [800, 8.0], [1000, 10.0]];

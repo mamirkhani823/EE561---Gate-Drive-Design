@@ -225,6 +225,8 @@ sub,sup{font-family:var(--serif);font-weight:400;font-size:.72em;line-height:0}
 .w2a.on{opacity:1;transform:none}
 .w2v{opacity:0;transition:opacity .5s}
 .w2v.on{opacity:1}
+.w2x{opacity:0;transition:opacity .4s}.w2x.on{opacity:1}
+.w2x:not(.on) .flow{animation:none}
 .w2v.new>*{filter:drop-shadow(0 0 5px var(--accent))}
 .w2f{font-family:var(--serif,Georgia,serif);font-style:italic;font-size:19px;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:6px 12px;margin:6px 0}
 .w2in>*{animation:w2up .5s ease both}.w2in>*:nth-child(2){animation-delay:.08s}.w2in>*:nth-child(3){animation-delay:.25s}.w2in>*:nth-child(4){animation-delay:.45s}.w2in>*:nth-child(5){animation-delay:.65s}.w2in>*:nth-child(6){animation-delay:.85s}.w2in>*:nth-child(7){animation-delay:1.05s}.w2in>*:nth-child(8){animation-delay:1.25s}
@@ -244,3 +246,11 @@ sub,sup{font-family:var(--serif);font-weight:400;font-size:.72em;line-height:0}
 .devtbl th{text-align:left;color:var(--accent);background:var(--soft)}
 .devtbl tr.step:not(.shown){opacity:.15}.devtbl td,.devtbl th{padding:20px 16px}
 .gn-num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;align-items:center;justify-content:center}
+
+/* PCB layout slide */
+svg.pcbv .pov{opacity:0;transition:opacity .4s}svg.pcbv .pov.on{opacity:1}
+svg.pcbv .pleg{opacity:.22;transition:opacity .4s}svg.pcbv .pleg.on{opacity:1}svg.pcbv .pleg.cur text{font-weight:700}
+svg.pcbv .pflow{stroke-dasharray:9 7;animation:flow .7s linear infinite}
+svg.pcbv .pov:not(.on) .pflow,svg.pcbv .pov:not(.on) .pblink{animation:none}
+svg.pcbv .pblink{animation:pblink 1.2s ease-in-out infinite}
+@keyframes pblink{50%{opacity:.35}}

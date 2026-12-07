@@ -105,5 +105,4 @@
     h += leg.map((l, i) => `<g class="pcbStep" data-k="${i + 1}"><rect x="10" y="${452 + i * 24}" width="16" height="14" rx="3" fill="${l[0]}" opacity=".7"/><text x="34" y="${464 + i * 24}" style="font-size:15px;fill:var(--ink)">${window.Kit.sub(l[1])}</text></g>`).join('');
     return S.svg(640, 552, h, { mh: '560px' });
   }
-  put('pcbBad', pcb(false)); put('pcbGood', pcb(true));
 })();
