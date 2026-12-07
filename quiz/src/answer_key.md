@@ -1,34 +1,16 @@
 ---
 title: "EE561 Quiz — Answer Key (Gate Drive Design)"
 ---
-<div class="meta">Module owner: Mohammad Amirkhani · numbers reproduced with the deck’s GDSim model and checked by hand</div>
+<div class="meta">Module owner: Mohammad Amirkhani · conceptual answers; give full marks for the key idea in the student’s own words</div>
 
-## Q1
-a) V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K) = 3 + √(15/3) = **5.24 V**. (3)
+## Q1 · The Miller plateau
+Once the diode stops conducting, the drain voltage is free to fall. If v<sub>GS</sub> rose further, the channel would carry more than the load current and the drain would fall faster; the faster drain fall pulls more current out of the gate through C<sub>GD</sub>. This feedback holds v<sub>GS</sub> at the level where the channel carries just the current it must carry (V<sub>pl</sub> ≈ V<sub>TH</sub> + √(I<sub>L</sub>/K)). With v<sub>GS</sub> constant, C<sub>GS</sub> takes no current, so the whole gate current flows into C<sub>GD</sub>: dv<sub>DS</sub>/dt ≈ I<sub>G</sub>/C<sub>GD</sub>. The plateau lasts as long as it takes to deliver Q<sub>GD</sub>: t ≈ Q<sub>GD</sub>/I<sub>G</sub>, with I<sub>G</sub> = (V<sub>drv</sub> − V<sub>pl</sub>)/R<sub>G,tot</sub>. Key ideas: diode off → drain free; C<sub>GD</sub> feedback; all I<sub>G</sub> into C<sub>GD</sub>; Q<sub>GD</sub>/I<sub>G</sub>.
 
-b) I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = 15 nC / 20 ns = 0.75 A; R<sub>G,tot</sub> = (15 − 5.24)/0.75 = 13.0 Ω; R<sub>G,ext</sub> = 13.0 − R<sub>OH</sub> − R<sub>G,int</sub> = 13.0 − 2 − 2 = 9.0 Ω → **9.1 Ω**. Average dv/dt = 400 V/20 ns = **20 V/ns**. (5)
+## Q2 · Turn on carefully, turn off fast
+**Slow turn-on:** the turn-on di/dt sets the reverse-recovery current of the diode in the other switch (I<sub>rr</sub> grows with di/dt), the current overshoot, the ringing and the EMI; the turn-on dv/dt is also what injects Miller current into the other, off switch. **Fast turn-off:** a low R<sub>G,off</sub> lowers E<sub>off</sub>, and above all it is the path that holds the gate down: Miller current from the other switch's dv/dt must leave through R<sub>G,off</sub>, so a small R<sub>G,off</sub> keeps the off switch off. (A limit: turn-off di/dt sets the L<sub>loop</sub>·di/dt overshoot, so it cannot be arbitrarily fast.)
 
-c) I<sub>G,off</sub> = (V<sub>pl</sub> − 0)/(9.1 + 1 + 2) = 5.24/12.1 = 0.433 A → t<sub>pl,off</sub> = 15 nC/0.433 A ≈ **34.7 ns** (slower because V<sub>pl</sub> − V<sub>off</sub> ≪ V<sub>on</sub> − V<sub>pl</sub>). For 20 ns: R<sub>tot</sub> = 5.24/0.75 = 6.98 Ω → R<sub>G,off,ext</sub> = 6.98 − 3 = 3.98 → **3.9 Ω** (with a steering diode or split output). (5)
+## Q3 · Common-source inductance
+The load current flows through the shared source lead. While it rises at turn-on, it induces L<sub>S</sub>·di/dt across the lead, and that voltage opposes the driver inside the gate loop: the die sees less gate voltage. This negative feedback slows di/dt and stretches the current-rise interval, so E<sub>on</sub> rises (and at turn-off, E<sub>off</sub> rises too, because the feedback holds the gate up while the current falls). With large L<sub>S</sub> the gate and power loops couple and can oscillate. A Kelvin-source pin gives the gate-drive return its own connection to the die, so the power current no longer flows through the gate loop.
 
-d) R<sub>crit</sub> = 2√(L<sub>G</sub>/C<sub>iss</sub>) = 2√(20 nH/1.8 nF) = 6.67 Ω. Turn-off R<sub>tot</sub> = 3.9 + 1 + 2 = 6.9 Ω → ζ ≈ 1.03: **just adequately damped**; turn-on ζ ≈ 1.97. Any shorter layout improves margin. (3)
-
-## Q2
-During the plateau the diode is off, so the channel must carry exactly I<sub>L</sub>; the transfer characteristic pins v<sub>GS</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K). With v<sub>GS</sub> constant, C<sub>GS</sub> takes no current and all of I<sub>G</sub> discharges C<sub>GD</sub> (v<sub>DS</sub> falls at I<sub>G</sub>/C<sub>GD</sub>). (4)
-(i) Level rises: overdrive × √2 (5.24 → 6.16 V in Q1); duration rises a little because I<sub>G</sub> = (V<sub>on</sub>−V<sub>pl</sub>)/R falls. (3)
-(ii) Level unchanged; duration ≈ doubles (I<sub>G</sub> halves). (2)
-(iii) L<sub>S</sub>·di/dt opposes the driver during current rise → v<sub>GS</sub> rises more slowly, current-rise interval lengthens; during the plateau di/dt ≈ 0 so the level is the same, but E<sub>on</sub> increases. (3)
-
-## Q3
-L<sub>S</sub> appears in the gate loop: V<sub>drv</sub> = i<sub>G</sub>R + L<sub>G</sub>di<sub>G</sub>/dt + v<sub>GS</sub> + L<sub>S</sub>(di<sub>D</sub>/dt + di<sub>G</sub>/dt). During current rise L<sub>S</sub>di<sub>D</sub>/dt subtracts from the drive → slower di/dt and dv/dt, longer v·i overlap. Model result: E<sub>on</sub> 41 → **≈ 64 µJ (+55 %)**, turn-on dv/dt 33 → **≈ 24 V/ns**, E<sub>off</sub> 17 → ≈ 35 µJ, v<sub>DS</sub> peak 463 → **≈ 493 V** (L<sub>S</sub> is also part of the power loop). Full marks for correct directions, a magnitude estimate of tens of %, and the gate-loop argument. (10)
-
-## Q4 (any five, 12 pts)
-1. **IR2110 offset 500 V < 800 V** → isolated driver (reinforced, ≥ 1.2 kV working).
-2. **CMTI ≈ 50 V/ns** too low for SiC edges → CMTI ≥ 100 V/ns.
-3. **+12 V on**: SiC R<sub>DS(on)</sub> still high, near-linear operation → +15…+18 V per datasheet.
-4. **0 V off with V<sub>TH,min</sub> 1.8 V** → crosstalk/shoot-through → −3…−5 V and/or Miller clamp.
-5. **UVLO 8.6 V** allows driving SiC in its resistive region → UVLO ≥ 12–15 V.
-6. **R<sub>G,ext</sub> = 0 Ω with 8 cm loop (≈ 60–80 nH)** → ζ ≪ 1, gate ringing beyond −8/+19 V → driver at the device, R<sub>G</sub> from dv/dt and damping, gate/return pair on adjacent layers.
-7. **Return through power ground / no Kelvin** → common-source inductance → Kelvin-source (TO-247-4) and separate return.
-8. **Electrolytic DC link 10 cm away** → large commutation loop, overshoot → film + ceramic decoupling directly across the leg.
-9. **No short-circuit protection** with 2–3 µs withstand → DESAT (short blanking) or shunt OCP, soft turn-off.
-10. **Bootstrap at 800 V with SiC** → isolated bipolar bias supply with low C<sub>iso</sub>.
+## Q4 · Keeping the off switch off
+When the other switch turns on, the drain of the off switch swings by the full bus voltage at high dv/dt. Current C<sub>GD</sub>·dv/dt flows into its gate and has to leave through the gate path; the voltage it creates across R<sub>G,off</sub> + R<sub>G,int</sub> lifts v<sub>GS</sub>. If that bump reaches V<sub>TH</sub> (low and falling with temperature for SiC and GaN), both switches conduct: shoot-through. Prevention (any two): a negative off-voltage (more margin below V<sub>TH</sub>); an active Miller clamp (a low-impedance switch from gate to source when the device is off); a small R<sub>G,off</sub> or split outputs; a short gate loop with a Kelvin source; a slower turn-on of the other switch (lower dv/dt).

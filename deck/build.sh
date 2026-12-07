@@ -31,6 +31,8 @@ cat <<'TAIL'
 <script src="js/deck.js"></script>
 <script src="js/sims.js"></script>
 <script src="js/bootpit.js"></script>
+<script src="js/wx2.js"></script>
+<script src="js/ganfig.js"></script>
 </body>
 </html>
 TAIL

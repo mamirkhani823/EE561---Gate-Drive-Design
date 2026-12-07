@@ -11,23 +11,12 @@
     return h + body(xo, yo);
   }
   let h = '';
-  /* (a) open-loop push-pull */
-  h += cell(10, 10, '(a) open-loop push-pull (SN6505)', 'fixed 50 % duty, no feedback: V_out ≈ N·V_in − V_F', (x, y) => {
-    let s = S.box(x + 18, y + 60, 76, 135, '', {});
-    s += L(x + 56, y + 118, 'SN6505', { b: 1, fs: 13, m: false }) + L(x + 56, y + 138, 'Q1 ⇄ Q2', M) + L(x + 56, y + 154, '50 % each', M);
-    s += L(x + 98, y + 70, 'D1', Object.assign({}, M, { a: 'start' })) + L(x + 98, y + 192, 'D2', Object.assign({}, M, { a: 'start' }));
-    s += W([[x + 94, y + 78], [x + 160, y + 78]]) + W([[x + 94, y + 178], [x + 160, y + 178]]);
-    s += S.ind(x + 160, y + 78, x + 160, y + 128, '', '', 1) + S.ind(x + 160, y + 128, x + 160, y + 178, '', '', 1);
-    s += W([[x + 160, y + 128], [x + 122, y + 128]]) + S.dot(x + 160, y + 128) + `<circle cx="${x + 119}" cy="${y + 128}" r="3.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4"/>` + L(x + 122, y + 118, '+5 V', { fs: 12, m: false, a: 'middle' });
-    s += core(x + 176, y + 70, y + 186);
-    s += S.ind(x + 198, y + 78, x + 198, y + 128, '', '', -1) + S.ind(x + 198, y + 128, x + 198, y + 178, '', '', -1);
-    s += W([[x + 198, y + 78], [x + 222, y + 78]]) + S.diode(x + 222, y + 78, x + 262, y + 78, '', '', 1) + W([[x + 262, y + 78], [x + 350, y + 78]]);
-    s += W([[x + 198, y + 178], [x + 222, y + 178]]) + S.diode(x + 222, y + 178, x + 262, y + 178, '', '', 1) + W([[x + 262, y + 178], [x + 290, y + 178], [x + 290, y + 78]]) + S.dot(x + 290, y + 78);
-    s += W([[x + 198, y + 128], [x + 350, y + 128]]) + S.hop(x + 290, y + 128) + S.dot(x + 198, y + 128);
-    s += S.cap(x + 325, y + 78, x + 325, y + 128, '', '', 1) + S.dot(x + 325, y + 78) + S.dot(x + 325, y + 128);
-    s += L(x + 350, y + 70, '+V', { fs: 12, m: false, a: 'end' }) + L(x + 350, y + 145, '0 V iso', { fs: 12, m: false, a: 'end' });
-    s += L(x + 330, y + 212, '→ LDO / Zener', { fs: 12, c: 'var(--muted)', m: false, a: 'end' });
-    s += L(x + 187, y + 62, 'isolation', { fs: 11, c: 'var(--muted)', m: false });
+  /* (a) isolated DC/DC module */
+  h += cell(10, 10, '(a) isolated DC/DC module', 'sealed and certified; bipolar rails; C_iso 3–10 pF', (x, y) => {
+    let s = W([[x + 30, y + 130], [x + 110, y + 130]]) + `<circle cx="${x + 27}" cy="${y + 130}" r="3.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4"/>` + L(x + 30, y + 120, '24 V', { fs: 13, m: false, a: 'start' });
+    s += S.box(x + 110, y + 70, 150, 120, '', {}) + L(x + 185, y + 122, 'DC/DC module', { b: 1, fs: 14, m: false }) + L(x + 185, y + 142, 'transformer inside', M);
+    s += `<path d="M${x + 185} ${y + 74} V${y + 186}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    [['+15 V', 95], ['0 V (source)', 130], ['−4 V', 165]].forEach(([t, yy]) => { s += W([[x + 260, y + yy], [x + 300, y + yy]]) + L(x + 304, y + yy + 4, t, { fs: 12, m: false, a: 'start' }); });
     return s;
   });
   /* (b) flyback multi-output */

@@ -102,7 +102,6 @@
       <tr><th>Option</th><th>+</th><th>−</th></tr>
       <tr><td><b>Bootstrap</b></td><td>2 parts, cheap</td><td>duty limit, not galvanic, start-up</td></tr>
       <tr><td><b>Isolated DC/DC module</b> (MGJ, R-series)</td><td>bipolar rails, certified, C<sub>iso</sub> 3–10 pF</td><td>cost, size</td></tr>
-      <tr><td><b>Open-loop push-pull</b> (SN6505 + xfmr)</td><td>cheap per channel, any ratio</td><td>unregulated, needs LDO/Zener</td></tr>
       <tr><td><b>Flyback, multi-output</b></td><td>one supply for 6 drivers</td><td>shared C<sub>iso</sub>, crosstalk between phases</td></tr>
       <tr><td><b>Integrated bias</b> (UCC14240-Q1)</td><td>tiny, regulated ±</td><td>~1–2 W, efficiency</td></tr>
     </table>
@@ -113,20 +112,6 @@
     </div>
   </div>
   <aside class="notes"><p>1.5 min. Calculator: power per channel incl. 2× margin, common-mode current through the barrier capacitance.</p></aside>
-</section>
-
-<section class="slide" data-min="1.5" data-title="Supply topologies, drawn" data-section="④ Supplying the driver" id="s-supplytopo">
-  <div class="sh"><div><div class="kicker">Power supply for isolated gate drive</div><h2>The floating supplies, drawn</h2></div><div class="cite">[4], [7], [5]</div></div>
-  <div class="body" style="display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start">
-    <div class="card tight"><div class="fig" id="figSupT"></div></div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="card tiny"><b>(a) Push-pull:</b> Q1, Q2 ground the two primary ends in turn → core driven both ways, resets itself. <b>Open loop:</b> duty fixed at 50 %, nothing measures V<sub>out</sub>, so it follows V<sub>in</sub> and load → LDO / Zener after.</div>
-      <div class="card tiny"><b>(b) Flyback:</b> one controller for all drivers; only the fed-back output is regulated; one core → shared C<sub>iso</sub>, phase crosstalk.</div>
-      <div class="card tiny"><b>(c) Integrated bias:</b> the isolated converter in one IC: MHz transformer, feedback across the barrier, regulated VDD–VEE and COM–VEE.</div>
-      <div class="card tiny"><b>(d) Zener split:</b> the supply fixes only 22 V; tying the Kelvin source to the Zener tap gives +17.3 / −4.7 V <i>relative to the source</i>.</div>
-    </div>
-  </div>
-  <aside class="notes"><p>1.5 min. Walk (a) to (d). Push-pull: centre tap at +5 V, the two ends grounded alternately, so each half-winding sees +5 V in opposite directions and the core resets itself. Open loop means no feedback: V<sub>out</sub> ≈ N·V<sub>in</sub> − V<sub>F</sub> and moves with input and load, so an LDO or Zener follows. Flyback: one switch, one winding per driver, regulation only on the output that is fed back; shared core means shared coupling capacitance. Integrated bias (UCC14240-Q1): full-bridge inverter, small integrated transformer at 10–16 MHz, rectifier and two regulated outputs, about 2 W. Zener split: the supply only fixes the 22 V difference; the Kelvin source is tied to the Zener node, so the gate sees +17.3 V and −4.7 V from the source. R only biases the Zener; C1 and C2 at the driver supply the gate current pulses.</p></aside>
 </section>
 
 <!-- ============================================================ ⑤ Protection -->
@@ -176,18 +161,3 @@
   </div>
   <aside class="notes"><p>1.5 min. Switch to SiC with the IGBT settings: detection takes too long → FAIL. Shrink C<sub>blk</sub> and the internal blanking until it passes. Soft turn-off limits the L·di/dt spike at a current 3–10× nominal.</p></aside>
 </section>
-
-<section class="slide" data-min="1.5" data-title="Active gate drivers" data-section="⑤ Protection" id="s-smart" data-steps="4">
-  <div class="sh"><div><div class="kicker">Intelligent / active gate drivers</div><h2>Shape the edge instead of picking one R<sub>G</sub></h2></div><div class="cite">[11], [10]</div></div>
-  <div class="body" style="display:grid;grid-template-columns:1.25fr 1fr;gap:16px">
-    <div class="card plotbox" id="agdPlot" style="height:690px"></div>
-    <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
-      <div class="card small"><b>What is an active gate driver (AGD)?</b> A normal driver uses <b>one</b> R<sub>G</sub> for the whole edge, so one number trades loss against overshoot and EMI. An AGD <b>changes the gate drive during the edge</b> (resistance, current or voltage, in steps or closed loop), triggered by time or a sensed signal (v<sub>DS</sub>, or di/dt from the L<sub>S</sub> voltage). <i>Like braking a car: hard while far from the wall, gently just before it.</i></div>
-      <div class="card small" id="agdTxt" style="min-height:150px"></div>
-      <div class="card tight"><table class="small" id="agdRead"></table></div>
-      <div class="card tiny step" data-s="4"><b>In products:</b> TI UCC5880-Q1 (drive strength set in real time over SPI), Infineon X3 digital 1ED38xx (two-level turn-off), PI SCALE-iDriver. <b>In research:</b> multi-level and closed-loop slew control for SiC [11], crosstalk suppression [10].</div>
-    </div>
-  </div>
-  <aside class="notes"><p>1.5 min. Three clicks, each animates one turn-off. Click 1: one strong resistor, fast and low loss, big overshoot. Click 2: one weak resistor, no overshoot, much more loss. Click 3: the active gate driver switches from strong to weak at the moment the current is about to fall, using the drain voltage as the trigger: the voltage rise stays fast (low loss) and only the current fall, which makes the overshoot, is slowed. Click 4: where you find this today.</p></aside>
-</section>
-

@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const G = window.GDSim, K = window.Kit, E = G.eng;
-  const TEACH = { Ls: 0.5e-9, Rloop: 2.5, Ld: 10e-9 };   // cleaner waveforms for the explanatory slides (playground keeps the defaults)
+  const TEACH = { Ls: 0.5e-9, Rloop: 2.5, Ld: 10e-9 };
+  const CLEAN = { Ls: 0, Rloop: 0.05, Ld: 0.3e-9, Cj: 3e-12, Cds0: 5e-12, Irr: 0 };   // idealised: no recovery, no C_oss/C_j currents, no loop L   // cleaner waveforms for the explanatory slides (playground keeps the defaults)
   const $ = id => document.getElementById(id);
   const ns = t => t * 1e9, us = t => t * 1e6;
   function stack(el, n, gap = 6) { el.innerHTML = ''; el.style.display = 'flex'; el.style.flexDirection = 'column'; el.style.gap = gap + 'px'; const out = []; for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.style.flex = '1'; d.style.minHeight = '0'; el.appendChild(d); out.push(d); } return out; }
@@ -13,17 +14,18 @@
     const [a, b] = stack(el, 2);
     const s = slice(r, t0, t1); const x = s.t.map(ns);
     const p = r.p_;
+    const gh = extra.ghost ? slice(extra.ghost, t0, t1) : null, gx = gh ? gh.t.map(ns) : null;
     const vmax = Math.max(p.Von + 2, Math.max(...s.vgs) + 1), vmin = Math.min(p.Voff - 1, Math.min(...s.vgs) - 1, -1);
     const igMax = extra.ig ? Math.max(...s.ig.map(Math.abs)) * 1.25 : 0;
     K.plot(a, Object.assign({ x: { min: ns(t0), max: ns(t1) }, y: { min: vmin, max: vmax, label: 'v_GS (V)' },
-      series: [{ x, y: s.vdrv, color: '--muted', dash: '5 4', width: 1.6, label: 'driver' }, { x, y: s.vgs, color: '--c1', label: 'v_GS (die)' }]
+      series: [{ x, y: s.vdrv, color: '--muted', dash: '5 4', width: 1.6, label: 'driver' }].concat(gh ? [{ x: gx, y: gh.vgs, color: '--muted', dash: '2 4', width: 2, label: 'ideal' }] : []).concat([{ x, y: s.vgs, color: '--c1', label: 'v_GS (die)' }])
         .concat(extra.ig ? [{ x, y: s.ig, color: '--c5', axis: 'y2', width: 2.2, label: 'i_G (gate current)' }] : []).concat(extra.gate || []),
-      hlines: extra.hl || [], spans: extra.spans || [], margin: { b: 26 } }, extra.ig ? { y2: { min: igMax * vmin / vmax, max: igMax, label: 'i_G (A)', color: '--c5' } } : {}));
+      hlines: extra.hl || [], spans: extra.spans || [], points: extra.pts1 || [], margin: { b: 26 } }, extra.ig ? { y2: { min: igMax * vmin / vmax, max: igMax, label: 'i_G (A)', color: '--c5' } } : {}));
     const imax = Math.max(p.IL * 1.6, Math.max(...s.id) * 1.1);
     K.plot(b, { x: { min: ns(t0), max: ns(t1), label: 'time (ns)' }, y: { min: -0.05 * p.Vbus, max: Math.max(p.Vbus * 1.25, Math.max(...s.vds) * 1.05), label: 'v_DS (V)', color: '--c2' },
       y2: { min: -imax * 0.05, max: imax, label: 'i_D (A)', color: '--c3' },
-      series: [{ x, y: s.vds, color: '--c2', label: 'v_DS' }, { x, y: s.id, color: '--c3', axis: 'y2', label: 'i_D' }].concat(extra.power || []),
-      spans: extra.spans || [], hlines: extra.hl2 || [] });
+      series: (gh ? [{ x: gx, y: gh.vds, color: '--muted', dash: '2 4', width: 2 }, { x: gx, y: gh.id, color: '--muted', dash: '2 4', width: 2, axis: 'y2' }] : []).concat([{ x, y: s.vds, color: '--c2', label: 'v_DS' }, { x, y: s.id, color: '--c3', axis: 'y2', label: 'i_D' }]).concat(extra.power || []),
+      spans: extra.spans || [], hlines: extra.hl2 || [], points: extra.pts2 || [] });
   }
 
   /* ---------- videos list ---------- */
@@ -72,17 +74,33 @@
   } });
 
   /* ---------- turn-on steps ---------- */
-  let tonR = null;
+  let tonC = null, tonR = null;
   function tonTimes(r) {
     const p = r.p_; const f = (pred) => { const i = r.t.findIndex((t, k) => t > p.tOn && pred(k)); return i < 0 ? NaN : r.t[i]; };
-    const t1 = f(k => r.vgs[k] >= p.Vth), t2 = f(k => r.id[k] >= p.IL), t3 = f(k => r.vds[k] <= 0.02 * p.Vbus), t4 = f(k => r.vgs[k] >= 0.95 * p.Von);
+    const t1 = f(k => r.vgs[k] >= p.Vth), t2 = f(k => r.id[k] >= p.IL), t4 = f(k => r.vgs[k] >= 0.95 * p.Von);
+    // plateau ends when v_GS leaves it (not when v_DS first touches zero)
+    const t3 = Math.max(f(k => r.vds[k] <= 0.02 * p.Vbus), f(k => r.t[k] > t2 && r.vgs[k] >= r.Vpl_theory + 0.3));
     return [p.tOn, t1, t2, t3, t4];
   }
   Deck.hook('s-ton', {
-    enter() { tonR = tonR || G.switchSim(Object.assign({ tEnd: 240e-9, tOff: 1 }, TEACH)); this.draw(0); },
+    enter() { tonC = tonC || G.switchSim(Object.assign({ tEnd: 300e-9, tOff: 1, RgOn: 22 }, CLEAN)); tonR = tonR || G.switchSim(Object.assign({ tEnd: 300e-9, tOff: 1, Irr: 2, RgOn: 22 }, TEACH)); this.draw(0); },
     step(n) { this.draw(n); },
+    real() {
+      const r = tonR, p = r.p_, k0 = r.t.findIndex(t => t > p.tOn);
+      let kI = k0; r.id.forEach((v, k) => { if (k > k0 && v > r.id[kI]) kI = k; });
+      const kv = r.t.findIndex((t, k) => k > k0 && r.vds[k] < 0.9 * p.Vbus);
+      let kd = k0; for (let k = k0; k < kv; k++) if (r.vds[k] < r.vds[kd]) kd = k;
+      const ke = r.t.findIndex((t, k) => k > kv && r.vds[k] < 0.1 * p.Vbus);
+      let kb = kv; for (let k = kv; k < ke; k++) if (r.vgs[k] > r.vgs[kb]) kb = k;
+      const pt = (k, y, c, txt, ax, dx, dy) => ({ x: ns(r.t[k]), y, color: c, r: 6, text: txt, axis: ax, dx, dy });
+      twoPanel($('tonPlot'), r, 10e-9, 260e-9, { ghost: tonC, ig: true, pts1: [pt(kb, r.vgs[kb], '--c2', 'c · v_GS bump', undefined, 14, 30)],
+        pts2: [Object.assign(pt(kd, r.vds[kd], '--c4', 'a · L·di/dt dip', undefined, -16, 26), { anchor: 'end' }), pt(kI, r.id[kI], '--c3', 'b · i_D overshoot', 'y2', 12, -6)],
+        hl: [{ y: r.Vpl_theory, label: 'V_pl (ideal)', color: '--muted' }] });
+      ['figTon'].forEach(id => { const e = $(id); if (e) e.style.opacity = 1; });
+    },
     draw(n) {
-      const r = tonR, T = tonTimes(r);
+      if (n >= 7) return this.real();
+      const r = tonC, T = tonTimes(r);
       const cols = ['--c5', '--c4', '--c2', '--c3'];
       const spans = [];
       for (let k = 1; k <= Math.min(n, 4); k++) spans.push({ x0: ns(T[k - 1]), x1: ns(T[k]), color: cols[k - 1], opacity: k === n ? 0.22 : 0.08, label: String(k) });
@@ -98,7 +116,7 @@
         hl.length = 0; hl.push({ y: vg10, label: '10 % of v_GS swing', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl', color: '--c2' });
         hl2 = [{ y: 0.9 * p.Vbus, label: '90 % V_bus', color: '--muted' }, { y: 0.1 * p.Vbus, label: '10 % V_bus', color: '--muted' }];
       }
-      twoPanel($('tonPlot'), r, 10e-9, 200e-9, { spans, ig: true, hl, hl2,
+      twoPanel($('tonPlot'), r, 10e-9, 260e-9, { spans, ig: true, hl, hl2,
         power: n === 5 ? [{ x: r.t.map(ns), y: r.p.map(v => v / 1000 * 2), color: '--c4', dash: '3 3', width: 1.8, label: 'p = v·i (scaled)' }] : [] });
       const op = (id, on) => { const e = $(id); if (e) e.style.opacity = on ? 1 : 0; };
       op('pathGate', n >= 1 && n <= 4); op('pathDiode', n <= 2); op('pathSwitch', n >= 2);
@@ -107,7 +125,7 @@
 
   /* ---------- plateau / gate charge ---------- */
   Deck.hook('s-plateau', { enter() {
-    const r = tonR || G.switchSim(Object.assign({ tEnd: 240e-9, tOff: 1 }, TEACH)); tonR = r;
+    const r = tonC || G.switchSim(Object.assign({ tEnd: 300e-9, tOff: 1, RgOn: 22 }, CLEAN)); tonC = r;
     const p = r.p_; let Q = 0; const q = [], v = [];
     for (let i = 1; i < r.t.length; i++) { if (r.t[i] < p.tOn) continue; Q += r.ig[i] * (r.t[i] - r.t[i - 1]); q.push(Q * 1e9); v.push(r.vgs[i]); }
     const Rtot = p.RdrvOn + p.RgOn + p.Rgi, Ig = (p.Von - r.Vpl_theory) / Rtot;
@@ -116,7 +134,6 @@
     K.plot($('qgPlot'), { x: { min: 0, max: Math.ceil(Math.max(...q) / 5) * 5, label: 'gate charge Q_G (nC)' }, y: { min: 0, max: 13, label: 'v_GS (V)' },
       series: [{ x: q, y: v, color: '--c1', width: 3.5, label: 'v_GS(Q_G) from the transient', animate: 1.6 }],
       hlines: [{ y: p.Vth, label: 'V_TH', color: '--c4' }, { y: r.Vpl_theory, label: 'V_pl (static)', color: '--c2' }],
-      points: isFinite(Qgd) ? [{ x: q[iA] + 0.35 * (q[iB] - q[iA]), y: Math.max(...v.slice(iA, iB)), color: '--c2', r: 4, text: 'bump: C_oss discharges through the channel', dy: -16, dx: -8 }] : [],
       spans: (isFinite(Qgd) ? [{ x0: q[iA], x1: q[iB], color: '--c2', opacity: 0.12, label: 'Q_GD' }] : []) });
     readout($('plRead'), [['V_pl theory', r.Vpl_theory.toFixed(2) + ' V'], ['V_pl simulated', r.Vpl.toFixed(2) + ' V'], ['I_G on plateau', (Ig).toFixed(2) + ' A'], ['dv/dt (10–90 %)', (r.dvdtOn / 1e9).toFixed(1) + ' V/ns']]);
   } });
@@ -316,7 +333,7 @@
     ['Bias supply', `<div class="small"><p>P<sub>G</sub> = 46 nC × 22 V × 100 kHz = <b>0.10 W</b>/switch; + I<sub>Q</sub>ΔV ≈ 2.5 mA × 22 V = 0.055 W → <b>0.31 W</b> for both → aux supply <b>≥ 1 W</b>, C<sub>iso</sub> &lt; 10 pF.</p><p>Bootstrap charge per cycle: Q<sub>G</sub> + I<sub>Q</sub>·D/f = 46 + 23 = 69 nC on C+ ∥ C− in series (0.5 µF) → ripple ≈ <b>0.14 V</b> ✓</p><p class="wx-buy"><b>C<sub>boot</sub>:</b> 2 × 1 µF X7R ≥ 25 V (C+ and C− of the split), + 100 nF at the pins. <b>D<sub>boot</sub>:</b> 650 V SiC Schottky, ≥ 1 A (no Q<sub>rr</sub>, rated ≥ V<sub>bus</sub>). <b>R<sub>boot</sub>:</b> 2.2 Ω 0805: first-charge inrush ≈ 22 V / 2.2 Ω = 10 A → τ = 2.2 Ω × 0.5 µF ≈ 1.1 µs, refilled within the low-side on-time (5 µs). Bypass 100 nF + 1 µF on every V<sub>DD</sub>/V<sub>SS</sub> pin.</p></div>`],
     ['Protection', `<ul class="small"><li><b>UVLO</b> 12 V on both channels (inside U1) ✓</li><li><b>R<sub>GS</sub> 10 kΩ</b> at each gate–Kelvin pair: gate held off when unpowered</li><li><b>Dead time / interlock</b> via DT ✓</li><li><b>Over-current:</b> U1 has no DESAT → shunt + comparator pulls <b>EN</b> low (≈ 1 µs &lt; SiC t<sub>sc</sub> 2–3 µs)</li><li><b>Miller clamp</b> not needed: crosstalk margin ≈ 1.9× with −3.9 V. If it were not, swap to UCC5350MC (clamp) per channel.</li></ul>`],
     ['Layout + verify', `<ul class="small"><li>Driver ≤ 15 mm from the TO-247-4 pins, gate and Kelvin return stacked on adjacent layers → <b>L<sub>G</sub> ≈ 15 nH</b> (the value used in step 5)</li><li>Ceramic capacitors across the leg → power loop ≈ 10–15 nH</li><li>Creepage at 400 V: 4 mm basic → SOIC-14 WB (≥ 8 mm) ✓; no copper under the barrier</li><li>Verify: <code>05_sic_negative_bias.cir</code> with the layout inductances; driver dissipation ≈ 0.1 W → negligible ΔT</li></ul>`]];
-  Deck.hook('s-example', {
+  Deck.hook('s-example-v1', {
     enter() { $('wxChips').innerHTML = FLOW.map((f, i) => `<span class="wx-chip" data-i="${i + 1}">${i + 1} ${K.hsub(f[0].replace(/ \/ off$/, ''))}</span>`).join(''); },
     step(n, s) {
       s.querySelectorAll('.wxpart').forEach(g => { const k = +g.dataset.k; g.classList.toggle('on', k <= Math.max(n, 1)); g.classList.toggle('new', k === n); });
@@ -440,9 +457,9 @@
     const cut = (arr, r, i) => i === n - 1 ? arr.filter((_, k) => ns(r.t[k]) <= 140 + 180 * frac) : arr;
     const ser = (pick) => d.L.slice(0, n).map(([r, R, col, lab], i) => { const y = pick(r, R); const x = r.t.map(ns); const m = cut(x, r, i).length; return { x: x.slice(0, m), y: y.slice(0, m), color: col, label: lab, width: i === n - 1 ? 3 : 2 }; });
     const spans = n >= 3 && frac >= 1 ? [{ x0: 150, x1: ns(d.tsw), color: '--c3', opacity: 0.14 }, { x0: ns(d.tsw), x1: ns(d.tend), color: '--c4', opacity: 0.2 }] : [];
-    K.plot(a, { x: X, y: { min: 0, max: 34, label: 'gate resistance (Ω)' }, margin: { b: 22 }, spans, series: ser((r, R) => R) });
+    K.plot(a, { x: X, y: { min: 0, max: 48, label: 'gate resistance (Ω)' }, margin: { b: 22 }, spans, series: ser((r, R) => R) });
     K.plot(b, { x: X, y: { min: 0, max: 620, label: 'v_DS (V)' }, margin: { b: 22 }, spans, hlines: [{ y: d.Vb, label: 'V_bus', left: true }], series: ser(r => r.vds) });
-    K.plot(c, { x: Object.assign({ label: 'time (ns), turn-off' }, X), y: { min: -2, max: 24, label: 'i_D (A)' }, spans, series: ser(r => r.id) });
+    K.plot(c, { x: Object.assign({ label: 'time (ns), turn-off' }, X), y: { min: -6, max: 16, label: 'i_D (A)' }, spans, series: ser(r => r.id) });
     const TX = ['<b>Click to compare three turn-offs</b> of the same switch: 400 V, 10 A, 40 nH loop.', '<b>1 · Fixed 2 Ω (strong).</b> v<sub>DS</sub> rises fast (low E<sub>off</sub>), but the current then falls just as fast: L·di/dt gives a large overshoot.', '<b>2 · Fixed 30 Ω (weak).</b> The overshoot is gone, but the whole edge is slow: the voltage rise drags on at full current, so E<sub>off</sub> is about 8 × larger.', '<b>3 · AGD, two stages.</b> <span style="color:var(--c3);font-weight:700">Green band:</span> pull hard (2 Ω) while v<sub>DS</sub> rises, where speed is cheap. At 85 % of V<sub>bus</sub> the current is about to fall, so <span style="color:var(--c4);font-weight:700">orange band:</span> switch to 30 Ω. di/dt and the overshoot drop, while E<sub>off</sub> stays close to the fast case.'];
     $('agdTxt').innerHTML = TX[Math.min(3, n)];
     $('agdRead').innerHTML = '<tr><th></th><th>overshoot</th><th>E<sub>off</sub></th></tr>' + d.L.slice(0, n).map(([r, R, col, lab]) => `<tr><td style="color:var(${col});font-weight:700">${K.hsub(lab)}</td><td>${(r.vdsPeak - d.Vb).toFixed(0)} V</td><td>${(r.Eoff * 1e6).toFixed(1)} µJ</td></tr>`).join('');

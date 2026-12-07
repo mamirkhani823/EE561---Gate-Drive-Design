@@ -1,118 +1,87 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>EE561 Quiz — Answer Key (Gate Drive Design)</title>
+  <title>x</title>
   <style>
-code{white-space: pre-wrap;}
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-
-ul.task-list[class]{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-font-size: inherit;
-width: 0.8em;
-margin: 0 0.8em 0.2em -1.6em;
-vertical-align: middle;
-}
-.display.math{display: block; text-align: center; margin: 0.5rem auto;}
-</style>
-  <style type="text/css">@page { size: A4; margin: 16mm 16mm 16mm 16mm; }
-body { font-family: "Segoe UI", system-ui, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #111; max-width: 180mm; margin: auto; }
-h1 { font-size: 18pt; border-bottom: 3px solid #c8102e; padding-bottom: 4px; margin-bottom: 4px; }
-h2 { font-size: 13pt; color: #1f4e9c; margin-top: 16px; margin-bottom: 4px; }
-.meta { color: #555; font-size: 10pt; margin-bottom: 10px; }
-.box { border: 1px solid #bbb; border-radius: 6px; padding: 6px 10px; margin: 6px 0; background: #fafafa; }
-.ans { border-left: 4px solid #1d8a4e; padding: 4px 10px; background: #f3faf6; margin: 6px 0; }
-table { border-collapse: collapse; width: 100%; font-size: 10pt; } th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; } th { background: #eee; }
-.space { height: 120px; border: 1px dashed #ccc; border-radius: 6px; margin: 6px 0 12px; }
-.pts { float: right; font-weight: 700; color: #c8102e; }
-code { font-family: Consolas, monospace; background: #f1f1f1; padding: 0 3px; }
-.small { font-size: 9.5pt; }
-</style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <header id="title-block-header">
 <h1 class="title">EE561 Quiz — Answer Key (Gate Drive Design)</h1>
 </header>
 <div class="meta">
-Module owner: Mohammad Amirkhani · numbers reproduced with the deck’s
-GDSim model and checked by hand
+Module owner: Mohammad Amirkhani · conceptual answers; give full marks
+for the key idea in the student’s own words
 </div>
-<h2 id="q1">Q1</h2>
-<ol type="a">
-<li><p>V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K) = 3 +
-√(15/3) = <strong>5.24 V</strong>. (3)</p></li>
-<li><p>I<sub>G</sub> = Q<sub>GD</sub>/t<sub>pl</sub> = 15 nC / 20 ns =
-0.75 A; R<sub>G,tot</sub> = (15 − 5.24)/0.75 = 13.0 Ω; R<sub>G,ext</sub>
-= 13.0 − R<sub>OH</sub> − R<sub>G,int</sub> = 13.0 − 2 − 2 = 9.0 Ω →
-<strong>9.1 Ω</strong>. Average dv/dt = 400 V/20 ns = <strong>20
-V/ns</strong>. (5)</p></li>
-<li><p>I<sub>G,off</sub> = (V<sub>pl</sub> − 0)/(9.1 + 1 + 2) =
-5.24/12.1 = 0.433 A → t<sub>pl,off</sub> = 15 nC/0.433 A ≈ <strong>34.7
-ns</strong> (slower because V<sub>pl</sub> − V<sub>off</sub> ≪
-V<sub>on</sub> − V<sub>pl</sub>). For 20 ns: R<sub>tot</sub> = 5.24/0.75
-= 6.98 Ω → R<sub>G,off,ext</sub> = 6.98 − 3 = 3.98 → <strong>3.9
-Ω</strong> (with a steering diode or split output). (5)</p></li>
-<li><p>R<sub>crit</sub> = 2√(L<sub>G</sub>/C<sub>iss</sub>) = 2√(20
-nH/1.8 nF) = 6.67 Ω. Turn-off R<sub>tot</sub> = 3.9 + 1 + 2 = 6.9 Ω → ζ
-≈ 1.03: <strong>just adequately damped</strong>; turn-on ζ ≈ 1.97. Any
-shorter layout improves margin. (3)</p></li>
-</ol>
-<h2 id="q2">Q2</h2>
-<p>During the plateau the diode is off, so the channel must carry
-exactly I<sub>L</sub>; the transfer characteristic pins v<sub>GS</sub> =
-V<sub>TH</sub> + √(I<sub>L</sub>/K). With v<sub>GS</sub> constant,
-C<sub>GS</sub> takes no current and all of I<sub>G</sub> discharges
-C<sub>GD</sub> (v<sub>DS</sub> falls at I<sub>G</sub>/C<sub>GD</sub>).
-(4) (i) Level rises: overdrive × √2 (5.24 → 6.16 V in Q1); duration
-rises a little because I<sub>G</sub> = (V<sub>on</sub>−V<sub>pl</sub>)/R
-falls. (3) (ii) Level unchanged; duration ≈ doubles (I<sub>G</sub>
-halves). (2) (iii) L<sub>S</sub>·di/dt opposes the driver during current
-rise → v<sub>GS</sub> rises more slowly, current-rise interval
-lengthens; during the plateau di/dt ≈ 0 so the level is the same, but
-E<sub>on</sub> increases. (3)</p>
-<h2 id="q3">Q3</h2>
-<p>L<sub>S</sub> appears in the gate loop: V<sub>drv</sub> =
-i<sub>G</sub>R + L<sub>G</sub>di<sub>G</sub>/dt + v<sub>GS</sub> +
-L<sub>S</sub>(di<sub>D</sub>/dt + di<sub>G</sub>/dt). During current
-rise L<sub>S</sub>di<sub>D</sub>/dt subtracts from the drive → slower
-di/dt and dv/dt, longer v·i overlap. Model result: E<sub>on</sub> 41 →
-<strong>≈ 64 µJ (+55 %)</strong>, turn-on dv/dt 33 → <strong>≈ 24
-V/ns</strong>, E<sub>off</sub> 17 → ≈ 35 µJ, v<sub>DS</sub> peak 463 →
-<strong>≈ 493 V</strong> (L<sub>S</sub> is also part of the power loop).
-Full marks for correct directions, a magnitude estimate of tens of %,
-and the gate-loop argument. (10)</p>
-<h2 id="q4-any-five-12-pts">Q4 (any five, 12 pts)</h2>
-<ol type="1">
-<li><strong>IR2110 offset 500 V &lt; 800 V</strong> → isolated driver
-(reinforced, ≥ 1.2 kV working).</li>
-<li><strong>CMTI ≈ 50 V/ns</strong> too low for SiC edges → CMTI ≥ 100
-V/ns.</li>
-<li><strong>+12 V on</strong>: SiC R<sub>DS(on)</sub> still high,
-near-linear operation → +15…+18 V per datasheet.</li>
-<li><strong>0 V off with V<sub>TH,min</sub> 1.8 V</strong> →
-crosstalk/shoot-through → −3…−5 V and/or Miller clamp.</li>
-<li><strong>UVLO 8.6 V</strong> allows driving SiC in its resistive
-region → UVLO ≥ 12–15 V.</li>
-<li><strong>R<sub>G,ext</sub> = 0 Ω with 8 cm loop (≈ 60–80 nH)</strong>
-→ ζ ≪ 1, gate ringing beyond −8/+19 V → driver at the device,
-R<sub>G</sub> from dv/dt and damping, gate/return pair on adjacent
-layers.</li>
-<li><strong>Return through power ground / no Kelvin</strong> →
-common-source inductance → Kelvin-source (TO-247-4) and separate
-return.</li>
-<li><strong>Electrolytic DC link 10 cm away</strong> → large commutation
-loop, overshoot → film + ceramic decoupling directly across the
-leg.</li>
-<li><strong>No short-circuit protection</strong> with 2–3 µs withstand →
-DESAT (short blanking) or shunt OCP, soft turn-off.</li>
-<li><strong>Bootstrap at 800 V with SiC</strong> → isolated bipolar bias
-supply with low C<sub>iso</sub>.</li>
-</ol>
+<h2 id="q1-the-miller-plateau">Q1 · The Miller plateau</h2>
+<p>Once the diode stops conducting, the drain voltage is free to fall.
+If v<sub>GS</sub> rose further, the channel would carry more than the
+load current and the drain would fall faster; the faster drain fall
+pulls more current out of the gate through C<sub>GD</sub>. This feedback
+holds v<sub>GS</sub> at the level where the channel carries just the
+current it must carry (V<sub>pl</sub> ≈ V<sub>TH</sub> +
+√(I<sub>L</sub>/K)). With v<sub>GS</sub> constant, C<sub>GS</sub> takes
+no current, so the whole gate current flows into C<sub>GD</sub>:
+dv<sub>DS</sub>/dt ≈ I<sub>G</sub>/C<sub>GD</sub>. The plateau lasts as
+long as it takes to deliver Q<sub>GD</sub>: t ≈
+Q<sub>GD</sub>/I<sub>G</sub>, with I<sub>G</sub> = (V<sub>drv</sub> −
+V<sub>pl</sub>)/R<sub>G,tot</sub>. Key ideas: diode off → drain free;
+C<sub>GD</sub> feedback; all I<sub>G</sub> into C<sub>GD</sub>;
+Q<sub>GD</sub>/I<sub>G</sub>.</p>
+<h2 id="q2-turn-on-carefully-turn-off-fast">Q2 · Turn on carefully, turn
+off fast</h2>
+<p><strong>Slow turn-on:</strong> the turn-on di/dt sets the
+reverse-recovery current of the diode in the other switch
+(I<sub>rr</sub> grows with di/dt), the current overshoot, the ringing
+and the EMI; the turn-on dv/dt is also what injects Miller current into
+the other, off switch. <strong>Fast turn-off:</strong> a low
+R<sub>G,off</sub> lowers E<sub>off</sub>, and above all it is the path
+that holds the gate down: Miller current from the other switch’s dv/dt
+must leave through R<sub>G,off</sub>, so a small R<sub>G,off</sub> keeps
+the off switch off. (A limit: turn-off di/dt sets the
+L<sub>loop</sub>·di/dt overshoot, so it cannot be arbitrarily fast.)</p>
+<h2 id="q3-common-source-inductance">Q3 · Common-source inductance</h2>
+<p>The load current flows through the shared source lead. While it rises
+at turn-on, it induces L<sub>S</sub>·di/dt across the lead, and that
+voltage opposes the driver inside the gate loop: the die sees less gate
+voltage. This negative feedback slows di/dt and stretches the
+current-rise interval, so E<sub>on</sub> rises (and at turn-off,
+E<sub>off</sub> rises too, because the feedback holds the gate up while
+the current falls). With large L<sub>S</sub> the gate and power loops
+couple and can oscillate. A Kelvin-source pin gives the gate-drive
+return its own connection to the die, so the power current no longer
+flows through the gate loop.</p>
+<h2 id="q4-keeping-the-off-switch-off">Q4 · Keeping the off switch
+off</h2>
+<p>When the other switch turns on, the drain of the off switch swings by
+the full bus voltage at high dv/dt. Current C<sub>GD</sub>·dv/dt flows
+into its gate and has to leave through the gate path; the voltage it
+creates across R<sub>G,off</sub> + R<sub>G,int</sub> lifts
+v<sub>GS</sub>. If that bump reaches V<sub>TH</sub> (low and falling
+with temperature for SiC and GaN), both switches conduct: shoot-through.
+Prevention (any two): a negative off-voltage (more margin below
+V<sub>TH</sub>); an active Miller clamp (a low-impedance switch from
+gate to source when the device is off); a small R<sub>G,off</sub> or
+split outputs; a short gate loop with a Kelvin source; a slower turn-on
+of the other switch (lower dv/dt).</p>
 </body>
 </html>

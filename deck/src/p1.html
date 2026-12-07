@@ -97,16 +97,17 @@
         <li><b>Debug</b> a misbehaving gate from scope traces.</li>
         <li>Lay out a gate loop, and drive SiC and GaN safely.</li>
       </ol></div>
-    <div class="card"><h3>Roadmap (≈ 47 min + questions)</h3>
+    <div class="card"><h3>Roadmap (≈ 45 min + simulations + questions)</h3>
       <table>
         <tr><td>① Switching physics: turn-on, Miller plateau, turn-off</td><td class="tiny">6 min</td></tr>
         <tr><td>② Gate resistance and negative bias</td><td class="tiny">5 min</td></tr>
         <tr><td>③ Parasitics: L<sub>G</sub>, L<sub>S</sub>, crosstalk, playground</td><td class="tiny">4.5 min</td></tr>
-        <tr><td>④ Supplying the driver: bootstrap and isolated supplies</td><td class="tiny">5 min</td></tr>
-        <tr><td>⑤ Protection: UVLO, Miller clamp, DESAT, active gate drivers</td><td class="tiny">5 min</td></tr>
+        <tr><td>④ Supplying the driver: bootstrap and isolated supplies</td><td class="tiny">4 min</td></tr>
+        <tr><td>⑤ Protection: UVLO, Miller clamp, DESAT</td><td class="tiny">3.5 min</td></tr>
         <tr><td>⑥ Debugging: probing and the debug clinic</td><td class="tiny">5 min</td></tr>
-        <tr><td>⑦ Design flow, worked example, PCB layout</td><td class="tiny">8.5 min</td></tr>
-        <tr><td>⑧ SiC and GaN</td><td class="tiny">3 min</td></tr>
+        <tr><td>⑦ Worked example and PCB layout</td><td class="tiny">6.5 min</td></tr>
+        <tr><td>⑧ SiC and GaN, device by device</td><td class="tiny">4 min</td></tr>
+        <tr><td>⑨ Active gate drivers</td><td class="tiny">1.5 min</td></tr>
         <tr><td>Wrap-up: summary, app, thermal, simulations, quiz</td><td class="tiny">2.5 min</td></tr>
       </table>
       <p class="tiny" style="margin-top:8px"><span class="tag spice">▶ LTspice</span> simulation file in the repository · <span class="tag app">▶ App</span> design tool · every plot is computed live in the browser</p>
@@ -136,7 +137,7 @@
   <aside class="notes"><p>1.5 min. The model used in all simulations: these three capacitors, a square-law channel, and R<sub>G,I</sub>. Log plot of the capacitances vs V<sub>DS</sub>. Mention the slup170 method to get V<sub>TH</sub> and K from the transfer curve.</p></aside>
 </section>
 
-<section class="slide" data-min="2.5" data-title="Turn-on, step by step" data-section="① Switching physics" id="s-ton" data-steps="6">
+<section class="slide" data-min="2.5" data-title="Turn-on, step by step" data-section="① Switching physics" id="s-ton" data-steps="7">
   <div class="sh"><div><div class="kicker">★ Turn-on of a clamped inductive load</div><h2>Four intervals of turn-on</h2></div><div><span class="tag spice">▶ LTspice 01_dpt_miller.cir</span><span class="cite">[1]</span></div></div>
   <div class="body" style="grid-template-columns:1.55fr 1fr">
     <div class="card plotbox" id="tonPlot" style="height:690px"></div>
@@ -149,10 +150,16 @@
       <div class="card tight step" data-s="3" data-until="3"><span class="badge">3</span><b>Miller plateau t₂–t₃:</b> <span class="small">diode off, v<sub>DS</sub> falls. All gate current goes into C<sub>GD</sub>; v<sub>GS</sub> is stuck at V<sub>pl</sub>.</span></div>
       <div class="card tight step" data-s="4" data-until="4"><span class="badge">4</span><b>Overdrive t₃–t₄:</b> <span class="small">v<sub>GS</sub> → V<sub>on</sub>, R<sub>DS(on)</sub> drops. Losses here are conduction, not switching.</span></div>
       <div class="card tight step" data-s="5" data-until="5"><b>Switching loss lives in intervals 2 and 3</b> <span class="small">(v·i overlap, shaded). The driver only has to be strong <i>there</i>.</span></div>
-      <div class="card step" data-s="6" style="position:absolute;top:0;left:0;right:0;height:251px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.12)"><b>Datasheet times</b> <span class="small">(read on v<sub>DS</sub>, 10/90 %): <b>t<sub>d(on)</sub></b> = from 10 % of the v<sub>GS</sub> swing to v<sub>DS</sub> = 90 %, so with an inductive load it holds interval 1 <i>and</i> most of 2 (the L·di/dt dip can end it early). <b>t<sub>r</sub></b> = v<sub>DS</sub> 90 → 10 % ≈ the plateau ≈ Q<sub>GD</sub>/I<sub>G,pl</sub>. Wolfspeed measures them with a resistive load (R<sub>L</sub> = 40 Ω) [29]: use them to compare parts, use E<sub>on</sub>/E<sub>off</sub> (inductive test) for losses.</span></div>
+      <div class="card step" data-s="6" data-until="6" style="position:absolute;top:0;left:0;right:0;height:251px;z-index:3;box-shadow:0 6px 24px rgba(0,0,0,.12)"><b>Datasheet times</b> <span class="small">(read on v<sub>DS</sub>, 10/90 %): <b>t<sub>d(on)</sub></b> = from 10 % of the v<sub>GS</sub> swing to v<sub>DS</sub> = 90 %, so with an inductive load it holds interval 1 <i>and</i> most of 2 (the L·di/dt dip can end it early). <b>t<sub>r</sub></b> = v<sub>DS</sub> 90 → 10 % ≈ the plateau ≈ Q<sub>GD</sub>/I<sub>G,pl</sub>. Wolfspeed measures them with a resistive load (R<sub>L</sub> = 40 Ω) [29]: use them to compare parts, use E<sub>on</sub>/E<sub>off</sub> (inductive test) for losses.</span></div>
+      <div class="card step" data-s="7" style="position:absolute;top:0;left:0;right:0;z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.12)"><b>Real waveforms</b> <span class="small">(dotted = the ideal ones we just used)</span>
+        <ul class="small" style="margin-top:6px">
+          <li><b style="color:var(--c4)">a</b> · <b>v<sub>DS</sub> dip</b> in the current rise: L<sub>loop</sub>·di/dt.</li>
+          <li><b style="color:var(--c3)">b</b> · <b>i<sub>D</sub> overshoot</b>: the diode's recovery current I<sub>rr</sub> plus C<sub>j</sub>·dv/dt to charge its capacitance.</li>
+          <li><b style="color:var(--c2)">c</b> · <b>v<sub>GS</sub> bump</b> on the plateau: the channel must carry I<sub>L</sub> + I<sub>rr</sub> + (C<sub>oss</sub> + C<sub>j</sub>)·dv/dt, so it needs more than V<sub>TH</sub> + √(I<sub>L</sub>/K).</li>
+          <li><b>Ringing</b> afterwards: L<sub>loop</sub> with C<sub>j</sub>.</li></ul></div>
     </div>
   </div>
-  <aside class="notes"><p>3 min. Click through the four intervals; the plot shades each interval and the schematic shows where the current flows (red = power, blue = gate). Point at the small V<sub>DS</sub> dip in interval 2: L<sub>loop</sub>·di/dt. Point at the current overshoot at the start of interval 3: it is the C<sub>oss</sub> discharge plus any diode recovery. Last click: map the datasheet t<sub>d(on)</sub> and t<sub>r</sub> onto the waveform.</p></aside>
+  <aside class="notes"><p>3 min. Click through the four intervals; the plot shades each interval and the schematic shows where the current flows (red = power, blue = gate). Point at the small V<sub>DS</sub> dip in interval 2: L<sub>loop</sub>·di/dt. Point at the current overshoot at the start of interval 3: it is the C<sub>oss</sub> discharge plus any diode recovery. Clicks 1–6 use idealised waveforms (no recovery, no capacitor currents, no loop inductance) so the four intervals are clean. Click 7 overlays the real waveforms: the L·di/dt dip (a), the current overshoot from the diode recovery and C<sub>j</sub>·dv/dt (b), and the v<sub>GS</sub> bump on the plateau because the channel carries those extra currents (c).</p></aside>
 </section>
 
 <section class="slide" data-min="1.5" data-title="Why the plateau is flat" data-section="① Switching physics" id="s-plateau">
@@ -166,7 +173,7 @@
         <p class="small step" data-s="2">Plateau duration = Q<sub>GD</sub>/I<sub>G</sub>. Turn-off is the mirror: I<sub>G</sub> = (V<sub>pl</sub> − V<sub>off</sub>)/R<sub>G,tot</sub> — <b>smaller</b>, because V<sub>pl</sub> is close to zero. Hence turn-off is slower unless R<sub>off</sub> &lt; R<sub>on</sub> or V<sub>off</sub> &lt; 0.</p>
       </div>
       <div class="card step tight" data-s="3"><h3>Numbers from the live model</h3><div class="readout" id="plRead"></div>
-        <p class="tiny" style="margin:6px 0 0">V<sub>TH</sub> = 3.5 V, K = 4 A/V², I<sub>L</sub> = 10 A, R<sub>G,tot</sub> = 13.5 Ω, V<sub>on</sub> = 12 V. Simulated plateau is higher: C<sub>oss</sub> discharge current flows through the channel too.</p></div>
+        <p class="tiny" style="margin:6px 0 0">V<sub>TH</sub> = 3.5 V, K = 4 A/V², I<sub>L</sub> = 10 A, R<sub>G,tot</sub> = 25.5 Ω, V<sub>on</sub> = 12 V. Idealised switch (no recovery, no C<sub>oss</sub> currents), so the plateau sits on the theory line.</p></div>
     </div>
     <div class="card plotbox" id="qgPlot" style="height:690px"></div>
   </div>
@@ -263,4 +270,3 @@
   </div>
   <aside class="notes"><p>1 min. Click the three buttons: E<sub>off</sub> drops markedly, peak V<sub>DS</sub> rises slightly (faster di/dt). Then the second reason, which matters more for SiC and IGBTs: margin against the neighbour's dv/dt.</p></aside>
 </section>
-
