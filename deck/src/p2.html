@@ -115,21 +115,8 @@
 </section>
 
 <!-- ============================================================ ⑤ Protection -->
-<section class="slide" data-min="1" data-title="UVLO, interlock, dead time" data-section="⑤ Protection" id="s-uvlo">
-  <div class="sh"><div><div class="kicker">Protection 1 · supply and timing</div><h2>UVLO, interlock and dead time: never drive half-way</h2></div><div class="cite">[1], [4], [7]</div></div>
-  <div class="body" style="grid-template-columns:1.5fr 1fr">
-    <div class="card plotbox" id="uvPlot" style="height:690px"></div>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card small"><h3>UVLO</h3>At low V<sub>DD</sub> the switch would sit in its linear region (SiC R<sub>DS(on)</sub> still high at 12 V). UVLO holds the output low until V<sub>DD</sub> &gt; V<sub>UVLO+</sub>, with ≈ 1 V hysteresis. Pick ≥ 12 V for SiC, ≈ 8 V for Si, ≈ 4–5 V for GaN. Both sides need it.</div>
-      <div class="card"><div class="ctrl" id="uvCtl"></div><div class="readout" id="uvRead" style="grid-template-columns:1fr 1fr;margin-top:8px"></div></div>
-      <div class="card small"><b>Interlock</b> refuses both inputs high. <b>Dead time</b> ≥ delay mismatch + gate fall time to V<sub>TH</sub> + margin; too long costs body-diode conduction (SiC V<sub>F</sub> ≈ 3–4 V).</div>
-    </div>
-  </div>
-  <aside class="notes"><p>1 min. Top plot: V<sub>DD</sub> ramps up and down; the output is enabled only between the thresholds. Bottom: logic inputs and gate voltages of a half-bridge. Shrink the dead time below the delay mismatch plus fall time: the red overlap is shoot-through.</p></aside>
-</section>
-
 <section class="slide" data-min="1.5" data-title="Active Miller clamp" data-section="⑤ Protection" id="s-clamp">
-  <div class="sh"><div><div class="kicker">★ Protection 2 · the one to remember</div><h2>Active Miller clamp: stiff only when OFF</h2></div><div><span class="tag spice">▶ LTspice 03_crosstalk_miller_clamp.cir</span><span class="cite">[4], [10], [1]</span></div></div>
+  <div class="sh"><div><div class="kicker">★ Protection 1 · the one to remember</div><h2>Active Miller clamp: stiff only when OFF</h2></div><div><span class="tag spice">▶ LTspice 03_crosstalk_miller_clamp.cir</span><span class="cite">[4], [10], [1]</span></div></div>
   <div class="body cols2">
     <div style="display:flex;flex-direction:column;gap:10px">
       <div class="card tight"><div class="fig" id="figClamp"></div></div>
@@ -148,7 +135,7 @@
 </section>
 
 <section class="slide" data-min="1.25" data-title="DESAT short-circuit protection" data-section="⑤ Protection" id="s-desat">
-  <div class="sh"><div><div class="kicker">★ Protection 3 · short circuit</div><h2>DESAT detection: race against the withstand time</h2></div><div class="cite">[4], [7], [6]</div></div>
+  <div class="sh"><div><div class="kicker">★ Protection 2 · short circuit</div><h2>DESAT detection: race against the withstand time</h2></div><div class="cite">[4], [7], [6]</div></div>
   <div class="body c64">
     <div class="card plotbox" id="dsPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">

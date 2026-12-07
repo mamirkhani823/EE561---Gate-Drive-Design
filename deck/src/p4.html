@@ -294,12 +294,12 @@
     <div class="card"><h3>Switching faults</h3><ul class="small"><li><b>Interlock / dead time</b>: no shoot-through from logic.</li><li><b>Active Miller clamp</b>: low-Z gate path when off.</li><li><b>Glitch filter</b> on inputs (CMTI events).</li><li>Gate clamp TVS.</li></ul></div>
     <div class="card"><h3>Load / device faults</h3><ul class="small"><li><b>DESAT</b> or shunt <b>OCP</b>: short circuit in µs.</li><li><b>Soft / two-level turn-off</b>: avoid L·di/dt overvoltage.</li><li><b>Active clamping</b> (TVS C→G).</li><li><b>Over-temperature</b>: NTC / diode sense.</li><li><b>FLT</b> latch + isolated report.</li></ul></div>
   </div>
-  <div class="card tight small" style="display:flex;gap:18px;align-items:center"><b>Next slides:</b><span class="pill">UVLO · interlock · dead time</span>→<span class="pill">active Miller clamp</span>→<span class="pill">DESAT</span>→<span class="pill">soft-off · active clamping</span>→<span class="pill">intelligent drivers</span></div></div>
-  <aside class="notes"><p>30 s. Map, not detail; the next five slides go through it. Mention the protection response is useless if the fault line is not read by the controller firmware — a classic in debugging.</p></aside>
+  <div class="card tight small" style="display:flex;gap:18px;align-items:center"><b>Next slides:</b><span class="pill">active Miller clamp</span>→<span class="pill">DESAT</span>→<span class="pill">soft-off · active clamping</span>→<span class="pill">intelligent drivers</span></div></div>
+  <aside class="notes"><p>30 s. Map, not detail; the protection slides go through it. Mention the protection response is useless if the fault line is not read by the controller firmware — a classic in debugging.</p></aside>
 </section>
 
 <section class="slide" data-min="0" data-title="Soft turn-off and clamping" data-section="Backup" id="s-softoff">
-  <div class="sh"><div><div class="kicker">Protection 4 · switching off a fault</div><h2>Soft turn-off and active clamping</h2></div><div class="cite">[4], [6], [14], [24]</div></div>
+  <div class="sh"><div><div class="kicker">Protection 3 · switching off a fault</div><h2>Soft turn-off and active clamping</h2></div><div class="cite">[4], [6], [14], [24]</div></div>
   <div class="body c64">
     <div class="card plotbox" id="soPlot" style="height:690px"></div>
     <div style="display:flex;flex-direction:column;gap:12px">
