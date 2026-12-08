@@ -67,17 +67,17 @@
     <div class="card">
       <div class="fig" id="figBoot"></div>
       <p class="small step" data-s="1"><span class="hl">Q<sub>L</sub> on:</span> SW ≈ 0 V, V<sub>DD</sub> recharges C<sub>boot</sub> through D<sub>boot</sub>.</p>
-      <p class="small step" data-s="2"><span class="hl2">Q<sub>H</sub> on:</span> D<sub>boot</sub> blocks V<sub>bus</sub>; C<sub>boot</sub> alone supplies Q<sub>G</sub> + leakage + quiescent current.</p>
+      <p class="small step" data-s="2"><span class="hl2">Q<sub>H</sub> on:</span> D<sub>boot</sub> blocks V<sub>bus</sub>; C<sub>boot</sub> alone supplies Q<sub>G</sub> and the driver’s quiescent current.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="card"><div class="eq block" style="font-size:25px" data-tex="C_{boot}\ge\frac{Q_G+Q_{LS}+\left(I_{QBS}+I_{lk}\right)D_{max}/f_{sw}}{\Delta V_{boot}} \tag{3}"></div>
-        <p class="tiny">ΔV<sub>boot</sub> = V<sub>DD</sub> − V<sub>F</sub> − V<sub>UVLO,HB</sub> − margin [9]; TI’s quick rule C<sub>boot</sub> ≥ 10·C<sub>G</sub>.</p>
+      <div class="card"><div class="eq block" style="font-size:25px" data-tex="C_{boot}\ge\frac{Q_G+I_Q\,D_{max}/f_{sw}}{\Delta V_{boot}} \tag{3}"></div>
+        <p class="tiny">Q<sub>G</sub>: gate charge per turn-on · I<sub>Q</sub>: high-side driver quiescent current, drawn for the whole on-time D<sub>max</sub>/f<sub>sw</sub> · ΔV<sub>boot</sub> = V<sub>DD</sub> − V<sub>F</sub> − lowest acceptable gate voltage − margin [9]. Quick rule: C<sub>boot</sub> ≥ 10·C<sub>G</sub>.</p>
         <div class="ctrl" id="bootCtl" style="margin-top:8px"></div>
         <div class="readout" id="bootRead" style="margin-top:10px"></div></div>
       <div class="card small"><b>Pitfalls:</b> start-up (C<sub>boot</sub> empty), 100 % duty, negative HS undershoot below COM [16], D<sub>boot</sub> reverse recovery (use fast/Schottky [9]), R<sub>boot</sub> to limit the first-charge current, C<sub>VDD</sub> ≥ 10 × C<sub>boot</sub>. <b>SOI vs junction-isolated HVICs [19]:</b> buried oxide removes the parasitic bipolar paths behind latch-up from negative V<sub>S</sub> transients, lowers level-shift loss and allows an integrated bootstrap diode (R<sub>BS</sub> ≤ 40 Ω).</div>
     </div>
   </div>
-  <aside class="notes"><p>1.5 min. Two clicks animate charge (red) and discharge (blue) paths. Move f<sub>sw</sub> down to 5 kHz and D<sub>max</sub> to 0.98: the leakage term dominates and C<sub>boot</sub> explodes — that is why motor drives at low speed need a refresh pulse or an isolated supply.</p></aside>
+  <aside class="notes"><p>1.5 min. Two clicks animate charge (red) and discharge (blue) paths. Move f<sub>sw</sub> down to 5 kHz and D<sub>max</sub> to 0.98: the quiescent-current term dominates and C<sub>boot</sub> explodes — that is why motor drives at low speed need a refresh pulse or an isolated supply.</p></aside>
 </section>
 
 <section class="slide" data-min="1.5" data-title="Bootstrap pitfalls, animated" data-section="④ Supplying the driver" id="s-bootpit">

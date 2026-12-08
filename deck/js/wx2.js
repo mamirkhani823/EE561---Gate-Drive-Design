@@ -7,7 +7,7 @@
   const part = (k, body) => `<g class="w2v" data-k="${k}">${body}</g>`;
   const arrow = (k, x1, y1, x2, y2) => {
     const ang = Math.atan2(y2 - y1, x2 - x1);
-    return `<g class="w2a" data-k="${k}"><path d="M${x1} ${y1} L${x2 - 9 * Math.cos(ang)} ${y2 - 9 * Math.sin(ang)}" stroke="${A}" stroke-width="3.2"/>${S.head(x2, y2, ang, A, 13)}<circle cx="${x1}" cy="${y1}" r="13" fill="${A}"/><text x="${x1}" y="${y1 + 5}" text-anchor="middle" style="font:700 14px var(--mono);fill:#fff">${({1: 1, 2: 3, 3: 4, 6: 5, 7: 6, 8: 7, 9: 8})[k] || k}</text></g>`;
+    return `<g class="w2a" data-k="${k}"><path d="M${x1} ${y1} L${x2 - 9 * Math.cos(ang)} ${y2 - 9 * Math.sin(ang)}" stroke="${A}" stroke-width="3.2"/>${S.head(x2, y2, ang, A, 13)}<circle cx="${x1}" cy="${y1}" r="13" fill="${A}"/><text x="${x1}" y="${y1 + 5}" text-anchor="middle" style="font:700 14px var(--mono);fill:#fff">${({1: 1, 2: 3, 3: 4, 6: 5, 7: 6, 8: 7})[k] || k}</text></g>`;
   };
   function fig() {
     const fs0 = S.fsScale; S.fsScale = 1.28;
@@ -43,10 +43,9 @@
     h += part(3, `<path d="M585 196 H790 V470 H495 V446 H585 Z" fill="var(--c1)" opacity=".07" stroke="var(--c1)" stroke-width="1.6" stroke-dasharray="6 5"/>` + L(560, 462, 'L_G ≤ 9 nH', { fs: 15, b: 1, c: 'var(--c1)', m: true }));
     h += val(6, 318, 292, '220 nF', 'end');
     h += val(7, 210, 76, '1.5 Ω') + val(8, 290, 76, '650 V SiC');
-    h += val(9, 164, 366, '4.7 µF + 100 nF', 'start') + part(9, L(96, 236, '0.1 W', { a: 'start', fs: 13, b: 1, c: C3 }));
     // arrows (only the current one is shown)
     h += arrow(1, 640, 128, 640, 160) + arrow(2, 640, 362, 640, 322) + arrow(3, 760, 160, 745, 232);
-    h += arrow(6, 262, 200, 322, 250) + arrow(7, 210, 30, 210, 62) + arrow(8, 290, 30, 290, 62) + arrow(9, 240, 420, 160, 372);
+    h += arrow(6, 262, 200, 322, 250) + arrow(7, 210, 30, 210, 62) + arrow(8, 290, 30, 290, 62);
     S.fsScale = fs0;
     return S.svg(980, 620, h, { mh: '690px' });
   }
@@ -68,7 +67,6 @@
     ['C<sub>boot</sub>', `<p>Allowed droop: the bootstrap gives V<sub>DD</sub> − V<sub>F</sub> = 15 − 1.3 = 13.7 V; SiC wants ≳ 13 V for its rated R<sub>DS(on)</sub> → ΔV<sub>boot</sub> = <b>0.5 V</b>.</p>` + f('Q<sub>tot</sub> = Q<sub>G</sub> + I<sub>Q</sub>·t<sub>on,max</sub> = 46 nC + 2 mA × 9 µs = 64 nC') + f('C<sub>boot</sub> ≥ Q<sub>tot</sub> / ΔV<sub>boot</sub> = 64 nC / 0.5 V = 128 nF') + `<p>→ <b>220 nF X7R, 50 V</b>, 0805. With DC-bias derating ≈ 180 nF at 15 V → droop 0.36 V ✓. Also ≥ 10·C<sub>iss</sub> ✓.</p>`],
     ['R<sub>boot</sub> (start-up resistor)', `<p>C<sub>boot</sub> refills only while Q<sub>L</sub> is on; shortest off-time t<sub>off,min</sub> = (1 − 0.9)/100 kHz = 1 µs:</p>` + f('τ = R<sub>boot</sub> C<sub>boot</sub> ≤ t<sub>off,min</sub>/3  →  R<sub>boot</sub> ≤ 0.33 µs / 220 nF = <b>1.5 Ω</b>') + `<p>Start-up, C<sub>boot</sub> empty:</p>` + f('I<sub>inrush</sub> = (V<sub>DD</sub> − V<sub>F</sub>) / R<sub>boot</sub> = 13.7 / 1.5 ≈ 9 A') + `<p>→ pulse-rated 1206 resistor; pre-charge by turning Q<sub>L</sub> on for ≥ 5τ ≈ 2 µs before the first Q<sub>H</sub> pulse.</p>`],
     ['D<sub>boot</sub>', `<p>When Q<sub>H</sub> is on, D<sub>boot</sub> blocks the whole bus:</p>` + f('V<sub>RRM</sub> ≥ 1.5 × V<sub>bus</sub> = 600 V  →  650 V') + `<p>No reverse recovery (Q<sub>rr</sub> would be pulled out of C<sub>boot</sub> each cycle) → <b>SiC Schottky</b>.</p>` + f('I<sub>F,avg</sub> = Q<sub>tot</sub>·f = 64 nC × 100 kHz = 6.4 mA') + f('I<sub>FSM</sub> ≥ I<sub>inrush</sub> ≈ 9 A') + `<p>→ <b>650 V, 2 A SiC Schottky</b>.</p>`],
-    ['V<sub>DD</sub> bypass and supply power', f('C<sub>VDD</sub> ≥ 10 × C<sub>boot</sub> = 2.2 µF  →  <b>4.7 µF X7R + 100 nF</b> at the pin') + `<p>(each refill then dips V<sub>DD</sub> by ≤ 1/10 of the bootstrap droop)</p>` + f('P<sub>drv</sub> = Q<sub>G</sub>·ΔV·f + I<sub>Q</sub>·V<sub>DD</sub> = 69 + 30 ≈ <b>0.1 W</b> per switch') + f('P<sub>R,on</sub> = ½ Q<sub>G</sub> ΔV f · R<sub>G,on</sub>/R<sub>tot</sub> ≈ 15 mW;  pulse I<sub>pk</sub><sup>2</sup>R ≈ 12 W') + `<p>→ anti-surge 0805 gate resistors; V<sub>DD</sub> supply ≥ 15 V × 15 mA for the leg.</p>`],
     ['The whole gate drive', `<table class="tiny w2t">
       <tr><td>R<sub>G,on</sub></td><td>I<sub>G,pl</sub> = (Q<sub>GD</sub>/V<sub>bus</sub>)·dv/dt;  R<sub>G</sub> = (V<sub>DD</sub> − V<sub>pl</sub>)/I<sub>G,pl</sub> − R<sub>drv</sub> − R<sub>G,int</sub></td></tr>
       <tr><td>R<sub>G,off</sub></td><td>same with V<sub>pl</sub> (0 V off) as driving voltage</td></tr>
@@ -77,11 +75,10 @@
       <tr><td>Damping</td><td>R<sub>G,tot</sub> ≥ 2√(L<sub>G</sub>/C<sub>iss</sub>)</td></tr>
       <tr><td>C<sub>boot</sub></td><td>≥ (Q<sub>G</sub> + I<sub>Q</sub> t<sub>on,max</sub>) / ΔV<sub>boot</sub></td></tr>
       <tr><td>R<sub>boot</sub></td><td>R<sub>boot</sub>C<sub>boot</sub> ≤ t<sub>off,min</sub>/3;  I<sub>inrush</sub> = (V<sub>DD</sub> − V<sub>F</sub>)/R<sub>boot</sub></td></tr>
-      <tr><td>D<sub>boot</sub></td><td>V<sub>RRM</sub> ≥ 1.5 V<sub>bus</sub>, Q<sub>rr</sub> ≈ 0, I<sub>FSM</sub> ≥ I<sub>inrush</sub></td></tr>
-      <tr><td>C<sub>VDD</sub> / power</td><td>≥ 10 C<sub>boot</sub> + 100 nF;  P = Q<sub>G</sub>ΔV f + I<sub>Q</sub>V<sub>DD</sub></td></tr></table>
-      <p class="small" style="margin-top:8px"><b>Result:</b> 3.3 Ω / 2.2 Ω, L<sub>G</sub> ≤ 9 nH, 220 nF, 1.5 Ω, 650 V SiC Schottky, 4.7 µF, 0.1 W.</p>`]
+      <tr><td>D<sub>boot</sub></td><td>V<sub>RRM</sub> ≥ 1.5 V<sub>bus</sub>, Q<sub>rr</sub> ≈ 0, I<sub>FSM</sub> ≥ I<sub>inrush</sub></td></tr></table>
+      <p class="small" style="margin-top:8px"><b>Result:</b> 3.3 Ω / 2.2 Ω, L<sub>G</sub> ≤ 9 nH, 220 nF, 1.5 Ω, 650 V SiC Schottky.</p>`]
   ];
-  const KMAP = [0, 1, 1, 2, 3, 6, 7, 8, 9, 10];   // step → schematic part
+  const KMAP = [0, 1, 1, 2, 3, 6, 7, 8, 10];   // step → schematic part
   const LAST = STEPS.length - 1;
   Deck.hook('s-example', {
     enter() {

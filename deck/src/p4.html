@@ -46,7 +46,8 @@
 <section class="slide" data-min="0.5" data-title="Thermal analysis" data-section="Wrap-up & tools" id="s-thermal">
   <div class="sh"><div><div class="kicker">Thermal analysis</div><h2>Where does Q<sub>G</sub>ΔVf burn? A 2-D board model</h2></div><div class="tiny">finite-difference copper + FR-4, live</div></div>
   <div class="body c64">
-    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="thwrap"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><span class="tag2" style="left:41%;top:68%">↑ driver IC</span><span class="tag2" style="left:56%;top:28%">R<sub>G</sub> ↓</span><span class="tag2" style="left:8%;top:8%;font-weight:400">80 × 50 mm board</span></div><div style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center" class="tiny"><span>ambient (+0 K)</span><div class="cbar"></div><span id="thMax"></span></div><div class="tiny" id="thLegend"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="thplot"><div class="thy"><span>50 mm</span><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div><div class="thwrap"><canvas id="thCanvas" class="heat" width="160" height="100"></canvas><span class="tag2" style="left:41%;top:68%">↑ driver IC</span><span class="tag2" style="left:56%;top:28%">R<sub>G</sub> ↓</span></div><div></div><div class="thx"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80 mm</span></div></div>
+      <div class="thcb"><span class="tiny">T (°C)</span><div><div class="cbar"></div><div class="cticks" id="thTicks"></div></div></div><div class="tiny" id="thLegend"></div></div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card"><div class="ctrl" id="thCtl"></div><div class="readout" id="thRead" style="grid-template-columns:1fr 1fr;margin-top:10px"></div></div>
       <div class="card small">Power split: P<sub>drv</sub> = P<sub>G</sub>·R<sub>OH/OL</sub>/R<sub>tot</sub>, P<sub>R</sub> = P<sub>G</sub>·R<sub>ext</sub>/R<sub>tot</sub>. Full 3-D: ANSYS Icepak / Mechanical with the ECAD import (copper maps per layer); this 2-D model is the sanity check.</div>
@@ -350,3 +351,58 @@
   </div>
   <aside class="notes"><p>Only if time allows. The plot is a qualitative sketch (tail current exponential), not the MOSFET model.</p></aside>
 </section>
+
+<section class="slide" data-min="0" data-title="PLECS P1: gate resistance, losses, T_j" data-section="Backup" id="s-plecs1">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P1</div><h2>R<sub>G</sub> → losses → T<sub>j</sub></h2></div><div class="tiny">400 V → 200 V buck, 100 kHz, 2 kW, C3M0045065K</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P1_rg_losses_tj.png" alt="PLECS P1 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:18px;align-items:start"><div><b>R<sub>G</sub> 2.5 → 20 Ω</b><br>P<sub>sw</sub> 5.0 → 20.9 W (×4.2)</div><div><b>T<sub>j</sub> high side</b><br>58.8 → 93.2 °C (+34 K)</div><div><b>Efficiency</b><br>99.45 → 98.63 %</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> Lower R<sub>G</sub> is cooler but faster: pair with dv/dt and overshoot from the parasitics slides.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P1: R<sub>G</sub> → losses → T<sub>j</sub>. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="PLECS P2: dead time" data-section="Backup" id="s-plecs2">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P2</div><h2>How much dead time?</h2></div><div class="tiny">half-bridge, 600 V, 20 kHz sine PWM, m = 0.8, 10 Ω + 5 mH</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P2_deadtime.png" alt="PLECS P2 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:18px;align-items:start"><div><b>t<sub>d</sub> 100 ns / 500 ns / 2 µs</b><br>voltage error 1.2 / 6.0 / 24.1 V (= t<sub>d</sub>·f<sub>sw</sub>·V<sub>dc</sub>)</div><div><b>Load-current THD</b><br>1.9 / 2.3 / 5.8 %</div><div><b>Diode conduction loss</b><br>0.10 / 0.49 / 1.71 W</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> Use just enough dead time to cover the turn-off delay with margin; every extra 100 ns costs volts and THD.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P2: How much dead time?. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="PLECS P3: bootstrap over a cycle" data-section="Backup" id="s-plecs3">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P3</div><h2>Bootstrap over a whole output cycle</h2></div><div class="tiny">3-phase inverter, 300 V, 10 kHz, Q<sub>G</sub> 60 nC, I<sub>Q</sub> 150 µA</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P3_bootstrap_uvlo.png" alt="PLECS P3 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:18px;align-items:start"><div><b>m = 0.9</b><br>both 100 nF and 1 µF hold (≥ 10 V)</div><div><b>Over-modulation m = 1.15</b><br>no refresh for ≈ 3.3 ms: 100 nF droops 1.5 V/ms → high side drops out 1.83 ms per 60 ms; 1 µF is fine</div><div><b>Start-up, C<sub>boot</sub> empty</b><br>first high-side pulse is lost → pre-charge with the low sides on</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> This is debug-clinic case 6 reproduced at system level.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P3: Bootstrap over a whole output cycle. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="PLECS P4: short circuit and DESAT" data-section="Backup" id="s-plecs4">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P4</div><h2>Short circuit: how fast must DESAT act?</h2></div><div class="tiny">650 V SiC MOSFET switched into a short, 400 V, 30 nH loop</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P4_short_circuit_desat.png" alt="PLECS P4 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:18px;align-items:start"><div><b>Blanking 0.5 / 1 / 2 / 5 µs</b><br>E<sub>sc</sub> 70 / 110 / 180 / 350 mJ, peak T<sub>j</sub> 149 / 191 / 265 / 440 °C</div><div><b>Hard vs soft turn-off</b><br>10 A/ns → 800 V (avalanche); 2 A/ns → 481 V</div><div><b>V<sub>GS</sub> 18 V instead of 15 V</b><br>273 A at the trip, 162 mJ</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> SiC survives only a few µs: blanking + response must stay within ≈ 1–2 µs, and the fault must be turned off softly.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P4: Short circuit: how fast must DESAT act?. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="PLECS P5: isolated bias supply" data-section="Backup" id="s-plecs5">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P5</div><h2>Isolated bias supply: how it fails</h2></div><div class="tiny">open-loop transformer supply, +18 / −4 V from one winding with a Zener split</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P5_bias_supply.png" alt="PLECS P5 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(4,1fr) 1.2fr;gap:18px;align-items:start"><div><b>High line (+10 %)</b><br>V<sub>+</sub> = 20.3 V: check V<sub>GS,max</sub></div><div><b>Low line, 1.5 µC module, Zener on the + rail</b><br>V<sub>−</sub> = −0.8 V: the negative bias is gone</div><div><b>Rail caps only 0.47 µF</b><br>each edge dips ≈ Q<sub>G</sub>/C = 3 V</div><div><b>Common mode</b><br>10 pF barrier at 50 V/ns → 0.49 A through the supply</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> Regulate the negative rail, size rail caps ≥ 20·Q<sub>G</sub>/ΔV, and pick a low-capacitance supply.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P5: Isolated bias supply: how it fails. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+
+<section class="slide" data-min="0" data-title="PLECS P6: NPC parasitics and driver fault" data-section="Backup" id="s-plecs6">
+  <div class="sh"><div><div class="kicker">Backup · PLECS results P6</div><h2>3-level NPC: parasitics and a failed driver</h2></div><div class="tiny">800 V, 10 kHz, m = 0.9, 50 Hz, 10 Ω + 5 mH</div></div>
+  <div class="body" style="grid-template-rows:auto 1fr;gap:16px">
+    <div class="card tight" style="display:flex;justify-content:center"><img src="img/plecs/P6_npc_faults.png" alt="PLECS P6 results" style="width:100%;max-height:520px;object-fit:contain"></div>
+    <div class="card tight small" style="display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:18px;align-items:start"><div><b>2 nF/phase to ground</b><br>load current unchanged, but 12.3 A CM spikes at ≈ 2.5 MHz reach the current sensors</div><div><b>Small, mismatched DC link</b><br>neutral-point ripple 217 V, THD 4.8 %</div><div><b>One outer driver dead (S1a)</b><br>fundamental 35.3 → 19.5 A, −9.7 A DC, THD 14.4 %, NP drifts −144 V</div><div style="border-left:3px solid var(--accent);padding-left:12px"><b>Take-away.</b> A dead driver looks like a control problem: check every gate before tuning the controller.</div></div>
+  </div>
+  <aside class="notes"><p>Backup. PLECS P6: 3-level NPC: parasitics and a failed driver. Model and CSV data in <code>simulations/plecs/</code>; full table in its README.</p></aside>
+</section>
+

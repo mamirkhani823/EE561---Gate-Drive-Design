@@ -137,7 +137,7 @@ svg.sch .flow{stroke-dasharray:10 8;animation:flow 0.7s linear infinite}
 .badge{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:0 8px;font-size:15px;font-weight:700;margin-right:6px;font-family:var(--mono)}
 .kbd{font-family:var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.heat{image-rendering:pixelated;width:100%;border-radius:8px}
+.heat{width:100%;border-radius:4px;display:block;aspect-ratio:80/50}
 
 .fig{width:100%;display:flex;justify-content:center;align-items:center}.fig svg{display:block}
 .halo{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
@@ -254,3 +254,10 @@ svg.pcbv .pflow{stroke-dasharray:9 7;animation:flow .7s linear infinite}
 svg.pcbv .pov:not(.on) .pflow,svg.pcbv .pov:not(.on) .pblink{animation:none}
 svg.pcbv .pblink{animation:pblink 1.2s ease-in-out infinite}
 @keyframes pblink{50%{opacity:.35}}
+
+.thplot{display:grid;grid-template-columns:52px 1fr;gap:4px 8px}
+.thy{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font:13px var(--mono);color:var(--muted);margin:-8px 0;white-space:nowrap}
+.thx{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--muted);margin:0 -10px 0 -4px}
+.thunit{font:12px var(--font);color:var(--muted);text-align:right;align-self:start}
+.thcb{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:4px}
+.cticks{position:relative;height:18px;font:13px var(--mono);color:var(--muted);margin-top:3px}.cticks span{position:absolute;transform:translateX(-50%)}.cticks span:first-child{transform:none}.cticks span:last-child{transform:translateX(-100%)}

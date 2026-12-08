@@ -226,8 +226,8 @@
   Deck.hook('s-boot', {
     enter() {
       const spec = [{ id: 'Qg', label: 'Q_G', min: 5, max: 200, step: 5, val: 40, unit: 'nC' }, { id: 'f', label: 'f_sw', min: 1, max: 500, step: 1, val: 100, unit: 'kHz' },
-        { id: 'D', label: 'D_max', min: 0.5, max: 0.99, step: 0.01, val: 0.9 }, { id: 'I', label: 'I_QBS + I_lk', min: 10, max: 500, step: 10, val: 150, unit: 'µA' }];
-      const run = v => { const b = G.bootstrap({ Qg: v.Qg * 1e-9, fsw: v.f * 1e3, Dmax: v.D, Iqbs: v.I * 1e-6, Ileak: 0 });
+        { id: 'D', label: 'D_max', min: 0.5, max: 0.99, step: 0.01, val: 0.9 }, { id: 'I', label: 'I_Q (quiescent)', min: 10, max: 500, step: 10, val: 150, unit: 'µA' }];
+      const run = v => { const b = G.bootstrap({ Qg: v.Qg * 1e-9, fsw: v.f * 1e3, Dmax: v.D, Iqbs: v.I * 1e-6, Ileak: 0, Qls: 0 });
         readout($('bootRead'), [['Q total', E(b.Qtot, 'C')], ['ΔV allowed', b.dV.toFixed(1) + ' V'], ['C_boot min', E(b.Cmin, 'F')], ['choose', E(b.Crec, 'F') + ' X7R']]); };
       const c = K.controls($('bootCtl'), spec, run); run(c.vals);
     },
@@ -514,7 +514,7 @@
     { t: '100 MHz ringing everywhere', sym: 'Student reports “severe 100 MHz oscillation” on v_DS with a 500 MHz passive probe using the 15 cm alligator ground lead. The converter efficiency is as expected.', kind: 'probe', bad: { len: 150 }, fix: { len: 5 },
       cause: '<b>Cause:</b> measurement artefact — the ground lead (≈150 nH) resonates with the probe tip capacitance (≈10 pF).', fixt: '<b>Fix:</b> spring-tip ground at the device (≈5 mm), or an optically isolated probe for high-side signals. Debug the measurement before the circuit.' },
     { t: 'High-side drops out at low speed', sym: 'Motor drive with a bootstrap HVIC: at start-up and at low speed (long high-side on-times) the high-side output randomly switches off.', kind: 'boot', bad: { C: 100e-9 }, fix: { C: 1e-6 },
-      cause: '<b>Cause:</b> bootstrap droop: (I_QBS + I_lk)/C_boot discharges C_boot during long on-times until the high-side UVLO turns the gate off.', fixt: '<b>Fix:</b> size C_boot for the longest on-time (here 1 µF), force a refresh pulse at low speed, or use an isolated bias supply.' }];
+      cause: '<b>Cause:</b> bootstrap droop: the driver quiescent current I_Q discharges C_boot during long on-times until the high-side UVLO turns the gate off.', fixt: '<b>Fix:</b> size C_boot for the longest on-time (here 1 µF), force a refresh pulse at low speed, or use an isolated bias supply.' }];
   Deck.hook('s-clinic', { enter() {
     const list = $('clinicList'); let cur = 0, fixed = false;
     list.innerHTML = CASES.map((c, i) => `<div class="case" data-i="${i}"><span class="badge">${i + 1}</span><span>${c.t}</span></div>`).join('');
@@ -554,7 +554,7 @@
         const [a, b] = stack(P, 2);
         K.plot(a, { x: { min: 0, max: 10 }, y: { min: 0, max: 13, label: 'CH1 V_HB−V_HS (V)' }, margin: { b: 26 }, series: [{ x: t, y: vb, color: scopeCol.vgs }], hlines: [{ y: 8.5, label: 'HS UVLO', color: '#ff5050' }] });
         K.plot(b, { x: { min: 0, max: 10, label: 'time (ms)' }, y: { min: -1, max: 14, label: 'CH2 high-side v_GS (V)' }, series: [{ x: t, y: ho, color: scopeCol.vds }] });
-        addCaption(P, `C_boot = ${E(prm.C, 'F')}, I_QBS + I_lk = 150 µA, high-side on 4 ms`);
+        addCaption(P, `C_boot = ${E(prm.C, 'F')}, I_Q = 150 µA, high-side on 4 ms`);
       }
     };
     function addCaption(P, txt) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:14px;top:4px;color:#9fdc9f;font-family:var(--mono);font-size:15px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px'; d.textContent = txt; P.appendChild(d); }
@@ -622,9 +622,11 @@
     drv = T[24 * NX + 32]; rr = T[23 * NX + 42];
     return { T, NX, NY, max: mx, drv, rr };
   };
-  function heat(canvas, res, Ta) {
+  const tickStep = x => x <= 4 ? 1 : x <= 10 ? 2 : x <= 25 ? 5 : x <= 60 ? 10 : x <= 150 ? 25 : 50;
+  const niceTop = x => { const st = tickStep(x); return Math.max(st, Math.ceil(x / st) * st); };
+  function heat(canvas, res, span) {   // colour scale: ambient … ambient + span (fixed, nice-rounded)
     const ctx = canvas.getContext('2d'); canvas.width = res.NX; canvas.height = res.NY; const img = ctx.createImageData(res.NX, res.NY);
-    for (let i = 0; i < res.T.length; i++) { const f = Math.min(1, res.T[i] / Math.max(1e-9, res.max)); const r = Math.round(255 * Math.min(1, 2 * f)), g = Math.round(255 * (f < 0.5 ? f * 1.6 : 1.6 * (1 - f))), b = Math.round(255 * Math.max(0, 1 - 2 * f)); img.data.set([r, g, b, 255], i * 4); }
+    for (let i = 0; i < res.T.length; i++) { const f = Math.max(0, Math.min(1, res.T[i] / span)); const r = Math.round(255 * Math.min(1, 2 * f)), g = Math.round(255 * (f < 0.5 ? f * 1.6 : 1.6 * (1 - f))), b = Math.round(255 * Math.max(0, 1 - 2 * f)); img.data.set([r, g, b, 255], i * 4); }
     ctx.putImageData(img, 0, 0);
   }
   Deck.hook('s-thermal', { enter() {
@@ -634,11 +636,11 @@
     const run = v => {
       const Pg = v.Qg * 1e-9 * v.dV * v.f * 1e3; const Pr = Pg * v.Rext; const Pdrv = Pg * (1 - v.Rext) * 0.7 + 0.06;
       const r = window.boardThermal({ Pdrv, Pr, layers: 2, fill: v.fill, h: 12, iters: 900 });
-      heat($('thCanvas'), r, 25);
-      $('thMax').textContent = '+' + r.max.toFixed(1) + ' K';
+      const span = niceTop(r.max); heat($('thCanvas'), r, span);
+      const st = tickStep(r.max); let tk = ''; for (let d = 0; d <= span + 1e-9; d += st) tk += `<span style="left:${(d / span * 100).toFixed(2)}%">${25 + d}</span>`; $('thTicks').innerHTML = tk;
       const thetaJB = 45; const Tj = 25 + r.drv + Pdrv * thetaJB;
       readout($('thRead'), [['gate power', E(Pg, 'W')], ['driver IC power', E(Pdrv, 'W')], ['R_G board ΔT', '+' + r.rr.toFixed(1) + ' K'], ['driver T_j (T_a = 25 °C)', Tj.toFixed(0) + ' °C']]);
-      $('thLegend').textContent = `80 × 50 mm board, 2 × 35 µm Cu, h = 12 W/m²K both sides · colour scale 0 … +${r.max.toFixed(1)} K above ambient · driver IC (left source) and R_G (right).`;
+      $('thLegend').innerHTML = `80 × 50 mm board, 2 × 35 µm Cu, h = 12 W/m²K both sides · T<sub>a</sub> = 25 °C · hottest point ${(25 + r.max).toFixed(1)} °C (+${r.max.toFixed(1)} K).`;
     };
     const c = K.controls($('thCtl'), spec, v => { clearTimeout(pend); pend = setTimeout(() => run(v), 80); }); run(c.vals);
   } });
