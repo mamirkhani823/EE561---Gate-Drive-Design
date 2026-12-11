@@ -64,7 +64,7 @@ section.sl{{padding:16px 0 18px;border-bottom:1px solid var(--line);break-inside
 .q{{background:#f3faf6;border-left:4px solid #1d8a4e;padding:8px 12px;border-radius:6px;font-size:15px;margin-top:6px}} details summary{{cursor:pointer;color:#1d8a4e;font-weight:600}}
 code{{background:var(--soft);padding:0 4px;border-radius:4px;font-size:.9em}} .muted{{color:var(--muted)}}
 table{{border-collapse:collapse;width:100%;font-size:14.5px}} td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}}
-.refs li{{font-size:14px;margin-bottom:4px}} .how{{background:var(--soft);border-radius:10px;padding:12px 16px;font-size:15px}}
+.refs li{{font-size:14px;margin-bottom:4px}} .refs li.key{{background:#fbeaec;border-left:4px solid #c8102e;padding:3px 8px;font-weight:600}} .refs li.key::after{{content:' ★ key reference';color:#c8102e;font-weight:700;font-size:.85em}} .how{{background:var(--soft);border-radius:10px;padding:12px 16px;font-size:15px}}
 @media (max-width:820px){{.grid{{grid-template-columns:1fr}} .toc{{columns:1}}}}
 @media print{{body{{font-size:10.5pt}} .wrap{{padding:0;max-width:none}} .grid{{grid-template-columns:62mm 1fr;gap:6mm}} section.sl{{break-inside:auto}} .slh,.thumb{{break-inside:avoid}} .q{{break-inside:avoid}} .meta a{{display:none}} a{{color:inherit;text-decoration:none}} h2.part{{margin-top:0}} @page{{size:A4;margin:14mm}}}}
 </style></head><body><div class="wrap">

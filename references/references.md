@@ -3,14 +3,14 @@
 Numbers [1]–[18] match the references slide at the start of the deck.
 
 ## Application notes and books (cited in the slides)
-1. L. Balogh, *Fundamentals of MOSFET and IGBT Gate Driver Circuits*, Texas Instruments SLUA618A, 2017 (rev. 2018). <https://www.ti.com/lit/pdf/slua618>
+1. **★ Key reference.** L. Balogh, *Fundamentals of MOSFET and IGBT Gate Driver Circuits*, Texas Instruments SLUA618A, 2017 (rev. 2018). <https://www.ti.com/lit/pdf/slua618>
 2. Texas Instruments, *Estimating MOSFET Parameters from the Data Sheet*, Power Supply Design Seminar SEM1400, Topic 2, Appendix A (SLUP170).
 3. Nexperia, *Power MOSFET gate driver fundamentals*, AN90059 rev. 1, April 2025.
-4. Texas Instruments, *IGBT & SiC Gate Driver Fundamentals*, e-book SLYY169, 2021. <https://www.ti.com/lit/pdf/slyy169>
+4. **★ Key reference.** Texas Instruments, *IGBT & SiC Gate Driver Fundamentals*, e-book SLYY169, 2021. <https://www.ti.com/lit/pdf/slyy169>
 5. Wolfspeed, *Gate Driver Design for SiC Power Modules*, application note PRD-09301 rev. 1, May 2025.
 6. Fuji Electric, *IGBT Module Application Manual*, Chapter 7 “Gate drive circuit design”, REH984b.
 7. X. Zhang, G. Sheh, S. Banerjee, “Gate driving circuit design and gate driver power supply structure for SiC MOSFETs,” *PCIM Europe 2019*, Nuremberg.
-8. M. Jebali Ben Ghorbal, M. W. Naouar, “A systematic design methodology for power MOSFET gate drivers,” *IEEE CISTEM 2022*, doi:[10.1109/CISTEM55808.2022.10044019](https://doi.org/10.1109/CISTEM55808.2022.10044019).
+8. **★ Key reference.** M. Jebali Ben Ghorbal, M. W. Naouar, “A systematic design methodology for power MOSFET gate drivers,” *IEEE CISTEM 2022*, doi:[10.1109/CISTEM55808.2022.10044019](https://doi.org/10.1109/CISTEM55808.2022.10044019).
 9. M. Diallo, *Bootstrap Circuitry Selection for Half-Bridge Configurations*, Texas Instruments SLUA887A, 2018 (rev. 2023). <https://www.ti.com/lit/pdf/slua887>
 
 ## Research papers (recent developments)
@@ -27,10 +27,10 @@ Numbers [1]–[18] match the references slide at the start of the deck.
 18. IEC 60664-1:2020, *Insulation coordination for equipment within low-voltage supply systems — Part 1*.
 
 ## Added sources (second batch) — numbers [19]–[28] match the second references slide
-19. P. B. Green, L. Zheng, *Gate drive for power MOSFETs in switching applications*, Infineon application note v1.0, April 2022.
+19. **★ Key reference.** P. B. Green, L. Zheng, *Gate drive for power MOSFETs in switching applications*, Infineon application note v1.0, April 2022.
 20. W. Zhang, *Gate Driver Design – from Basics to Details*, Texas Instruments seminar (driver architecture comparison, isolation classes, C<sub>OSS</sub> effects).
 21. D. Chen, *How to Design Gate Drive Circuits and Turn-Off Control for Diodes’ SiC MOSFETs*, Diodes Inc. AN1201 rev. 2, July 2026 (C<sub>rss</sub>/C<sub>iss</sub> ratios, measured LLC spikes at 0 V vs −3 V off).
-22. Fuji Electric, *IGBT Module Application Manual*, Ch. 7 “Gate drive circuit design”, REH984e (dead-time setting and the no-load DC-line current test).
+22. **★ Key reference.** Fuji Electric, *IGBT Module Application Manual*, Ch. 7 “Gate drive circuit design”, REH984e (dead-time setting and the no-load DC-line current test).
 23. A. Das, *Gate driver circuits*, lecture notes, IIT Delhi (IGBT gate-current estimate, bootstrap design example).
 24. N. Rameshbabu, *Design of Gate Drive Circuit for IGBT with Short Circuit Protection*, M.Tech thesis, IIT Madras, 2013 (discrete DESAT circuit, 2.8 µs trip, nuisance trips from common-mode noise).
 25. A. Kumar, R. K. Mandal, R. Raushan, P. Gauri, “Design and analysis of the gate driver circuit for power semiconductor switches,” IEEE conference, 2020 (TLP250 isolated driver, +12/−4 V, five-level inverter).

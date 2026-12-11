@@ -261,3 +261,7 @@ svg.pcbv .pblink{animation:pblink 1.2s ease-in-out infinite}
 .thunit{font:12px var(--font);color:var(--muted);text-align:right;align-self:start}
 .thcb{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:4px}
 .cticks{position:relative;height:18px;font:13px var(--mono);color:var(--muted);margin-top:3px}.cticks span{position:absolute;transform:translateX(-50%)}.cticks span:first-child{transform:none}.cticks span:last-child{transform:translateX(-100%)}
+
+.refs li.key{background:color-mix(in srgb,var(--accent) 9%,transparent);border-left:4px solid var(--accent);padding:0 8px 0 10px;border-radius:0 6px 6px 0;font-weight:600}
+.refs li.key::after{content:" ★ key";color:var(--accent);font-weight:700;font-size:.85em;white-space:nowrap}
+.keytag{color:var(--accent);font-weight:700}
